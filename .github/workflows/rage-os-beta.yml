@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - Rage-os
 
   workflow_dispatch:
 
@@ -43,22 +42,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      # ============================================================
-      # VERIFY BRANCH
-      # ============================================================
-      - name: Verify Rage-os branch
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          echo "Current ref: ${GITHUB_REF}"
-          echo "Current branch: ${GITHUB_REF_NAME}"
-
-          if [ "${GITHUB_REF_NAME}" != "main" ] && [ "${GITHUB_REF_NAME}" != "Rage-os" ]; then
-            echo "ERROR: This workflow must run from main or Rage-os."
-            exit 1
-          fi
 
       # ============================================================
       # INSTALL BUILD DEPENDENCIES
