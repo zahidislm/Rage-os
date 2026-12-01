@@ -230,7 +230,6 @@ The device's buttons are on the keyboard:
 | `SONIX_LOG` | write the log to a file |
 | `SONIX_BATTERY_CAPACITY`, `SONIX_BATTERY_STATUS` | two files to fake a battery |
 | `SONIX_NO_MOUNT`, `SONIX_NO_SYSSERVER` | leave the host's own system alone |
-| `SONIX_GBDB_DIR` | where the Game Boy ROM databases are read from |
 | `SONIX_AIRPODS_FAKE` | a pair of AirPods to show without any Bluetooth: model, three battery levels and the noise mode |
 
 
@@ -327,11 +326,10 @@ assets/R3PII/                           (and assets/R1/, the same shape)
 │           ├── language/            the 12 .ini files
 │           ├── components/
 │           │   ├── streaming-keys.bin   Tidal / Qobuz / Podcast Index keys, sealed - see "Streaming keys" below.
-│           │   ├── system-info.json     required: names the player, and the packer writes to it
-│           │   └── GB*-Database.dat     the Game Boy ROM databases
+│           │   └── system-info.json     required: names the player, and the packer writes to it
 │           ├── fonts/               default.otf, bold.otf, then japanese, korean, thai and arabic .otf, each with a -bold;
 │           │                        ebook/ holds Bookerly for the EPUB reader
-│           └── gui/                 some of the .png assets the UI loads at runtime (Flappy Bird, the remap pictures,
+│           └── gui/                 some of the .png assets the UI loads at runtime (the remap pictures,
 │                                    the donation QR codes) - the rest are inside the binary.
 └── module_driver/                   the open-source modules and the changed load scripts
 ```
@@ -561,17 +559,11 @@ sonix-player/
 │   │   └── rockboxdev.sh
 │   │
 │   ├── src/
-│   │   ├── gb/                      Gearboy, upstream and untouched
-│   │   │   ├── core/                78 files: the emulator itself
-│   │   │   └── miniz/               reads a ROM straight out of a .zip
-│   │   │
 │   │   ├── gui/                     
 │   │   │   ├── audio/               EQ, PEQ, AutoEq, MSEB, the DAC page and the metronome
 │   │   │   ├── bluetooth/           pairing, codec, AirPods, receiver mode
 │   │   │   ├── ebook/               EPUB reader: pages, shelf, bar, bookmarks, themes
-│   │   │   ├── flappybird/          the game and its sounds
 │   │   │   ├── fonts/               the lv_font_t objects FreeType fills in at startup
-│   │   │   ├── gearboy/             game list, screen and button pad
 │   │   │   ├── library/             browser, media lists, playlists, search, audiobooks, library scan,
 │   │   │   │                        file manager, picture and text viewer
 │   │   │   ├── nowplaying/          player screen, cover art, cover flow, waveform, queue, chapters,
@@ -591,7 +583,6 @@ sonix-player/
 │   │   │   ├── device/              power, screen, buttons, USB, storage, ADB, firmware and online
 │   │   │   │                        updates, LED, clock and time zones, boot logo, charging screen
 │   │   │   ├── ebook/               EPUB parsing: zip, XML, XHTML, CSS, OPF, arenas
-│   │   │   ├── gearboy/             the emulator's glue: input, ROM database, save states
 │   │   │   ├── image/               JPEG and PNG decoder
 │   │   │   ├── input/               key mapping, keyboard layouts, Japanese kana and kanji input
 │   │   │   ├── library/             index, tag reading, cover art, playlists, audiobooks, lyrics and
@@ -608,7 +599,7 @@ sonix-player/
 │   │                                in the assets
 │   │
 │   ├── web/                         Wi-Fi transfer page, source of src/system/net/webpage.h
-│   │   ├── icons/                   26 Lucide glyphs, inlined as <symbol>
+│   │   ├── icons/                   25 Lucide glyphs, inlined as <symbol>
 │   │   ├── img/                     favicon-web.png, logo-web.png
 │   │   └── index.html               the template
 │   │

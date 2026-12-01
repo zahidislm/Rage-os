@@ -14,8 +14,7 @@ void volume_overlay_init(gui_config_t *cfg);
 void volume_overlay_show(int percent);
 
 // Before 2.0 the bar showed only on the player unless this allowed it
-// elsewhere (Gearboy did); it shows everywhere now, and this is a no-op kept
-// for its callers.
+// elsewhere; it shows everywhere now, and this is a no-op kept for its callers.
 void volume_overlay_allow_outside_player(bool allow);
 
 #endif /* VOLUME_OVERLAY_H */

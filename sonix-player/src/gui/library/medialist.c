@@ -3147,7 +3147,7 @@ static bool take_one_path_cb(const char *name, const char *path, const char *art
 // Starting a whole artist
 //
 // The corner button on an artist's records opens a small card in the middle of
-// the screen -- the shape the Gearboy pause menu uses -- rather than doing one
+// the screen rather than doing one
 // thing. There are three sensible ways to start an artist and no reason to
 // choose one of them for the user.
 //

@@ -238,8 +238,8 @@ bool audio_output_is_bluetooth(void);
 // It exists because "holding the device" and "playing" are not the same thing
 // for the AirPlay receiver: shairport keeps its socket for as long as the
 // receiver is switched on, so nothing on that side notices that the phone has
-// finished. Registered by airplay.c; nothing else has the problem (the
-// emulator holds the output only while its own screen is up).
+// finished. Registered by airplay.c; other external sources hold the output
+// only while actively using it.
 void audio_set_external_release_cb(bool (*cb)(void));
 
 // The same request, for a source that polls rather than registers: true once
@@ -253,10 +253,9 @@ bool audio_external_begin(int sample_rate, int channels, int bits);
 // The same, but stating how deep the buffer must be. `buffer_ms` of 0 means the
 // usual depth (~750 ms), which is exactly what begin() above does.
 //
-// Needed by the emulator, which has the opposite problem to the one the 750 ms
-// solve: a game must sound the button press now, and the short buffer doubles
-// as its metronome -- writing one frame's samples to a blocking PCM lets ALSA
-// keep the pace of 59.73 frames per second.
+// Used by latency-sensitive external sources (USB DAC, Bluetooth receiver,
+// AirPlay, metronome) that need a tighter ALSA buffer than the file player's
+// 750 ms reserve.
 bool audio_external_begin_latency(int sample_rate, int channels, int bits, int buffer_ms);
 
 // begin_latency() for a source that gives the output up to anyone: the

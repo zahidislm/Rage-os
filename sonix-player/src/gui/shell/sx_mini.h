@@ -67,8 +67,8 @@ void sx_mini_set_cover(const lv_image_dsc_t *thumbnail, uint32_t generation);
 // The player opened (true) or closed: the mini player gives way to it.
 void sx_mini_player_shown(bool open);
 
-// `screen` owns the whole panel -- a game, the book reader, a scan in
-// progress -- and the mini player stays off it.
+// `screen` owns the whole panel -- the book reader, a scan in progress -- and
+// the mini player stays off it.
 void sx_mini_hide_on_screen(lv_obj_t *screen);
 
 // Looks again at whether it should be up: called when the page changes and

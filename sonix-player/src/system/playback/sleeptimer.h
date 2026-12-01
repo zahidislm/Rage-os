@@ -6,7 +6,7 @@
 // One monotonic, one-shot sleep timer for local music, streaming, books,
 // podcasts and radio. A source change or pause never resets its deadline.
 // Legacy kind parameters are aliases retained for the existing settings pages.
-// SLEEPTIMER_COUNT marks unsupported playback (receiver / Game Boy) or pause.
+// SLEEPTIMER_COUNT marks unsupported playback (Bluetooth receiver) or pause.
 typedef enum {
 	SLEEPTIMER_MUSIC = 0,
 	SLEEPTIMER_AUDIOBOOK,

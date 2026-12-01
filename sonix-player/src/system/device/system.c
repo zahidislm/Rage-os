@@ -42,7 +42,6 @@
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/sysserver.h"
 #include "src/system/device/usb.h"
-#include "src/system/gearboy/gbdb.h"
 #include "src/system/input/hookclicks.h"
 #include "src/system/input/keymap.h"
 #include "src/system/library/audiobookdb.h"
@@ -929,7 +928,6 @@ static void card_databases_attach(const char *root) {
 	podcastsubs_set_root(root);
 	podcaststate_set_root(root);
 	dlna_set_root(root);
-	gbdb_set_root(root);
 
 	// The log, from the setting rather than from a remembered flag: a flag does
 	// not survive two remove events, and a failed reopen consumes it for good.

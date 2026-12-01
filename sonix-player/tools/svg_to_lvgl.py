@@ -232,7 +232,6 @@ ICONS = [
     ("files-image.svg", "files_image", 32),
     ("files-text.svg", "files_text", 32),
     ("files-update.svg", "files_update", 32),
-    ("files-gamepad.svg", "files_game", 32),
     ("files-book.svg", "files_book", 32),
     # The bin in a file's action menu. Not icon_delete, which despite the name
     # is the keyboard's backspace arrow.
@@ -302,12 +301,11 @@ ICONS = [
     ("zap.svg", "zap", 34),
     ("zap-off.svg", "zap_off", 34),
     # Corner buttons: Qobuz quality and sign-out, the remap page's side swap,
-    # and Gearboy's two save states.
+    # and playlist save.
     ("qobuz-quality.svg", "qobuz_quality", 34),
     ("log-out.svg", "log_out", 34),
     ("swap-remap.svg", "swap_remap", 34),
     ("save-state.svg", "save_state", 34),
-    ("load-state.svg", "load_state", 34),
     # The turning wheel, at two sizes: beside a row it is a detail, in the
     # middle of the screen it is the only thing being looked at.
     ("loader-circle.svg", "loader_small", 26),
@@ -433,8 +431,6 @@ ICONS += [
     ("ui3-sliders.svg", "menu_settings", 34),
     ("ui3-grid.svg", "menu_more", 34),
     ("usb-audio-out.svg", "menu_dac", 34),
-    ("files-gamepad.svg", "menu_gearboy", 34),
-    ("zap.svg", "menu_flappy_bird", 34),
     ("files-book.svg", "menu_books", 34),
     ("folder-open.svg", "menu_file_explorer", 34),
     ("ui3-wave.svg", "menu_tidal", 34),

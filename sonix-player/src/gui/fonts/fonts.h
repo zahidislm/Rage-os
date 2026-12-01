@@ -58,8 +58,8 @@ extern lv_font_t font_ui_30_bold; // 2.0: a page title longer than 12 letters
 extern lv_font_t font_ui_32;
 extern lv_font_t font_ui_32_bold;
 extern lv_font_t font_ui_34_bold; // 2.0: a page title
-// The A and B letters on the Gearboy buttons, nothing else: on a 110 pixel
-// circle the regular weight is lost.
+// Large display figures and codes (PEQ numeric entry, Tidal device login code,
+// stream error mark).
 extern lv_font_t font_ui_36_bold;
 // The letter shown in the middle of the screen while the A-Z list index is in
 // use: one letter at a time, and it has to read from a distance.

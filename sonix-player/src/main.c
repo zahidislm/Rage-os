@@ -60,8 +60,6 @@
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/system.h"
 #include "src/system/device/usb.h"
-#include "src/system/gearboy/gbdb.h"
-#include "src/system/gearboy/gearboy.h"
 #include "src/system/library/library.h"
 #include "src/system/library/playlists.h"
 #include "src/system/net/tls.h"
@@ -1696,17 +1694,16 @@ static void free_shadow_page_cb(void *unused) {
 
 bool display_rotation_supported(void) { return fb_display != NULL; }
 
-// The node lv_evdev_create() actually opened. Remembered because the emulator
-// must open exactly that one instead of guessing: touch is event1 on this
-// device, but the event0 fallback exists because that is not guaranteed.
+// The node lv_evdev_create() actually opened. Remembered so a caller taking
+// direct ownership of raw multitouch opens that exact node instead of guessing:
+// touch is event1 on this device, with event0 as a fallback.
 static char fb_touch_node[32];
 
 const char *panel_touch_device(void) { return fb_touch_node[0] ? fb_touch_node : NULL; }
 
 // Hands the touch panel over and takes it back. While disabled the indev is
 // not polled and stops reading the node, so events pile up unread in the
-// kernel queue. Whatever re-enables it must wait a moment before trusting the
-// first touch (see gearboyplay.c).
+// kernel queue until panel_touch_enable(true) wakes the timer to drain them.
 // ---------------------------------------------------------------------------
 // Touch read on demand
 //
@@ -1732,7 +1729,7 @@ const char *panel_touch_device(void) { return fb_touch_node[0] ? fb_touch_node :
 //
 // Standby needs nothing special: power.c pauses this timer itself, and the
 // descriptor is only watched while the screen is on and the timer is parked
-// by this code, so a touch in the dark wakes nothing. Gearboy's hand-over
+// by this code, so a touch in the dark wakes nothing. Direct panel hand-over
 // (panel_touch_enable(false)) unparks for the same reason: the indev is then
 // not reading, and the queue on this descriptor would fill up and stay
 // readable.
@@ -2375,8 +2372,6 @@ int main(int argc, char **argv) {
 	podcaststate_set_root(card_root && card_root[0] ? card_root : gui_cfg.sd_root_path);
 	// And where a track arriving over DLNA lands: same card, same reason.
 	dlna_set_root(card_root && card_root[0] ? card_root : gui_cfg.sd_root_path);
-	// Games/GB and Games/GBC live on that same selected card.
-	gbdb_set_root(gui_cfg.sd_root_path);
 
 	// Rows pointing into the stream caches are dropped once at boot: a cache
 	// file may be gone, and starring a streamed track goes to the account

@@ -611,10 +611,8 @@ var PLAYLIST  = ["M3U","M3U8","CUE"];
 var IMAGE     = ["BMP","PNG","JPG","JPEG","GIF","WEBP"];
 var TEXT      = ["LRC","TXT","T","INI","NFO"];
 var FIRMWARE  = ["UPT"];
-/* Le rom del Game Boy e i loro salvataggi, i libri, e i caratteri che il
-   lettore di EPUB prende da .local/fonts: roba che il player usa davvero, e
-   che finiva sotto l'avviso "non e' un formato che il player legge". */
-var GAME      = ["GB","GBC","SAV"];
+/* Books and the fonts the EPUB reader loads from .local/fonts: files the
+   player actually uses that would otherwise trigger the unknown-format notice. */
 var EBOOK     = ["EPUB"];
 var FONT      = ["TTF","OTF"];
 
@@ -653,14 +651,13 @@ function glyphFor(entry) {
   if (IMAGE.indexOf(e) >= 0)     { return "image"; }
   if (TEXT.indexOf(e) >= 0)      { return "file-text"; }
   if (FIRMWARE.indexOf(e) >= 0)  { return "update-file"; }
-  if (GAME.indexOf(e) >= 0)      { return "gamepad"; }
   if (EBOOK.indexOf(e) >= 0)     { return "book"; }
   return "file";
 }
 
 function isKnown(name) {
   var e = ext(name);
-  return AUDIO.concat(AUDIOBOOK, PLAYLIST, IMAGE, TEXT, FIRMWARE, GAME, EBOOK, FONT).indexOf(e) >= 0;
+  return AUDIO.concat(AUDIOBOOK, PLAYLIST, IMAGE, TEXT, FIRMWARE, EBOOK, FONT).indexOf(e) >= 0;
 }
 
 /* The player's own way of putting a size on screen. */

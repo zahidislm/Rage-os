@@ -793,12 +793,8 @@ static bool wav_needs_conversion(const wav_info_t *info) {
 // When non-zero, the next open_pcm_device() sizes the buffer to this many
 // milliseconds instead of its own 750.
 //
-// It exists for the emulator, whose need is the reverse of the one the 750 ms
-// serve: a game has to sound a button press now, not three quarters of a second
-// later, and the short buffer doubles as its metronome -- writing 738 samples
-// per frame to a blocking PCM lets ALSA keep the 59.73 fps pace instead of an
-// estimating usleep. The short reserve is affordable because the emulator does
-// not read the card while running: the ROM is already entirely in memory.
+// Used by external PCM sources (audio_external_begin_latency) that need a
+// tighter latency budget than the file player's 750 ms card-read reserve.
 static int pcm_forced_buffer_ms;
 
 // Set while a DoP stream is opened: a USB DAC is then held to its own rates.
@@ -861,8 +857,8 @@ static bool pcm_exact_rate;
 static bool gapless_enabled;
 
 // The pointer sits under a small lock of its own, held only briefly: another
-// thread can come to close it (the emulator claiming the PCM for itself, see
-// audio_external_begin_latency), and closing the same handle twice is a crash.
+// thread can come to close it (an external source claiming the PCM for itself,
+// see audio_external_begin_latency), and closing the same handle twice is a crash.
 // The actual drain happens outside the lock -- snd_pcm_drain waits for the
 // card to finish, and nobody should queue up behind that.
 static pthread_mutex_t held_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -1670,7 +1666,7 @@ retry_open:
 	// what a normal player uses.
 	//   [audio]
 	//   buffer_time_ms = 200
-	// The emulator asks for a much shorter buffer of its own and overrides both:
+	// An external source asking for an explicit latency overrides both:
 	// see pcm_forced_buffer_ms.
 	int buffer_time_ms = pcm_forced_buffer_ms > 0 ? pcm_forced_buffer_ms : (int)config_get_int("audio", "buffer_time_ms", 0);
 	if (buffer_time_ms > 0) {
@@ -5942,8 +5938,8 @@ static bool external_write_cancelled(void) { return atomic_load_explicit(&extern
 //   the ALSA device name, which is what sends it to a USB-C DAC rather than
 //   to the internal one.
 //
-// Without watching both, plugging anything in while a Bluetooth receiver,
-// AirPlay or the emulator is running leaves the stream coming out of whatever
+// Without watching both, plugging anything in while a Bluetooth receiver or
+// AirPlay is running leaves the stream coming out of whatever
 // was in use when it started, and the socket the headphones are actually in
 // silent.
 static int external_rate;
@@ -5967,8 +5963,8 @@ static size_t external_scaled_size;
 
 // The conversion to the output's rate, when it runs at another one: the same
 // polyphase filters and doubling the file player uses (see bt_resample_t).
-// AirPlay, the game sounds and most radio are 44.1 kHz, and the headphones
-// are nearly always held at 48: without it every one of them went through
+// AirPlay and most radio are 44.1 kHz, and the headphones are nearly always
+// held at 48: without it every one of them went through
 // alsa's linear converter. What the device is opened at, with it.
 static bt_resample_t external_conv;
 static int external_dev_rate;
@@ -6111,8 +6107,8 @@ bool audio_external_begin_latency(int sample_rate, int channels, int bits, int b
 	external_frame_bytes = channels * (bits == 24 ? 3 : bits / 8);
 
 	// Remembered rather than merely used: a re-open after the headphones move
-	// has to ask for exactly the same stream. The buffer among them, because
-	// the emulator's short one is the whole of how it keeps time.
+	// has to ask for exactly the same stream, including any custom buffer
+	// target requested by the caller.
 	external_wanted = false;
 	external_rate = sample_rate;
 	external_channels = channels;

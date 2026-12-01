@@ -33,7 +33,6 @@
 #include "src/system/device/led.h"
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/usb.h"
-#include "src/system/gearboy/gearboy.h"
 #include "src/system/listenbrainz/listenbrainz.h"
 #include "src/system/library/audiobookdb.h"
 #include "src/system/library/library.h"
@@ -714,7 +713,6 @@ static bool player_is_busy(bool playing, uint32_t input_idle) {
 		   input_idle < power_tick_ms() * 4 ||	   // a key just pressed
 		   usbdac_is_active() ||				   // a computer feeding the DAC
 		   usb_storage_active() ||				   // the card exported over USB
-		   gearboy_running() ||					   // the emulator
 		   library_scan_running() || library_playlist_stage_busy() || // local database writes
 		   audiobookdb_scan_running() || wifitransfer_running() || dlna_running() || airplay_running() ||
 		   sonixlink_is_connected() || // a phone driving the player, not a switch left on

@@ -1180,12 +1180,10 @@ void back_btn_tint_on_screen(lv_obj_t *screen, bool on, lv_color_t color) {
 	chevron_apply_color();
 }
 
-// Set true by a page that wants no chevron at all: Gearboy, while a game runs.
-// This is not a case for the visibility rule below -- that rule says which
-// pages have a way back, and Gearboy does. It is that while playing, the only
-// exit is the menu, and an arrow drawn over the frame would be a control the
-// touchscreen (which belongs to the emulator then) delivers to nobody.
-// (Declared with the edge swipe, which honours it too.)
+// Set true by a view that suppresses the chevron completely until it restores
+// it (full-screen Bluetooth overlays, the book reader). Unlike the per-screen
+// visibility rule below, this overrides chevron display unconditionally while
+// active. (Declared with the edge swipe, which honours it too.)
 
 void back_btn_force_hidden(bool hidden) {
 	chevron_forced_hidden = hidden;

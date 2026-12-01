@@ -1925,7 +1925,7 @@ static void page_pressed_cb(lv_event_t *e) {
 //
 // A long press in the middle brings up the veil the pop-overs use and a bar
 // along the bottom with three things on it. Each of the three opens a card in
-// the middle -- the shape Gearboy's in-game menu has -- and the card's chevron
+// the middle, and the card's chevron
 // comes back to the bar. A tap on the veil puts the whole thing away.
 // ---------------------------------------------------------------------------
 

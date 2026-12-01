@@ -5,8 +5,6 @@
 #include "src/gui/audio/dacpage.h"
 #include "src/gui/audio/metronomepage.h"
 #include "src/gui/ebook/ebookpage.h"
-#include "src/gui/flappybird/flappybird.h"
-#include "src/gui/gearboy/gearboypage.h"
 #include "src/gui/library/filespage.h"
 #include "src/gui/shell/gridpage.h"
 #include "main_menu.h"
@@ -23,18 +21,13 @@ static lv_obj_t *tile_grid;
 
 void morepage_rebuild(void) {
 	if (!tile_grid) return;
-	grid_entry_t entries[HOME_ITEM_COUNT + 6];
+	grid_entry_t entries[HOME_ITEM_COUNT + 4];
 	int count = 0;
 	for (int i = 0; i <= HOME_CONTINUE_BOOK; i++)
 		if (!main_menu_contains((home_item_t)i)) main_menu_get_entry((home_item_t)i, &entries[count++]);
 	const grid_entry_t tools[] = {
 		{"dac", &icon_menu_dac, &dacpage_screen, NULL},
 		{"metronome", &icon_menu_metronome, &metronomepage_screen, NULL},
-#if GB_CORE
-		// The Game Boy emulator. Present only when the binary was built with
-		// GB=1 (see the Makefile).
-		{"gearboy", &icon_menu_gearboy, &gearboypage_screen, NULL},
-#endif
 		// An action rather than a screen: the shelf reads the Ebook folder again
 		// every time it is opened, so a book copied onto the card turns up
 		// without a restart.
@@ -43,8 +36,6 @@ void morepage_rebuild(void) {
 		// when the page is entered, so a card that changed under the player
 		// shows what is on it now.
 		{"file_explorer", &icon_menu_file_explorer, NULL, filespage_open},
-		// An action: the artwork is read from the resource tree on the way in.
-		{"flappy_bird", &icon_menu_flappy_bird, NULL, flappybird_open},
 	};
 
 	int sections = count;

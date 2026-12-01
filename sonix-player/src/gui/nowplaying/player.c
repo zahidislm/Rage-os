@@ -60,7 +60,6 @@
 #include "src/system/device/led.h"
 #include "src/system/device/perfstat.h"
 #include "src/system/device/power.h"
-#include "src/system/gearboy/gearboy.h"
 #include "src/system/library/covertone.h"
 #include "src/system/library/covertonefan.h"
 #include "src/system/library/library.h"
@@ -586,24 +585,21 @@ static void audiobook_seek_by(double delta, const device_state_t *state) {
 // down over an album the next morning. Everything else the transport plays --
 // the card, Tidal, Qobuz -- is one thing and gets one timer.
 //
-// Three sources are none of them, and for the same reason: they do not go
-// through the player's transport at all. The radio, the Game Boy and the
-// Bluetooth receiver push their sound out through the external path, and there
-// is no pause to give them -- stopping a station is a disconnection, stopping
-// the emulator is stopping the game, and stopping the receiver is silence in a
-// room where somebody else's phone is still playing. Only the radio ever
-// reports playing here; the other two are written down so that it stays true if
-// they ever start to.
+// Two external sources do not go through the player's transport at all: the
+// radio and the Bluetooth receiver push their sound out through the external
+// path, and there is no pause to give them -- stopping a station is a
+// disconnection, and stopping the receiver is silence in a room where somebody
+// else's phone is still playing.
 //
 // 2.0: a station counts with the music. The player's menu offers the sleep
 // timer on a station too (the handoff), and falling asleep to the radio is
 // the commonest use of one; stopping it is the stop the button makes
-// (sleep_timer_cb). The Game Boy and the receiver stay outside.
+// (sleep_timer_cb). The receiver stays outside.
 static sleeptimer_kind_t sleeptimer_kind_playing(void) {
 	if (radio_is_active()) {
 		return SLEEPTIMER_MUSIC;
 	}
-	if (gearboy_running() || btreceiver_is_active()) {
+	if (btreceiver_is_active()) {
 		return SLEEPTIMER_COUNT;
 	}
 	if (audiobook_is_playing()) {

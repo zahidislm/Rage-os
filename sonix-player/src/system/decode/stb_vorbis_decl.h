@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 // Hand-written declarations for the subset of stb_vorbis.c's public API used by
-// decode.c and flappysound.c. stb_vorbis.c is compiled as its own translation
+// decode.c. stb_vorbis.c is compiled as its own translation
 // unit (picked up by the project Makefile's `find src -name '*.c'`), so it
 // cannot also be #included here as text without causing duplicate symbols.
 // These declarations must stay binary-compatible with the real ones near the
@@ -47,7 +47,5 @@ extern unsigned int stb_vorbis_stream_length_in_samples(stb_vorbis *f);
 extern void stb_vorbis_set_file_length(stb_vorbis *f, unsigned int length);
 extern int stb_vorbis_get_samples_short_interleaved(stb_vorbis *f, int channels, short *buffer, int num_shorts);
 extern int stb_vorbis_seek(stb_vorbis *f, unsigned int sample_number);
-// The whole file at once: returns frames, fills interleaved samples to free().
-extern int stb_vorbis_decode_filename(const char *filename, int *channels, int *sample_rate, short **output);
 
 #endif // STB_VORBIS_DECL_H
