@@ -141,7 +141,7 @@ static void clear_cache(lv_event_t *e) {
 	(void)e;
 	sx_sheet_t sheet = {
 		.title = tr("downloads_clear_cache"),
-		.subtitle = "Yandex Music",
+		.subtitle = "Qobuz",
 		.cancel_label = tr("cancel"),
 		.action_label = tr("downloads_clear"),
 		.action_destructive = true,
@@ -286,7 +286,7 @@ static void build(gui_config_t *cfg) {
 	}
 
 	card = sx_card_create(page);
-	sx_card_title(card, "Yandex Music");
+	sx_card_title(card, "Qobuz");
 	sx_card_subtitle(card, "12 MB / 1.0 GB", false);
 	sx_card_bar(card, 30);
 	sx_card_action(card, tr("downloads_clear_cache"), clear_cache, NULL);

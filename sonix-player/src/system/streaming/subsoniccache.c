@@ -802,8 +802,7 @@ static bool download_pump(download_t *d, long until, bool *finished) {
 static void *download_thread(void *arg) {
 	// Below the interface and the audio threads, but not idle class: playback
 	// reads this file as it grows, and an idle-class thread gets almost
-	// nothing while music plays (see qobuzcache.c, and yandexcache.c since
-	// 1.2.4).
+	// nothing while music plays (see qobuzcache.c).
 	thread_be_low_priority("subsonic dl");
 
 	download_t *d = arg;

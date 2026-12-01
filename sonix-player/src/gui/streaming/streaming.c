@@ -31,12 +31,7 @@
 #include "src/gui/streaming/subsonicpage.h"
 #include "src/gui/streaming/svcui.h"
 #include "src/gui/streaming/tidalpage.h"
-#include "src/gui/streaming/yandexpage.h"
 #include "src/system/streaming/spotify.h"
-#ifdef SONIX_ZVUK
-#include "src/gui/streaming/zvukpage.h"
-#include "src/system/streaming/zvuk.h"
-#endif
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 #include "src/system/streaming/cardimport.h"
@@ -44,7 +39,6 @@
 #include "src/system/streaming/qobuz.h"
 #include "src/system/streaming/subsonic.h"
 #include "src/system/streaming/tidal.h"
-#include "src/system/streaming/yandex.h"
 
 lv_obj_t *streaming_screen;
 static lv_obj_t *add_screen;
@@ -74,11 +68,7 @@ typedef enum {
 	SVC_RADIO,
 	SVC_PODCASTS,
 	SVC_SUBSONIC,
-	SVC_YANDEX,
 	SVC_SPOTIFY,
-#ifdef SONIX_ZVUK
-	SVC_ZVUK,
-#endif
 	SVC_COUNT,
 } service_t;
 
@@ -94,10 +84,6 @@ static bool service_signed_in(service_t service);
 PLACE_SHORTCUT(tidal, SVC_TIDAL)
 PLACE_SHORTCUT(qobuz, SVC_QOBUZ)
 PLACE_SHORTCUT(subsonic, SVC_SUBSONIC)
-PLACE_SHORTCUT(yandex, SVC_YANDEX)
-#ifdef SONIX_ZVUK
-PLACE_SHORTCUT(zvuk, SVC_ZVUK)
-#endif
 #undef PLACE_SHORTCUT
 
 static const struct {
@@ -110,12 +96,7 @@ static const struct {
 	[SVC_PODCASTS] = {"podcasts", {"podcasts", &icon_menu_podcast, &podcast_screen, NULL}},
 	// The user's own server: Navidrome, Gonic, Airsonic...
 	[SVC_SUBSONIC] = {"subsonic", {"subsonic", &icon_menu_subsonic, NULL, subsonic_place, subsonic_place_description}},
-	[SVC_YANDEX] = {"yandex", {"yandex", &icon_menu_yandex, NULL, yandex_place, yandex_place_description}},
 	[SVC_SPOTIFY] = {"spotify", {"spotify", &icon_menu_spotify, NULL, spotifypage_open}},
-#ifdef SONIX_ZVUK
-	// Fork only (Makefile: SONIX_ZVUK).
-	[SVC_ZVUK] = {"zvuk", {"zvuk", &icon_menu_zvuk, NULL, zvuk_place, zvuk_place_description}},
-#endif
 };
 
 static void open_service_place(service_t service) {
@@ -126,11 +107,7 @@ static void open_service_place(service_t service) {
 			return;
 	} else
 		switcher_browse_forget(source);
-	lv_obj_t *root = service == SVC_TIDAL ? tidal_screen : service == SVC_QOBUZ ? qobuz_screen : service == SVC_SUBSONIC ? subsonic_screen : yandex_screen;
-#ifdef SONIX_ZVUK
-	if (service == SVC_ZVUK)
-		root = zvuk_screen;
-#endif
+	lv_obj_t *root = service == SVC_TIDAL ? tidal_screen : service == SVC_QOBUZ ? qobuz_screen : subsonic_screen;
 	switch_screen(root);
 	for (int i = 0; i < stream_provider_count(); i++) {
 		const stream_provider_t *provider = stream_provider_at(i);
@@ -155,8 +132,6 @@ static bool service_usable(service_t s) {
 		return qobuz_configured();
 	case SVC_PODCASTS:
 		return podcast_configured();
-	case SVC_YANDEX:
-		return yandex_configured();
 	case SVC_SPOTIFY: {
 		const char *engine = getenv("SONIX_SPOTIFY_ENGINE");
 		return access(engine && engine[0] ? engine : "/usr/bin/sonix_spotify", X_OK) == 0;
@@ -177,14 +152,8 @@ static bool service_signed_in(service_t s) {
 		return qobuz_logged_in();
 	case SVC_SUBSONIC:
 		return subsonic_logged_in();
-	case SVC_YANDEX:
-		return yandex_logged_in();
 	case SVC_SPOTIFY:
 		return spotify_logged_in();
-#ifdef SONIX_ZVUK
-	case SVC_ZVUK:
-		return zvuk_logged_in();
-#endif
 	default:
 		return false;
 	}
@@ -377,10 +346,7 @@ static lv_obj_t *add_list;
 // What each service is, in a few words, under its name. The keys sit in an
 // array so the string extractor finds them (see radiopage.c).
 static const char *const ABOUT[SVC_COUNT] = {
-	[SVC_TIDAL] = "streaming_about_tidal", [SVC_QOBUZ] = "streaming_about_qobuz", [SVC_RADIO] = "streaming_about_radio", [SVC_PODCASTS] = "streaming_about_podcasts", [SVC_SUBSONIC] = "streaming_about_subsonic", [SVC_YANDEX] = "streaming_about_yandex",
-#ifdef SONIX_ZVUK
-	[SVC_ZVUK] = "streaming_about_zvuk",
-#endif
+	[SVC_TIDAL] = "streaming_about_tidal", [SVC_QOBUZ] = "streaming_about_qobuz", [SVC_RADIO] = "streaming_about_radio", [SVC_PODCASTS] = "streaming_about_podcasts", [SVC_SUBSONIC] = "streaming_about_subsonic",
 };
 
 static void add_row_cb(lv_event_t *e) {
@@ -505,18 +471,10 @@ void streaming_init(gui_config_t *cfg) {
 	tidalpage_init(cfg);
 	podcastpage_init(cfg);
 	subsonicpage_init(cfg);
-	yandexpage_init(cfg);
-#ifdef SONIX_ZVUK
-	zvukpage_init(cfg);
-#endif
 	cardimport_add_listener(import_listener);
 
 	page_cfg = cfg;
 	tile_grid = gridpage_build(streaming_screen, cfg, NULL, 0, 2, 3, true);
-#ifdef SONIX_ZVUK
-	// Seven services do not fit three rows of two: the rest scroll.
-	gridpage_set_scrolling(tile_grid);
-#endif
 
 	// With every tile taken off, the page says where they come back from.
 	empty_note = lv_label_create(streaming_screen);

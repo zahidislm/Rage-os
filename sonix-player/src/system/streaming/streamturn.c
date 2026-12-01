@@ -30,7 +30,7 @@ void streamturn_release(void) {
 	pthread_mutex_unlock(&lock);
 }
 
-// Five registrants -- Qobuz, Tidal, Subsonic, podcasts, Yandex -- plus margin.
+// Four registrants -- Qobuz, Tidal, Subsonic, podcasts -- plus margin.
 // One that does not fit is refused with a log line rather than silently: its
 // downloads would never give way to a tap on another service's track, and that
 // is a fault worth seeing in the log.

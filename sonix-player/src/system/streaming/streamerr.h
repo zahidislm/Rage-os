@@ -12,8 +12,8 @@
 // wants to know whether to check the Wi-Fi, sign in again, or wait. The causes
 // worth telling apart are few and the same for every service, so they are
 // worked out here, once, from what the request itself recorded (http.h's
-// outcome) plus what only the service can know (a Subsonic error code, a
-// Yandex account without Plus, application keys the firmware lacks), and
+// outcome) plus what only the service can know (a Subsonic error code,
+// application keys the firmware lacks), and
 // turned into one sentence per class. The technical detail -- status, host,
 // path without its query -- goes to the log instead, which is where it is
 // useful.

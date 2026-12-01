@@ -86,9 +86,6 @@ typedef struct stream_provider {
 
 	// A download is in progress right now.
 	bool (*downloading)(void);
-	// Only playback/cache traffic, excluding background saves. NULL uses
-	// downloading, retaining the existing priority of other providers.
-	bool (*playback_downloading)(void);
 
 	// The service needs the network even with nothing downloading this instant
 	// (between a track's end and the next one's first bytes). NULL = never.
@@ -130,14 +127,6 @@ typedef struct stream_provider {
 
 	// Translation key for "the album could not be opened".
 	const char *album_failed_key;
-
-	// Optional permanent save through the service's existing download queue.
-	// GUI thread: no network request here. The worker reports progress/errors.
-	bool (*save_track)(const char *path, int duration_secs);
-	bool (*track_saved)(const char *path);
-	const char *save_label_key;
-	const char *saved_label_key;
-	const char *save_failed_key;
 
 	// --- the account's playlists (all NULL when there are none to write) --
 
@@ -189,7 +178,6 @@ bool stream_provider_fill_metadata(const char *path, song_metadata_t *out);
 
 // True when some service is downloading.
 bool stream_provider_any_downloading(void);
-bool stream_provider_playback_downloading(const stream_provider_t *provider);
 
 // True when some service is downloading or otherwise wants the network.
 bool stream_provider_any_network_wanted(void);
@@ -197,5 +185,7 @@ bool stream_provider_any_network_wanted(void);
 void stream_provider_set_root_all(const char *sd_root);
 void stream_provider_clear_on_exit_all(void);
 void stream_provider_wipe_all(void);
+void stream_provider_wipe_legacy_sessions(const char *config_path);
+void stream_provider_wipe_legacy_card(const char *sd_root, bool writable);
 
 #endif /* STREAM_PROVIDER_H */

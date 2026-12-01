@@ -7,13 +7,11 @@
 // Signing in to a service from a file on the card.
 //
 // The player has no keyboard worth typing a token, a password or a server's
-// address on, and for some services (Zvuk) there is no sign-in an outside
-// application can do at all: what the user has is a string copied out of a
-// browser. So the string travels the way files already do -- USB from a
-// computer, or the Wi-Fi file transfer -- into a small text file at the root
-// of the card, and the player picks it up:
+// address on, and for some services what the user has is credentials copied
+// from another machine. So the text travels the way files already do -- USB
+// from a computer, or the Wi-Fi file transfer -- into a small text file at the
+// root of the card, and the player picks it up:
 //
-//   zvuk_token.txt   the Zvuk web session's token, one line
 //   subsonic.txt     server address, login, password, one per line
 //
 // Each service registers its file's name and a function that tries what the
@@ -36,8 +34,6 @@
 //   CARDIMPORT_REFUSED   the service said no (401/403, wrong password): the
 //                        file is renamed "<name>.bad", so it is not tried
 //                        again at every start, and stays there to look at
-//   CARDIMPORT_BLOCKED   an anti-bot filter answered instead of the service:
-//                        the file stays (nothing is wrong with it)
 //   CARDIMPORT_INVALID   nothing in the file looks like what it should hold:
 //                        renamed "<name>.bad" as for a refusal
 //
@@ -60,7 +56,6 @@ typedef enum {
 	CARDIMPORT_OK = 0,
 	CARDIMPORT_OFFLINE,
 	CARDIMPORT_REFUSED,
-	CARDIMPORT_BLOCKED,
 	CARDIMPORT_INVALID,
 } cardimport_result_t;
 
@@ -70,8 +65,8 @@ typedef enum {
 typedef cardimport_result_t (*cardimport_validate_fn)(const char lines[][CARDIMPORT_LINE_MAX], int count,
 													  char *message, size_t message_size);
 
-// `service` names it in the log and to the listener ("zvuk"); `file_name` is
-// the file at the card's root ("zvuk_token.txt"). Both must live for ever.
+// `service` names it in the log and to the listener ("subsonic"); `file_name`
+// is the file at the card's root ("subsonic.txt"). Both must live for ever.
 void cardimport_register(const char *service, const char *file_name, cardimport_validate_fn validate);
 
 // The card, as the storage code knows it (start-up, mount, unmount): every

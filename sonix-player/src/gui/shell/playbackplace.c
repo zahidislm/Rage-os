@@ -7,9 +7,9 @@
 #include <stdio.h>
 #include <string.h>
 
-// Seven bounded card-scoped entries. No worker, timer or idle filesystem work.
-static const char *const sources[] = {"music", "yandex", "zvuk", "qobuz", "tidal", "subsonic", "podcast"};
-static playbackplace_t places[7], pending;
+// Five bounded card-scoped entries. No worker, timer or idle filesystem work.
+static const char *const sources[] = {"music", "qobuz", "tidal", "subsonic", "podcast"};
+static playbackplace_t places[5], pending;
 static unsigned epoch, pending_revision;
 static unsigned loaded, dirty;
 static int pending_source = -1;
@@ -20,7 +20,7 @@ static bool inspected;
 static unsigned place_revision;
 
 static int source_index(const char *source) {
-	for (int i = 0; source && i < 7; i++)
+	for (int i = 0; source && i < (int)(sizeof(sources) / sizeof(sources[0])); i++)
 		if (!strcmp(source, sources[i]))
 			return i;
 	return -1;
@@ -123,7 +123,7 @@ void playbackplace_heard(const char *path) {
 	}
 	// One ordinary event flushes one dirty route. Never join another writer's
 	// transaction; persistent failures wait for a new confirmed route instead.
-	for (int i = 0; i < 7; i++) {
+	for (int i = 0; i < (int)(sizeof(sources) / sizeof(sources[0])); i++) {
 		if (!(dirty & (1u << i)))
 			continue;
 		int saved = library_place_store_at(epoch, sources[i], &places[i], sizeof(places[i]));

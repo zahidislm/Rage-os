@@ -165,7 +165,7 @@ static int read_lines(const char *path, char lines[][CARDIMPORT_LINE_MAX], struc
 }
 
 static const char *result_name(cardimport_result_t r) {
-	static const char *const NAMES[] = {"accepted", "no network", "refused", "blocked by anti-bot", "invalid"};
+	static const char *const NAMES[] = {"accepted", "no network", "refused", "invalid"};
 	return (unsigned)r < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[r] : "?";
 }
 
@@ -245,7 +245,6 @@ static void attempt(entry_t *e, const char *card, bool asked, unsigned long epoc
 		break;
 	}
 	case CARDIMPORT_OFFLINE:
-	case CARDIMPORT_BLOCKED:
 		break;
 	}
 	if (!mutated && (result == CARDIMPORT_OK || result == CARDIMPORT_REFUSED || result == CARDIMPORT_INVALID)) {

@@ -923,6 +923,7 @@ static void card_databases_attach(const char *root) {
 	peq_presets_set_dir(root);
 	mseb_presets_set_dir(root);
 	stream_provider_set_root_all(root);
+	stream_provider_wipe_legacy_card(root, sd_writable);
 	cardimport_set_root(root); // a token or a server file brought on this card
 	podcastcache_set_root(root);
 	podcastsubs_set_root(root);

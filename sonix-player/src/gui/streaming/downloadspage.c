@@ -26,14 +26,6 @@
 #include "src/system/streaming/subsoniccache.h"
 #include "src/system/streaming/tidal.h"
 #include "src/system/streaming/tidalcache.h"
-#include "src/system/streaming/yandex.h"
-#include "src/system/streaming/yandexcache.h"
-#include "src/system/streaming/yandexdl.h"
-#ifdef SONIX_ZVUK
-#include "src/system/streaming/zvuk.h"
-#include "src/system/streaming/zvukcache.h"
-#include "src/system/streaming/zvukdl.h"
-#endif
 
 // See downloadspage.h.
 
@@ -49,51 +41,18 @@
 
 static bool always(void) { return true; }
 
-// What a service's "Save to the card" queue is doing, for the card's line.
-typedef struct {
-	bool active;
-	int queued;
-	int percent; // -1 unknown
-	char title[96];
-} save_state_t;
-
 typedef struct {
 	const char *id;		  // the provider's id, and the translation key of its name
 	long limit;			  // the cache's ceiling, bytes
 	bool (*usable)(void); // the firmware has what the service needs
 	void (*clear)(void);  // the service's own clear of its cache
-	// A queue saving into the library (Yandex, Zvuk), NULL for none: its state
-	// and its stop.
-	void (*save_state)(save_state_t *out);
-	void (*save_stop)(void);
 } service_t;
 
-static void yandex_save_state(save_state_t *out) {
-	yandexdl_status_t st;
-	yandexdl_status(&st);
-	*out = (save_state_t){.active = st.active, .queued = st.queued, .percent = st.percent};
-	snprintf(out->title, sizeof(out->title), "%s", st.title);
-}
-
-#ifdef SONIX_ZVUK
-static void zvuk_save_state(save_state_t *out) {
-	zvukdl_status_t st;
-	zvukdl_status(&st);
-	*out = (save_state_t){.active = st.active, .queued = st.queued, .percent = st.percent};
-	snprintf(out->title, sizeof(out->title), "%s", st.title);
-}
-#endif
 
 static const service_t SERVICES[] = {
-	{"qobuz", QOBUZCACHE_MAX_BYTES, qobuz_configured, qobuzcache_clear, NULL, NULL},
-	{"tidal", TIDALCACHE_MAX_BYTES, tidal_configured, tidalcache_clear, NULL, NULL},
-	{"subsonic", SUBSONICCACHE_MAX_BYTES, always, subsoniccache_clear, NULL, NULL},
-	// Spares the file coming down (see yandexcache_clear). The save queue is
-	// not touched: it writes into the music library, not the cache.
-	{"yandex", YANDEXCACHE_MAX_BYTES, yandex_configured, yandexcache_clear, yandex_save_state, yandexdl_cancel_all},
-#ifdef SONIX_ZVUK
-	{"zvuk", ZVUKCACHE_MAX_BYTES, zvuk_configured, zvukcache_clear, zvuk_save_state, zvukdl_cancel_all},
-#endif
+	{"qobuz", QOBUZCACHE_MAX_BYTES, qobuz_configured, qobuzcache_clear},
+	{"tidal", TIDALCACHE_MAX_BYTES, tidal_configured, tidalcache_clear},
+	{"subsonic", SUBSONICCACHE_MAX_BYTES, always, subsoniccache_clear},
 };
 #define SERVICE_COUNT ((int)(sizeof(SERVICES) / sizeof(SERVICES[0])))
 
@@ -171,8 +130,8 @@ static usage_t measure(const char *dir) {
 			continue;
 		}
 		// A track whose download never finished keeps a marker beside it and
-		// is not one the user has; nor is the one coming down now (Yandex
-		// writes no marker), which the card shows on a line of its own.
+		// is not one the user has; nor is the one coming down now, which the
+		// card shows on a line of its own.
 		char marker[660];
 		snprintf(marker, sizeof(marker), "%s.incompleto", path);
 		if (access(marker, F_OK) != 0 && !growfile_is_growing(path)) {
@@ -258,8 +217,6 @@ typedef struct {
 	lv_obj_t *bar;	 // how full the cache is
 	lv_obj_t *clear; // "Clear cache", only while there is something to clear
 	lv_obj_t *now;
-	lv_obj_t *save;		// a service that saves to the library: its queue
-	lv_obj_t *stop;		// and its stop button
 	char now_path[512]; // the growing file `now_title` names
 	char now_title[200];
 	bool title_from_tags;
@@ -287,10 +244,10 @@ static void size_text(long bytes, char *out, size_t size) {
 	}
 }
 
-// The row of buttons goes with its last button: an empty cache that is not
-// saving anything ends at its fill.
+// The row of buttons goes with its last button: an empty cache ends at its
+// fill.
 static void actions_refresh(card_t *c) {
-	bool any = !lv_obj_is_hidden(c->clear) || (c->stop && !lv_obj_is_hidden(c->stop));
+	bool any = !lv_obj_is_hidden(c->clear);
 	lv_obj_set_hidden(lv_obj_get_parent(c->clear), !any);
 }
 
@@ -340,8 +297,8 @@ static void usage_ready_async(void *user) {
 static void track_title(const char *growing, char *out, size_t size, bool *from_tags) {
 	char path[512];
 	snprintf(path, sizeof(path), "%s", growing);
-	// Yandex writes a whole file under "<name>.part" and renames it when
-	// complete; the sidecar is beside the final name.
+	// A file written under "<name>.part" and renamed when complete keeps its
+	// sidecar beside the final name.
 	if (ends_with(path, ".part")) {
 		path[strlen(path) - 5] = '\0';
 	}
@@ -378,7 +335,7 @@ static void progress_text(long done, long total, char *out, size_t size) {
 		long pct = done * 100 / total;
 		snprintf(out, size, "%ld%%", pct > 100 ? 100 : pct);
 	} else {
-		// Unknown size (a Tidal DASH stream, a Yandex file): how much is in.
+		// Unknown size (a Tidal DASH stream): how much is in.
 		size_text(done, out, size);
 	}
 }
@@ -435,36 +392,6 @@ static void refresh_live(void) {
 		lv_label_set_text_fmt(c->now, tr("downloads_now"), what);
 		lv_obj_set_hidden(c->now, false);
 	}
-
-	// The "Save to library" queues: their own status, read-only.
-	for (int s = 0; s < SERVICE_COUNT; s++) {
-		card_t *y = &cards[s];
-		if (!y->save || !SERVICES[s].save_state) {
-			continue;
-		}
-		save_state_t st;
-		SERVICES[s].save_state(&st);
-		if (st.active) {
-			char what[200];
-			if (st.title[0] && st.percent >= 0) {
-				snprintf(what, sizeof(what), "%s \xC2\xB7 %d%%", st.title, st.percent);
-			} else {
-				snprintf(what, sizeof(what), "%s", st.title[0] ? st.title : "\xE2\x80\xA6");
-			}
-			char line[400];
-			lv_snprintf(line, sizeof(line), tr("downloads_saving"), what);
-			if (st.queued > 0) {
-				size_t used = strlen(line);
-				lv_snprintf(line + used, sizeof(line) - used, "\n");
-				used = strlen(line);
-				lv_snprintf(line + used, sizeof(line) - used, tr("downloads_saving_queue"), st.queued);
-			}
-			lv_label_set_text(y->save, line);
-		}
-		lv_obj_set_hidden(y->save, !st.active);
-		lv_obj_set_hidden(y->stop, !st.active);
-		actions_refresh(y);
-	}
 }
 
 static void refresh_cb(lv_timer_t *timer) {
@@ -513,36 +440,9 @@ static void clear_cb(lv_event_t *e) {
 	sx_sheet_open(&sheet);
 }
 
-static int stopping; // the service whose save queue the sheet is about
-
-static void stop_saving_confirmed(void *user) {
-	(void)user;
-	if (stopping >= 0 && stopping < SERVICE_COUNT && SERVICES[stopping].save_stop) {
-		SERVICES[stopping].save_stop();
-	}
-	refresh_live();
-}
-
-static void stop_saving_cb(lv_event_t *e) {
-	if (switcher_back_drag_active()) {
-		return;
-	}
-	stopping = (int)(intptr_t)lv_event_get_user_data(e);
-	sx_sheet_t sheet = {
-		.title = tr("downloads_stop_saving_question"),
-		.subtitle = tr("downloads_stop_saving_note"),
-		.cancel_label = tr("cancel"),
-		.action_label = tr("downloads_stop"),
-		.action_destructive = true,
-		.on_action = stop_saving_confirmed,
-	};
-	sx_sheet_open(&sheet);
-}
-
 // --- building --------------------------------------------------------------
 
-// A line of the card under its fill: what is coming down now, what is
-// being saved.
+// A line of the card under its fill: what is coming down now.
 static lv_obj_t *line_label(lv_obj_t *parent) {
 	lv_obj_t *label = lv_label_create(parent);
 	lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
@@ -563,24 +463,9 @@ static void build_card(int s) {
 	c->bar = sx_card_bar(c->card, 0);
 	c->now = line_label(c->card);
 	lv_obj_set_hidden(c->now, true);
-	if (SERVICES[s].save_state) {
-		c->save = line_label(c->card);
-		lv_obj_set_hidden(c->save, true);
-	}
 	c->clear = sx_card_action(c->card, tr("downloads_clear_cache"), clear_cb, (void *)(intptr_t)s);
 	lv_obj_set_hidden(c->clear, true);
 	lv_obj_set_hidden(lv_obj_get_parent(c->clear), true);
-	if (SERVICES[s].save_state) {
-		// Beside "Clear cache", in the same row.
-		lv_obj_t *row = lv_obj_get_parent(c->clear);
-		lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW_WRAP);
-		lv_obj_set_style_pad_gap(row, 10, 0);
-		c->stop = sx_card_action(c->card, tr("downloads_stop_saving"), stop_saving_cb, (void *)(intptr_t)s);
-		lv_obj_t *own_row = lv_obj_get_parent(c->stop);
-		lv_obj_set_parent(c->stop, row);
-		lv_obj_delete(own_row);
-		lv_obj_set_hidden(c->stop, true);
-	}
 }
 
 // Which cards to show: the services this firmware can run. Decided at each

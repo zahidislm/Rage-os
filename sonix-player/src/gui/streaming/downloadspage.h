@@ -8,12 +8,10 @@
 // Downloads: what the streaming services keep on the card, and what is
 // coming down right now.
 //
-// One card per service that can work in this firmware (Qobuz, Tidal, Subsonic,
-// Yandex Music): how much of its cache is used against its ceiling, how many
-// tracks that is, the track downloading at this moment with its progress, and
-// a "Clear cache" that calls the service's own clear. Yandex's card also shows
-// the "Save to library" queue -- the file in progress, how many wait -- with a
-// way to stop it.
+// One card per service that can work in this firmware (Qobuz, Tidal, Subsonic):
+// how much of its cache is used against its ceiling, how many tracks that is,
+// the track downloading at this moment with its progress, and a "Clear cache"
+// that calls the service's own clear.
 //
 // Opened from the download button in the Streaming page's top bar, beside
 // "+": the caches are the services' together, so the page belongs to the

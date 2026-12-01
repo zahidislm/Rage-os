@@ -14,7 +14,7 @@
 // Every streaming page lists things the same way -- tracks, albums, artists,
 // playlists, stations, episodes -- and before 2.0 each built its own rows: a
 // widget per entry (two hundred of them on a Subsonic page, seven objects
-// each) or, on the Yandex and radio pages, a window of its own. This is that
+// each) or, on the radio page, a window of its own. This is that
 // window once, for all of them, made of the 2.0 row (sx_row.h) so the gesture
 // matrix is the same everywhere: tap, swipe right "Play next", swipe left "Add
 // to the end", hold for the sheet, the star.

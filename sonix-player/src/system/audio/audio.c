@@ -2565,7 +2565,7 @@ static snd_pcm_t *follow_pcm;
 // download's TLS and card writes, a flood of log lines) starved it: the
 // encoder ran dry, and when the thread got the core back it caught up in one
 // burst, emptied the buffer and reported an underrun. The 1.2.3 device log has
-// both: "write error: Broken pipe" during a Yandex download under LDAC 990,
+// both: "write error: Broken pipe" during a stream download under LDAC 990,
 // and again in a five-second freeze with the core never idle.
 //
 // So once a Bluetooth stream is running, its pcm-io thread is put between the
@@ -3830,7 +3830,7 @@ static int bt_resample_target(int rate, int channels) {
 // A USB DAC is opened through plughw, and the plug answers a rate the DAC
 // does not have by converting to one it does -- linearly, the same converter
 // as above. Plenty of USB-C dongles run at 48 kHz only, so on those every CD
-// rip, every Yandex track, AirPlay and the radio went through it.
+// rip, streamed 44.1 kHz track, AirPlay and the radio went through it.
 //
 // So the DAC is asked which rates it really has: its hw device is opened for
 // a moment (no stream, no buffer: snd-usb-audio allocates nothing before

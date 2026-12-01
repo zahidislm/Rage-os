@@ -5,131 +5,18 @@
 #include "src/gui/streaming/qobuzpage.h"
 #include "src/gui/streaming/subsonicpage.h"
 #include "src/gui/streaming/tidalpage.h"
-#include "src/gui/streaming/yandexpage.h"
 #include "src/system/streaming/podcast.h"
 #include "src/system/streaming/qobuz.h"
 #include "src/system/streaming/subsonic.h"
 #include "src/system/streaming/tidal.h"
-#include "src/system/streaming/yandex.h"
-#include "src/system/streaming/yandexplay.h"
 #include <stdio.h>
 #include <stdlib.h>
-#ifdef SONIX_ZVUK
-#include "src/gui/streaming/zvukpage.h"
-#include "src/system/streaming/zvuk.h"
-#include "src/system/streaming/zvukplay.h"
-#endif
 
 // These adapters retain each client's native data and hand actions back to its
 // own page/engine. They do not change account, queue or cache ownership.
-static bool yandex_ready(void) { return yandex_configured() && yandex_logged_in(); }
 static bool tidal_ready(void) { return tidal_configured() && tidal_logged_in(); }
 static bool qobuz_ready(void) { return qobuz_configured() && qobuz_logged_in(); }
 
-static void yandex_fetch(const char *query, search_result_t *out, bool (*current)(unsigned)) {
-	if (!current(out->serial))
-		return;
-	yandex_track_t *tracks = calloc(SEARCH_PREVIEW, sizeof(*tracks));
-	yandex_album_t *albums = calloc(SEARCH_PREVIEW, sizeof(*albums));
-	yandex_artist_t *artists = calloc(SEARCH_PREVIEW, sizeof(*artists));
-	int nt = SEARCH_PREVIEW, na = SEARCH_PREVIEW, nr = SEARCH_PREVIEW;
-	out->failed = !tracks || !albums || !artists || !yandex_search(query, artists, &nr, albums, &na, tracks, &nt);
-	if (!out->failed) {
-		for (int i = 0; i < nt && i < SEARCH_PREVIEW; i++)
-			search_result_add(out, SEARCH_TRACK, tracks[i].id, tracks[i].title, tracks[i].artist, &tracks[i], sizeof(*tracks));
-		for (int i = 0; i < na && i < SEARCH_PREVIEW; i++)
-			search_result_add(out, SEARCH_ALBUM, albums[i].id, albums[i].title, albums[i].artist, NULL, 0);
-		for (int i = 0; i < nr && i < SEARCH_PREVIEW; i++)
-			search_result_add(out, SEARCH_ARTIST, artists[i].id, artists[i].name, "", NULL, 0);
-	}
-	free(tracks);
-	free(albums);
-	free(artists);
-}
-static bool yandex_path(const search_hit_t *hit, char *out, size_t size) {
-	char **paths = NULL;
-	int n = hit->data ? yandexplay_paths_for(hit->data, 1, &paths) : 0;
-	if (n == 1)
-		snprintf(out, size, "%s", paths[0]);
-	free(paths);
-	return n == 1;
-}
-static void yandex_open(const search_result_t *r, int at, const char *query) {
-	const search_hit_t *hit = &r->hits[at];
-	if (hit->kind == SEARCH_ALBUM) {
-		yandexpage_open_album(hit->id, hit->name);
-		return;
-	}
-	if (hit->kind == SEARCH_ARTIST) {
-		yandexpage_open_artist(hit->id, hit->name);
-		return;
-	}
-	yandexlist_t *list = yandexlist_new();
-	int start = 0;
-	if (!list)
-		return;
-	for (int i = 0; i < r->count; i++)
-		if (r->hits[i].kind == SEARCH_TRACK && r->hits[i].data) {
-			if (i < at)
-				start++;
-			yandexlist_add_track(list, r->hits[i].data);
-		}
-	char path[512];
-	if (yandex_path(hit, path, sizeof(path)) && yandexplay_list(list, start, false))
-		yandexpage_note_search_play(query, path);
-	yandexlist_free(list);
-}
-#ifdef SONIX_ZVUK
-static void zvuk_fetch(const char *query, search_result_t *out, bool (*current)(unsigned)) {
-	for (int k = 0; k < 3 && current(out->serial); k++) {
-		size_t size = k == 0 ? sizeof(zvuk_track_t) : k == 1 ? sizeof(zvuk_album_t) : sizeof(zvuk_artist_t);
-		void *data = calloc(SEARCH_PREVIEW, size);
-		int n = data ? zvuk_search(query, (zvuk_search_kind_t)k, data, SEARCH_PREVIEW) : -1;
-		if (n < 0)
-			out->failed = true;
-		for (int i = 0; i < n && i < SEARCH_PREVIEW; i++) {
-			zvuk_track_t *t = data;
-			zvuk_album_t *a = data;
-			zvuk_artist_t *artist = data;
-			search_result_add(out, k, k == 0 ? t[i].id : k == 1 ? a[i].id : artist[i].id, k == 0 ? t[i].title : k == 1 ? a[i].title : artist[i].name, k == 0 ? t[i].artist : k == 1 ? a[i].artist : "", k == 0 ? &t[i] : NULL, k == 0 ? sizeof(*t) : 0);
-		}
-		free(data);
-	}
-}
-static bool zvuk_path(const search_hit_t *hit, char *out, size_t size) {
-	char **paths = NULL;
-	int n = hit->data ? zvukplay_paths_for(hit->data, 1, &paths) : 0;
-	if (n == 1)
-		snprintf(out, size, "%s", paths[0]);
-	free(paths);
-	return n == 1;
-}
-static void zvuk_open(const search_result_t *r, int at, const char *query) {
-	const search_hit_t *hit = &r->hits[at];
-	if (hit->kind == SEARCH_ALBUM) {
-		zvukpage_open_album(hit->id, hit->name);
-		return;
-	}
-	if (hit->kind == SEARCH_ARTIST) {
-		zvukpage_open_artist(hit->id, hit->name);
-		return;
-	}
-	zvuklist_t *list = zvuklist_new();
-	int start = 0;
-	if (!list)
-		return;
-	for (int i = 0; i < r->count; i++)
-		if (r->hits[i].kind == SEARCH_TRACK && r->hits[i].data) {
-			if (i < at)
-				start++;
-			zvuklist_add_track(list, r->hits[i].data);
-		}
-	char path[512];
-	if (zvuk_path(hit, path, sizeof(path)) && zvukplay_list(list, start))
-		zvukpage_note_search_play(query, path);
-	zvuklist_free(list);
-}
-#endif
 
 static void tidal_fetch(const char *query, search_result_t *out, bool (*current)(unsigned)) {
 	if (current(out->serial)) {
@@ -259,10 +146,6 @@ static void podcast_open(const search_result_t *r, int at, const char *query) {
 }
 
 static const search_source_t sources[] = {
-	{HOME_YANDEX, "yandex", 7, yandex_ready, yandex_fetch, yandexpage_search_results_kind, yandex_open, yandex_path},
-#ifdef SONIX_ZVUK
-	{HOME_ZVUK, "zvuk", 7, zvuk_logged_in, zvuk_fetch, zvukpage_search_results_kind, zvuk_open, zvuk_path},
-#endif
 	{HOME_TIDAL, "tidal", 7, tidal_ready, tidal_fetch, tidalpage_search_results_kind, tidalpage_search_open_hit, tidalpage_search_path},
 	{HOME_QOBUZ, "qobuz", 7, qobuz_ready, qobuz_fetch, qobuzpage_search_results_kind, qobuzpage_search_open_hit, qobuzpage_search_path},
 	{HOME_SUBSONIC, "subsonic", 7, subsonic_logged_in, subsonic_fetch, subsonicpage_search_results_kind, subsonicpage_search_open_hit, subsonicpage_search_path},

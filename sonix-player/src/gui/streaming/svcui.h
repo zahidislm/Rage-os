@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------------
 // The small parts every streaming page shares in 2.0
 //
-// What the Radio, Subsonic, Yandex, Qobuz, Tidal, podcast and Downloads
+// What the Radio, Subsonic, Qobuz, Tidal, podcast and Downloads
 // pages each built for themselves before -- the header's buttons, a group's
 // heading, the plaque a row shows until it has a picture, the "Play next" /
 // "Add to the end" with its toast -- once, so the services read as one
@@ -30,7 +30,7 @@ lv_obj_t *svcui_group(lv_obj_t *parent, const char *text);
 
 // A section of a service's home: a card with its name, an optional subtitle
 // (secondary; NULL for none) and the chevron, the whole card the button. The
-// handoff's Subsonic and Yandex pages are a column of these.
+// handoff's Subsonic page is a column of these.
 lv_obj_t *svcui_nav_card(lv_obj_t *parent, const char *title, const char *subtitle, lv_event_cb_t cb, void *user);
 
 // The column such a home is: full width under the title, the cards

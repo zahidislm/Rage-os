@@ -97,7 +97,7 @@ void tidalsync_forget(void) {
 // ---------------------------------------------------------------------------
 // the worker
 //
-// One thread and a short queue, as in subsonicsync.c and yandexsync.c. It used
+// One thread and a short queue, as in subsonicsync.c. It used
 // to be a single slot where a newer job replaced one still waiting, on the
 // idea that these are taps and the last one wins -- but they are not all the
 // same tap. A star on one track replaced by a star on the next lost the first
@@ -266,8 +266,7 @@ static void *worker_main(void *arg) {
 	// Nice ten, not SCHED_IDLE. A star is a tap waiting for its answer, and
 	// with Bluetooth encoding and a track decoding the core is 0 to 20 % idle:
 	// an idle-class thread then gets well under one percent of it, the request
-	// took minutes, and the star flipped back meanwhile. That is how Yandex's
-	// likes failed in 1.2.3 (see yandexsync.c).
+	// took minutes, and the star flipped back meanwhile.
 	thread_be_low_priority("tidal sync");
 
 	for (;;) {

@@ -101,13 +101,13 @@ static int screen_history_len;
 
 // At most eight parent pages per section. Existing pages own scroll, filters
 // and their list data; this remembers only navigation and card ownership.
-static const char *const browse_sources[] = {"music", "yandex", "zvuk", "qobuz", "tidal", "subsonic"};
+static const char *const browse_sources[] = {"music", "qobuz", "tidal", "subsonic"};
 typedef struct {
 	lv_obj_t *screen, *root, *parents[SCREEN_HISTORY_DEPTH];
 	unsigned epoch;
 	int depth;
 } browse_context_t;
-static browse_context_t browse_contexts[6];
+static browse_context_t browse_contexts[4];
 static struct {
 	lv_obj_t *screen;
 	int source;
@@ -115,7 +115,7 @@ static struct {
 static int browse_page_count;
 
 static int browse_source(const char *source) {
-	for (int i = 0; source && i < 6; i++)
+	for (int i = 0; source && i < (int)(sizeof(browse_sources) / sizeof(browse_sources[0])); i++)
 		if (!strcmp(source, browse_sources[i]))
 			return i;
 	return -1;
@@ -132,7 +132,7 @@ static void browse_event(lv_event_t *e) {
 	int source = (int)(intptr_t)lv_event_get_user_data(e);
 	lv_obj_t *screen = lv_event_get_target(e);
 	if (lv_event_get_code(e) == LV_EVENT_DELETE) {
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < (int)(sizeof(browse_sources) / sizeof(browse_sources[0])); i++) {
 			browse_context_t *c = &browse_contexts[i];
 			bool referenced = c->screen == screen || c->root == screen;
 			for (int j = 0; j < c->depth; j++)

@@ -767,7 +767,7 @@ static void *download_thread(void *arg) {
 	// not idle class: playback reads this file as it grows, and with Bluetooth
 	// encoding and a decoder busy an idle-class thread gets well under one
 	// percent of the core, so the music caught up with the download and
-	// stopped to refill. As yandexcache.c's download since 1.2.4.
+	// stopped to refill.
 	thread_be_low_priority("qobuz download");
 
 	download_t *d = arg;

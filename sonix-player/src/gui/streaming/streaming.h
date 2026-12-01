@@ -8,7 +8,7 @@
 
 // The Streaming section: the same tiled page as Music and Wireless, with a
 // tile for each service the user has added -- Tidal, Qobuz, internet radio,
-// podcasts, a Subsonic server, Yandex Music. The "+" in the corner adds one,
+// podcasts, a Subsonic server, Spotify. The "+" in the corner adds one,
 // a long press on a tile takes it off; the list is [streaming] tiles.
 extern lv_obj_t *streaming_screen;
 

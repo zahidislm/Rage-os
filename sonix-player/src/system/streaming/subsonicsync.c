@@ -184,7 +184,7 @@ static void run_job(const job_t *job) {
 			// have it, and showing that would flip the star back under the
 			// user's finger until the write goes out (and for good, since a
 			// successful write does not touch the mirror). Their taps win
-			// until they are sent -- as in yandexsync.c.
+			// until they are sent.
 			for (int i = 0; i < queue_len; i++) {
 				const job_t *q = &queue[(queue_head + i) % QUEUE_MAX];
 				if (q->kind == JOB_STAR) {
@@ -272,7 +272,6 @@ static void *worker_main(void *arg) {
 	// with Bluetooth encoding and a track decoding the core is 0 to 20 % idle:
 	// an idle-class thread then gets well under one percent of it, and the
 	// request -- or the starred list a star may queue behind -- took minutes.
-	// That is how Yandex's likes failed in 1.2.3 (see yandexsync.c).
 	thread_be_low_priority("subsonic sync");
 	for (;;) {
 		pthread_mutex_lock(&lock);

@@ -440,7 +440,6 @@ ICONS += [
     ("ui3-wave.svg", "menu_tidal", 34),
     ("ui3-disc.svg", "menu_qobuz", 34),
     ("ui3-server.svg", "menu_subsonic", 34),
-    ("ui3-music.svg", "menu_yandex", 34),
     ("ui3-spotify.svg", "menu_spotify", 34),
 ]
 
@@ -471,7 +470,6 @@ COLOR_ICONS = [
     ("tidal-badge.png", "tidal_badge", 52),
     ("podcast-badge.png", "podcast_badge", 52),
     ("subsonic-badge.png", "subsonic_badge", 52),
-    ("yandex-badge.png", "yandex_badge", 52),
 ]
 
 

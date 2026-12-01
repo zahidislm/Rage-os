@@ -51,10 +51,6 @@
 #include "src/system/streaming/subsonic.h"
 #include "src/system/streaming/subsonicimport.h"
 #include "src/system/streaming/tidal.h"
-#include "src/system/streaming/yandex.h"
-#ifdef SONIX_ZVUK
-#include "src/system/streaming/zvuk.h"
-#endif
 #include "src/system/core/logging.h"
 #include "src/system/core/panel.h"
 #include "src/system/core/utils.h"
@@ -2101,6 +2097,7 @@ int main(int argc, char **argv) {
 	bool first_start = stat(config_file, &config_st) != 0;
 #endif
 	config_init(config_file);
+	stream_provider_wipe_legacy_sessions(config_path_copy((char[512]){0}, 512));
 	// Device-dependent power decisions must not cache a guess from early sysfs.
 	sysinfo_load();
 	if (!getenv("SONIX_NO_CHARGE_SCREEN")) {
@@ -2166,11 +2163,7 @@ int main(int argc, char **argv) {
 	qobuz_init();
 	tidal_init();
 	subsonic_init();
-	yandex_init();
 	spotify_init();
-#ifdef SONIX_ZVUK
-	zvuk_init();
-#endif
 	// Accounts brought on the card as files (cardimport.h): looked for once
 	// the card's root is known, below.
 	subsonicimport_init();
@@ -2390,6 +2383,9 @@ int main(int argc, char **argv) {
 	// rather than to the local database.
 	for (int i = 0; i < stream_provider_count(); i++) {
 		library_forget_under(stream_provider_at(i)->cache_dir());
+	}
+	if (gui_cfg.sd_root_path && gui_cfg.sd_root_path[0]) {
+		stream_provider_wipe_legacy_card(card_root && card_root[0] ? card_root : gui_cfg.sd_root_path, storage_sd_writable());
 	}
 	// OpenSSL is loaded once the first frames are on screen, not here: see
 	// tls_preload_timer_cb.

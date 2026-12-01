@@ -41,20 +41,15 @@ static __thread char last_final_url[2600];
 
 const char *http_last_final_url(void) { return last_final_url; }
 
-// The Content-Type of this thread's last answer (http_last_content_type), and
-// the headers its streams carry on top of the usual ones
-// (http_set_thread_stream_headers). Both per thread, like everything above.
+// The Content-Type of this thread's last answer (http_last_content_type), per
+// thread like everything above.
 static __thread char last_content_type[64];
-static __thread const char *thread_stream_headers;
 
 const char *http_last_content_type(void) { return last_content_type; }
 
-void http_set_thread_stream_headers(const char *headers) { thread_stream_headers = headers; }
-
 // Whether a block of "Name: value\r\n" lines carries `name` (any case). A
 // caller that sends its own User-Agent or Accept means it to replace ours:
-// two of them in one request read as a bot to the filters that look (the
-// anti-bot in front of zvuk.com answers 418 to anything but a browser's).
+// two of them in one request read as a bot to filters that check headers.
 static bool carries_header(const char *headers, const char *name) {
 	size_t len = strlen(name);
 	for (const char *line = headers; line && *line;) {
@@ -1048,20 +1043,15 @@ static bool stream_open_once(http_stream_t *st, const char *url, long range_from
 		snprintf(range, sizeof(range), "Range: bytes=%ld-\r\n", range_from);
 	}
 
-	const char *extra = thread_stream_headers;
 	char request[3200];
 	int n = snprintf(request, sizeof(request),
 					 "GET %s HTTP/1.0\r\n" // 1.0: no chunking, no keep-alive to argue about
 					 "Host: %s\r\n"
+					 "User-Agent: " HTTP_USER_AGENT "\r\n"
 					 "%s"
-					 "%s"
-					 "%s"
-					 "%s"
+					 "Accept: */*\r\n"
 					 "\r\n",
-					 u.path, host_header,
-					 carries_header(extra, "User-Agent") ? "" : "User-Agent: " HTTP_USER_AGENT "\r\n",
-					 range_from > 0 ? range : "Icy-MetaData: 1\r\n",
-					 carries_header(extra, "Accept") ? "" : "Accept: */*\r\n", extra ? extra : "");
+					 u.path, host_header, range_from > 0 ? range : "Icy-MetaData: 1\r\n");
 	// As above: snprintf returns what it would have written, not what it did.
 	if (n <= 0 || (size_t)n >= sizeof(request) || !conn_write_all(&conn, request, (size_t)n)) {
 		conn_close(&conn);

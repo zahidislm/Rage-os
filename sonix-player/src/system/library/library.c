@@ -3046,7 +3046,7 @@ int library_history_items(library_history_item_t **out) {
 }
 
 static bool place_source_valid(const char *source) {
-	static const char *const allowed[] = {"music", "yandex", "zvuk", "qobuz", "tidal", "subsonic", "podcast"};
+	static const char *const allowed[] = {"music", "qobuz", "tidal", "subsonic", "podcast"};
 	for (size_t i = 0; source && i < sizeof(allowed) / sizeof(allowed[0]); i++)
 		if (!strcmp(source, allowed[i]))
 			return true;

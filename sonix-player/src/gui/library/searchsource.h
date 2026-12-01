@@ -7,7 +7,7 @@
 // Bounded overview contract. The coordinator never knows native service types.
 // A source owns its client, account, cache and navigation. No network on the UI
 // thread; fetch runs on a lazy worker and must check current between requests.
-#define SEARCH_SOURCE_MAX 6
+#define SEARCH_SOURCE_MAX 4
 #define SEARCH_PREVIEW 3
 #define SEARCH_HITS_MAX (3 * SEARCH_PREVIEW)
 #define SEARCH_KIND_COUNT 4

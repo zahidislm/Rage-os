@@ -16,7 +16,6 @@
 #include "src/system/library/metadata.h"
 #include "src/system/streaming/podcastcache.h"
 #include "src/system/streaming/podcastdl.h"
-#include "src/system/streaming/podcastimport.h"
 
 // The table lives in podcast.db with the followed podcasts (podcastsubs.c). The
 // connection is kept open between pieces of work and opened again when the file
@@ -142,8 +141,8 @@ static void absolute(const char *stored, char *out, size_t size) {
 	}
 }
 
-// "e:<id>" for Podcast Index, "s:<service>:<id>" for imported provider
-// episodes, otherwise "f:<path under the card>". False outside Podcasts.
+// "e:<id>" for Podcast Index, otherwise "f:<path under the card>". False
+// outside Podcasts.
 static bool key_for_locked(const char *path, long long episode_id, char *out, size_t size) {
 	if (episode_id > 0) {
 		snprintf(out, size, "e:%lld", episode_id);
@@ -155,9 +154,6 @@ static bool key_for_locked(const char *path, long long episode_id, char *out, si
 	const char *name = strrchr(path, '/');
 	if (!name || name[1] == '.') {
 		return false; // Downloader staging files never acquire listening state.
-	}
-	if (podcastimport_key(path, out, size)) {
-		return true;
 	}
 	snprintf(out, size, "f:%s", relative(path));
 	return true;

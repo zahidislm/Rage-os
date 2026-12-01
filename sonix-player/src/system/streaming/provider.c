@@ -1,8 +1,16 @@
 #include "provider.h"
 #include "src/system/library/library.h"
 
+#include <dirent.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
 
 // Filled at start-up, read-only afterwards (see provider.h): no lock needed,
 // which matters because the power loop asks it several times a second.
@@ -104,13 +112,6 @@ bool stream_provider_fill_metadata(const char *path, song_metadata_t *out) {
 	return changed;
 }
 
-bool stream_provider_playback_downloading(const stream_provider_t *provider) {
-	if (!provider)
-		return false;
-	bool (*busy)(void) = provider->playback_downloading ? provider->playback_downloading : provider->downloading;
-	return busy && busy();
-}
-
 bool stream_provider_any_downloading(void) {
 	for (int i = 0; i < provider_count; i++) {
 		if (providers[i]->downloading && providers[i]->downloading()) {
@@ -150,6 +151,116 @@ void stream_provider_wipe_all(void) {
 		void (*wipe)(void) = providers[i]->wipe ? providers[i]->wipe : providers[i]->clear_on_exit;
 		if (wipe) {
 			wipe();
+		}
+	}
+}
+
+static void remove_tree_bounded(const char *dir_path, int depth) {
+	if (depth > 8) {
+		return;
+	}
+	struct stat st;
+	if (lstat(dir_path, &st) != 0 || !S_ISDIR(st.st_mode)) {
+		return;
+	}
+	DIR *d = opendir(dir_path);
+	if (!d) {
+		return;
+	}
+	struct dirent *de;
+	while ((de = readdir(d)) != NULL) {
+		if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
+			continue;
+		}
+		char child[PATH_MAX];
+		int n = snprintf(child, sizeof(child), "%s/%s", dir_path, de->d_name);
+		if (n <= 0 || (size_t)n >= sizeof(child)) {
+			continue;
+		}
+		struct stat cst;
+		if (lstat(child, &cst) != 0) {
+			continue;
+		}
+		if (S_ISDIR(cst.st_mode)) {
+			remove_tree_bounded(child, depth + 1);
+		} else {
+			unlink(child);
+		}
+	}
+	closedir(d);
+	rmdir(dir_path);
+}
+
+void stream_provider_wipe_legacy_sessions(const char *config_path) {
+	if (!config_path || !config_path[0]) {
+		return;
+	}
+	char dir[PATH_MAX];
+	const char *slash = strrchr(config_path, '/');
+	int dn;
+	if (!slash) {
+		dn = snprintf(dir, sizeof(dir), ".");
+	} else if (slash == config_path) {
+		dn = snprintf(dir, sizeof(dir), "/");
+	} else {
+		dn = snprintf(dir, sizeof(dir), "%.*s", (int)(slash - config_path), config_path);
+	}
+	if (dn <= 0 || (size_t)dn >= sizeof(dir)) {
+		return;
+	}
+	static const char *const LEGACY_SESSIONS[] = {
+		"yandex_session.ini",
+		"yandex_session.ini.tmp",
+		"zvuk_session.ini",
+		"zvuk_session.ini.tmp",
+	};
+	for (size_t i = 0; i < sizeof(LEGACY_SESSIONS) / sizeof(LEGACY_SESSIONS[0]); i++) {
+		char path[PATH_MAX];
+		int n = snprintf(path, sizeof(path), "%s/%s", strcmp(dir, "/") == 0 ? "" : dir, LEGACY_SESSIONS[i]);
+		if (n > 0 && (size_t)n < sizeof(path)) {
+			unlink(path);
+		}
+	}
+}
+
+void stream_provider_wipe_legacy_card(const char *sd_root, bool writable) {
+	if (!sd_root || !sd_root[0]) {
+		return;
+	}
+	size_t root_len = strlen(sd_root);
+	while (root_len > 1 && sd_root[root_len - 1] == '/') {
+		root_len--;
+	}
+	static const char *const LEGACY_CACHES[] = {
+		".local/yandex-cache",
+		".local/zvuk-cache",
+	};
+	for (size_t i = 0; i < sizeof(LEGACY_CACHES) / sizeof(LEGACY_CACHES[0]); i++) {
+		char cache_path[PATH_MAX];
+		int n = snprintf(cache_path, sizeof(cache_path), "%.*s/%s", (int)root_len, sd_root, LEGACY_CACHES[i]);
+		if (n > 0 && (size_t)n < sizeof(cache_path)) {
+			library_forget_under(cache_path);
+			if (writable) {
+				remove_tree_bounded(cache_path, 0);
+			}
+		}
+	}
+	if (!writable) {
+		return;
+	}
+	static const char *const LEGACY_FILES[] = {
+		".local/yandex-saved.tsv",
+		".local/zvuk-saved.tsv",
+		"zvuk_token.txt",
+		"zvuk_token.txt.txt",
+		"zvuk_token.txt.bad",
+		"zvuk_token.txt.txt.bad",
+	};
+	for (size_t i = 0; i < sizeof(LEGACY_FILES) / sizeof(LEGACY_FILES[0]); i++) {
+		char file_path[PATH_MAX];
+		int n = snprintf(file_path, sizeof(file_path), "%.*s/%s", (int)root_len, sd_root, LEGACY_FILES[i]);
+		if (n > 0 && (size_t)n < sizeof(file_path)) {
+			unlink(file_path);
 		}
 	}
 }
