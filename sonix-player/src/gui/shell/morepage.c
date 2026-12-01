@@ -4,7 +4,6 @@
 
 #include "src/gui/audio/dacpage.h"
 #include "src/gui/audio/metronomepage.h"
-#include "src/gui/ebook/ebookpage.h"
 #include "src/gui/library/filespage.h"
 #include "src/gui/shell/gridpage.h"
 #include "main_menu.h"
@@ -21,20 +20,16 @@ static lv_obj_t *tile_grid;
 
 void morepage_rebuild(void) {
 	if (!tile_grid) return;
-	grid_entry_t entries[HOME_ITEM_COUNT + 4];
+	grid_entry_t entries[HOME_ITEM_COUNT + 3];
 	int count = 0;
 	for (int i = 0; i <= HOME_CONTINUE_BOOK; i++)
 		if (!main_menu_contains((home_item_t)i)) main_menu_get_entry((home_item_t)i, &entries[count++]);
 	const grid_entry_t tools[] = {
 		{"dac", &icon_menu_dac, &dacpage_screen, NULL},
 		{"metronome", &icon_menu_metronome, &metronomepage_screen, NULL},
-		// An action rather than a screen: the shelf reads the Ebook folder again
-		// every time it is opened, so a book copied onto the card turns up
-		// without a restart.
-		{"books", &icon_menu_books, NULL, ebookpage_open},
-		// An action for the same reason the shelf is one: the listing is read
-		// when the page is entered, so a card that changed under the player
-		// shows what is on it now.
+		// An action rather than a screen: the listing is read when the page is
+		// entered, so a card that changed under the player shows what is on it
+		// now.
 		{"file_explorer", &icon_menu_file_explorer, NULL, filespage_open},
 	};
 

@@ -177,7 +177,7 @@ static void delete_mark_action(void *user) {
 		return;
 	}
 	if (audiobookdb_bookmark_remove(marks[menu_mark].id)) {
-		toast_plain("ebookmarks_bookmark_deleted");
+		toast_plain("audiobook_bookmark_deleted");
 		build_marks();
 	}
 }
@@ -188,7 +188,7 @@ static void mark_long_pressed_cb(lv_event_t *e) {
 	}
 	menu_mark = (int)(intptr_t)lv_event_get_user_data(e);
 	swallow_next_click = true;
-	static const popover_item_t items[] = {{"ebookmarks_delete_bookmark", delete_mark_action, NULL, false}};
+	static const popover_item_t items[] = {{"audiobook_delete_bookmark", delete_mark_action, NULL, false}};
 	popover_show(lv_event_get_current_target(e), items, 1);
 }
 
@@ -315,7 +315,7 @@ static bool collect_book(const char *title, const char *book, int count, void *u
 	lv_obj_add_event_cb(row, open_marked_cb, LV_EVENT_CLICKED, (void *)(intptr_t)marked_count);
 	card_line(row, title, false);
 	char line[64];
-	snprintf(line, sizeof(line), "%d %s", count, tr(count == 1 ? "ebookmarks_bookmark_one" : "ebookmarks_bookmark_many"));
+	snprintf(line, sizeof(line), "%d %s", count, tr(count == 1 ? "audiobook_bookmark_one" : "audiobook_bookmark_many"));
 	card_line(row, line, true);
 
 	marked_count++;
@@ -414,7 +414,7 @@ void audiobookextras_add_bookmark(void) {
 	audiobook_place_label(seconds, label, sizeof(label));
 	switch (audiobookdb_bookmark_add(book, file, seconds, label)) {
 	case AUDIOBOOK_BOOKMARK_SAVED:
-		toast_glyph(&icon_bookmark_check, "ebookreader_bookmark_saved");
+		toast_glyph(&icon_bookmark_check, "audiobook_bookmark_saved");
 		break;
 	case AUDIOBOOK_BOOKMARK_FULL:
 		toast_error("audiobook_bookmarks_full");

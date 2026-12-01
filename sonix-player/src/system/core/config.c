@@ -17,16 +17,8 @@
 // stick -- the switch moves, the value is never stored, and the getter keeps
 // returning its default. So the size is counted rather than guessed: 126 keys
 // written as literals in the source, plus band0..9 for the equaliser and v0..9
-// for MSEB, is about 146 fixed entries. The only thing that would grow on top
-// of that is the EPUB reader, which stores one entry per book opened and has a
-// file of its own (see below), so 384 leaves room to spare.
+// for MSEB, is about 146 fixed entries, so 384 leaves room to spare.
 #define CONFIG_MAX_ENTRIES 384
-
-// The reader's own file. Its entries are one per book ever opened, so it grows
-// with the shelf rather than with the player, which is the whole reason it is
-// not in the table above. Five hundred books is a shelf nobody has on a
-// forty-gigabyte card, and the table costs 192 bytes an entry.
-#define EBOOK_MAX_ENTRIES 512
 
 #define CONFIG_SECTION_LEN 32
 #define CONFIG_KEY_LEN 32
@@ -38,45 +30,26 @@ typedef struct {
 	char value[CONFIG_VALUE_LEN];
 } config_entry_t;
 
-// Two files, one piece of code. The settings and the reader's per-book state
-// have nothing to do with each other and no reason to share a table, but they
-// have exactly the same shape on disk -- so the store is a struct and the
-// functions everything else calls are the same functions pointed at the main
-// one.
-struct config_store {
-	config_entry_t *entries;
-	int capacity;
-	int count;
-	char path[512];
-	bool dirty;
-	uint64_t revision;
-	const char *name; // what the log calls it
-};
-
-static config_entry_t main_entries[CONFIG_MAX_ENTRIES];
-static config_entry_t ebook_entries[EBOOK_MAX_ENTRIES];
-
-static config_store_t g_main = {.entries = main_entries, .capacity = CONFIG_MAX_ENTRIES, .name = "config"};
-static config_store_t g_ebook = {.entries = ebook_entries, .capacity = EBOOK_MAX_ENTRIES, .name = "ebook config"};
+static config_entry_t g_entries[CONFIG_MAX_ENTRIES];
+static int g_count;
+static char g_path[512];
+static bool g_dirty;
+static uint64_t g_revision;
 
 // RAM access is short; slow saves hold only io_lock, never table_lock.
 static pthread_mutex_t table_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t io_lock = PTHREAD_MUTEX_INITIALIZER;
-static bool set_locked(config_store_t *, const char *, const char *, const char *);
+static bool set_locked(const char *section, const char *key, const char *value);
 
-config_store_t *config_main_store(void) { return &g_main; }
-config_store_t *config_ebook_store(void) { return &g_ebook; }
-
-const char *config_store_path_copy(const config_store_t *store, char *out, size_t size) {
-	if (!store || !out || !size)
+const char *config_path_copy(char *out, size_t size) {
+	if (!out || !size)
 		return NULL;
 	pthread_mutex_lock(&table_lock);
-	bool present = store->path[0];
-	snprintf(out, size, "%s", store->path);
+	bool present = g_path[0];
+	snprintf(out, size, "%s", g_path);
 	pthread_mutex_unlock(&table_lock);
 	return present ? out : NULL;
 }
-const char *config_path_copy(char *out, size_t size) { return config_store_path_copy(&g_main, out, size); }
 
 // Trims leading and trailing whitespace in place, returning the new start.
 static char *trim(char *s) {
@@ -93,29 +66,29 @@ static char *trim(char *s) {
 	return s;
 }
 
-static config_entry_t *find(config_store_t *store, const char *section, const char *key) {
-	for (int i = 0; i < store->count; i++) {
-		if (strcmp(store->entries[i].section, section) == 0 && strcmp(store->entries[i].key, key) == 0) {
-			return &store->entries[i];
+static config_entry_t *find_entry(const char *section, const char *key) {
+	for (int i = 0; i < g_count; i++) {
+		if (strcmp(g_entries[i].section, section) == 0 && strcmp(g_entries[i].key, key) == 0) {
+			return &g_entries[i];
 		}
 	}
 	return NULL;
 }
 
-static bool init_locked(config_store_t *store, const char *path) {
-	store->revision++;
-	store->count = 0;
-	store->dirty = false;
-	store->path[0] = '\0';
+static bool init_locked(const char *path) {
+	g_revision++;
+	g_count = 0;
+	g_dirty = false;
+	g_path[0] = '\0';
 
 	if (!path || !path[0]) {
 		return false;
 	}
-	snprintf(store->path, sizeof(store->path), "%s", path);
+	snprintf(g_path, sizeof(g_path), "%s", path);
 
-	FILE *f = fopen(store->path, "r");
+	FILE *f = fopen(g_path, "r");
 	if (!f) {
-		printf("%s: %s not there yet, starting from defaults\n", store->name, store->path);
+		printf("config: %s not there yet, starting from defaults\n", g_path);
 		return false;
 	}
 
@@ -144,35 +117,31 @@ static bool init_locked(config_store_t *store, const char *path) {
 		}
 
 		*equals = '\0';
-		set_locked(store, section, trim(text), trim(equals + 1));
+		set_locked(section, trim(text), trim(equals + 1));
 	}
 
 	fclose(f);
-	store->dirty = false; // what was just read is by definition already on disk
+	g_dirty = false; // what was just read is by definition already on disk
 
-	printf("%s: loaded %d settings from %s\n", store->name, store->count, store->path);
+	printf("config: loaded %d settings from %s\n", g_count, g_path);
 	return true;
 }
 
-bool config_store_init(config_store_t *store, const char *path) {
-	if (!store)
-		return false;
+bool config_init(const char *path) {
 	pthread_mutex_lock(&io_lock);
 	pthread_mutex_lock(&table_lock);
-	bool ok = init_locked(store, path);
+	bool ok = init_locked(path);
 	pthread_mutex_unlock(&table_lock);
 	pthread_mutex_unlock(&io_lock);
 	return ok;
 }
 
-bool config_init(const char *path) { return config_store_init(&g_main, path); }
-
 // The result belongs to the caller and cannot change under another writer.
-const char *config_store_get_copy(config_store_t *store, const char *section, const char *key, const char *fallback, char *out, size_t size) {
-	if (!store || !section || !key || !out || !size)
+const char *config_get_copy(const char *section, const char *key, const char *fallback, char *out, size_t size) {
+	if (!section || !key || !out || !size)
 		return NULL;
 	pthread_mutex_lock(&table_lock);
-	config_entry_t *entry = find(store, section, key);
+	config_entry_t *entry = find_entry(section, key);
 	const char *value = entry ? entry->value : fallback;
 	if (value)
 		snprintf(out, size, "%s", value);
@@ -182,55 +151,14 @@ const char *config_store_get_copy(config_store_t *store, const char *section, co
 	return value ? out : NULL;
 }
 
-long config_store_get_int(config_store_t *store, const char *section, const char *key, long fallback) {
+long config_get_int(const char *section, const char *key, long fallback) {
 	char text[CONFIG_VALUE_LEN];
-	const char *value = config_store_get_copy(store, section, key, NULL, text, sizeof(text));
+	const char *value = config_get_copy(section, key, NULL, text, sizeof(text));
 	if (!value || !value[0])
 		return fallback;
 	char *end = NULL;
 	long parsed = strtol(value, &end, 10);
 	return (end && end != value) ? parsed : fallback;
-}
-
-// Called only with table_lock held. False leaves the original entry intact.
-static bool set_locked(config_store_t *store, const char *section, const char *key, const char *value) {
-	config_entry_t *entry = find(store, section, key);
-	if (entry) {
-		if (strcmp(entry->value, value) == 0)
-			return true;
-	} else {
-		if (store->count >= store->capacity) {
-			fprintf(stderr, "%s: no room for %s/%s\n", store->name, section, key);
-			return false;
-		}
-		entry = &store->entries[store->count++];
-		snprintf(entry->section, sizeof(entry->section), "%s", section);
-		snprintf(entry->key, sizeof(entry->key), "%s", key);
-	}
-	snprintf(entry->value, sizeof(entry->value), "%s", value);
-	store->dirty = true;
-	store->revision++;
-	return true;
-}
-
-void config_store_set(config_store_t *store, const char *section, const char *key, const char *value) {
-	if (!store || !section || !key || !value)
-		return;
-	pthread_mutex_lock(&table_lock);
-	set_locked(store, section, key, value);
-	pthread_mutex_unlock(&table_lock);
-}
-
-void config_store_set_int(config_store_t *store, const char *section, const char *key, long value) {
-	char text[32];
-	snprintf(text, sizeof(text), "%ld", value);
-	config_store_set(store, section, key, text);
-}
-
-const char *config_get_copy(const char *section, const char *key, const char *fallback, char *out, size_t size) { return config_store_get_copy(&g_main, section, key, fallback, out, size); }
-
-long config_get_int(const char *section, const char *key, long fallback) {
-	return config_store_get_int(&g_main, section, key, fallback);
 }
 
 bool config_get_bool(const char *section, const char *key, bool fallback) {
@@ -243,78 +171,62 @@ bool config_get_bool(const char *section, const char *key, bool fallback) {
 	return value[0] == '1' || value[0] == 't' || value[0] == 'T' || value[0] == 'y' || value[0] == 'Y';
 }
 
+// Called only with table_lock held. False leaves the original entry intact.
+static bool set_locked(const char *section, const char *key, const char *value) {
+	config_entry_t *entry = find_entry(section, key);
+	if (entry) {
+		if (strcmp(entry->value, value) == 0)
+			return true;
+	} else {
+		if (g_count >= CONFIG_MAX_ENTRIES) {
+			fprintf(stderr, "config: no room for %s/%s\n", section, key);
+			return false;
+		}
+		entry = &g_entries[g_count++];
+		snprintf(entry->section, sizeof(entry->section), "%s", section);
+		snprintf(entry->key, sizeof(entry->key), "%s", key);
+	}
+	snprintf(entry->value, sizeof(entry->value), "%s", value);
+	g_dirty = true;
+	g_revision++;
+	return true;
+}
+
 void config_set(const char *section, const char *key, const char *value) {
-	config_store_set(&g_main, section, key, value);
+	if (!section || !key || !value)
+		return;
+	pthread_mutex_lock(&table_lock);
+	set_locked(section, key, value);
+	pthread_mutex_unlock(&table_lock);
 }
 
 void config_set_int(const char *section, const char *key, long value) {
-	config_store_set_int(&g_main, section, key, value);
+	char text[32];
+	snprintf(text, sizeof(text), "%ld", value);
+	config_set(section, key, text);
 }
 
 void config_set_bool(const char *section, const char *key, bool value) {
 	config_set(section, key, value ? "1" : "0");
 }
 
-// Moves a whole section from one store to the other, leaving nothing behind.
-// One use: the reader's settings that a config written by an older build still
-// holds in device_config.ini, which would otherwise be lost -- every reading
-// position and every choice -- now that the reader has a file of its own.
-int config_store_move_section(config_store_t *from, config_store_t *to, const char *section) {
-	if (!from || !to || !section || from == to)
-		return 0;
-	pthread_mutex_lock(&table_lock);
-	uint64_t original_revision = from->revision;
-	bool complete = true;
-	for (int i = 0; i < from->count; i++) {
-		config_entry_t *e = &from->entries[i];
-		if (!strcmp(e->section, section) && !set_locked(to, section, e->key, e->value))
-			complete = false;
-	}
-	uint64_t destination_revision = to->revision;
-	pthread_mutex_unlock(&table_lock);
-	if (!complete || !config_store_save(to))
-		return 0;
-	pthread_mutex_lock(&table_lock);
-	if (from->revision != original_revision || to->revision != destination_revision || to->dirty) {
-		pthread_mutex_unlock(&table_lock);
-		return 0;
-	}
-	int moved = 0, kept = 0;
-	for (int i = 0; i < from->count; i++) {
-		if (!strcmp(from->entries[i].section, section)) {
-			moved++;
-			continue;
-		}
-		from->entries[kept++] = from->entries[i];
-	}
-	if (moved) {
-		from->count = kept;
-		from->dirty = true;
-		from->revision++;
-	}
-	pthread_mutex_unlock(&table_lock);
-	return moved;
-}
-
 // Atomic replacement plus checked file/directory sync. A failed save remains
 // dirty; a concurrent RAM update is never acknowledged by an older snapshot.
-bool config_store_save(config_store_t *store) {
-	if (!store)
-		return false;
+bool config_save(void) {
 	pthread_mutex_lock(&io_lock);
 	pthread_mutex_lock(&table_lock);
-	if (!store->path[0] || !store->dirty) {
+	if (!g_path[0] || !g_dirty) {
 		pthread_mutex_unlock(&table_lock);
 		pthread_mutex_unlock(&io_lock);
 		return true;
 	}
-	int count = store->count;
-	uint64_t revision = store->revision;
-	char path[sizeof(store->path)];
-	snprintf(path, sizeof(path), "%s", store->path);
+	int count = g_count;
+	uint64_t revision = g_revision;
+	char path[sizeof(g_path)];
+	snprintf(path, sizeof(path), "%s", g_path);
 	config_entry_t *entries = malloc((count ? count : 1) * sizeof(*entries));
 	if (entries)
-		memcpy(entries, store->entries, count * sizeof(*entries));
+		memcpy(entries, g_entries, count * sizeof(*entries));
 	pthread_mutex_unlock(&table_lock);
 	bool ok = false;
 	if (!entries)
@@ -368,16 +280,14 @@ bool config_store_save(config_store_t *store) {
 		unlink(temp);
 	if (ok) {
 		pthread_mutex_lock(&table_lock);
-		if (store->revision == revision)
-			store->dirty = false;
+		if (g_revision == revision)
+			g_dirty = false;
 		pthread_mutex_unlock(&table_lock);
 	}
 done:
 	free(entries);
 	if (!ok)
-		fprintf(stderr, "%s: settings save failed; changes remain dirty\n", store->name);
+		fprintf(stderr, "config: settings save failed; changes remain dirty\n");
 	pthread_mutex_unlock(&io_lock);
 	return ok;
 }
-
-bool config_save(void) { return config_store_save(&g_main); }

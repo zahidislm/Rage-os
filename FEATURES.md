@@ -131,17 +131,6 @@ This is everything Sonix Player can do today, on both the **R1** and the **R3 Pr
 - **Bookmarks** (up to 64 per book) and the **summary** from the tags.
 - The progress bar shows the whole book or just the current chapter.
 
-## E-books
-
-> `.epub` files go in the `Ebook` folder.
-
-- EPUB 2 and 3, with covers, pictures, headings, lists, quotes and the table of contents.
-- Japanese books that are written vertically are shown vertically.
-- Text size, line spacing, word spacing and margins.
-- Three reading themes (Paper, Sepia, Night) and three page-turn animations.
-- **Bookmarks** - double tap the top of a page. Up to 64 per book.
-- **Reading bar** at the bottom with chapter, page, progress, battery and clock, each one optional.
-
 ## More
 
 - **File manager** - browse the card, create folders, rename, move, copy and delete. Pictures and text files open right there.

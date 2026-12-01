@@ -105,8 +105,7 @@ int back_btn_centre_y(void);
 void back_btn_sync_visibility(void);
 
 // Removes the chevron entirely until it is put back, for full-screen overlays
-// and modal views that own their own navigation (Bluetooth dialogs, the book
-// reader).
+// and modal views that own their own navigation (such as Bluetooth dialogs).
 void back_btn_force_hidden(bool hidden);
 
 // Hides the chevron while `screen` is the page on screen, for a page that puts

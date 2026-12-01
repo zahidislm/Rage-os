@@ -142,8 +142,8 @@
 #define LV_USE_MSGBOX 0
 #define LV_USE_SCALE 0
 /* Runs of different faces flowing as one wrapped paragraph, which a label
- * cannot do. The ebook reader paginates against the height lv_spangroup
- * reports before drawing (lv_spangroup_get_expand_height). */
+ * cannot do: src/gui/settings/fwupdate.c renders inline bold in release
+ * notes with lv_spangroup. */
 #define LV_USE_SPAN 1
 #define LV_USE_SPINBOX 0
 /* The spinner on screen is this player's own: src/gui/shell/spinner.c turns

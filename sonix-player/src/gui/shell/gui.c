@@ -20,11 +20,6 @@
 #include "src/gui/bluetooth/btaudio.h"
 #include "src/gui/bluetooth/btreceiverpage.h"
 #include "src/gui/bluetooth/btsettings.h"
-#include "src/gui/ebook/ebookcovers.h"
-#include "src/gui/ebook/ebookmarkspage.h"
-#include "src/gui/ebook/ebookpage.h"
-#include "src/gui/ebook/ebookreader.h"
-#include "src/gui/ebook/ebooksettings.h"
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/library/audiobookextras.h"
 #include "src/gui/library/audiobooks.h"
@@ -107,7 +102,6 @@ static bool completions_closing;
 void gui_service_completions(void) {
 	if (completions_closing)
 		return;
-	ebookcovers_service_completion();
 	peqautoeq_service_completion();
 	filespage_service_completion();
 	playlistpage_service_completion();
@@ -117,7 +111,6 @@ void gui_shutdown_completions(void) {
 	if (completions_closing)
 		return;
 	completions_closing = true;
-	ebookcovers_shutdown_completions();
 	peqautoeq_shutdown_completions();
 	filespage_shutdown_completions();
 	playlistpage_shutdown_completions();
@@ -856,13 +849,6 @@ static void build_rest(gui_config_t *cfg, bool final) {
 	radiopage_init(cfg);
 	dacpage_init(cfg);
 	// After dacpage: the More section points at its pages.
-	// before morepage: the books tile opens the shelf, and the shelf opens the
-	// reader.
-	ebookreader_init(cfg);
-	// before ebookpage: its corner button opens the bookmarks
-	ebookmarkspage_init(cfg);
-	ebooksettings_init(cfg); // likewise: the other corner button opens this
-	ebookpage_init(cfg);
 	metronomepage_init(cfg);
 	imageview_init(cfg);
 	lyricsearch_init(cfg);
@@ -993,10 +979,10 @@ static void build_rest(gui_config_t *cfg, bool final) {
 	// path where the language has already been answered before.
 	welcome_init(cfg);
 
-	// The pages that own the whole panel: no mini player over the book being
-	// read, or a scan that exits through its own buttons.
+	// The pages that own the whole panel: no mini player over a scan that
+	// exits through its own buttons.
 	lv_obj_t *const full_screens[] = {
-		ebookreader_screen, libraryscan_screen, audiobookscan_screen,
+		libraryscan_screen, audiobookscan_screen,
 	};
 	for (size_t i = 0; i < sizeof(full_screens) / sizeof(full_screens[0]); i++) {
 		sx_mini_hide_on_screen(full_screens[i]);

@@ -167,7 +167,7 @@ usr/
         ├── components/
         │   ├── streaming-keys.bin       Tidal / Qobuz / Podcast Index keys, sealed - see "Streaming keys" below.
         │   └── system-info.json         its device-name picks the player the simulator plays
-        ├── fonts/                       the interface faces, and ebook/ with Bookerly for the EPUB reader
+        ├── fonts/                       the interface faces
         └── gui/                         some of the .png assets the UI loads at runtime - the rest are inside the binary.
 ```
 
@@ -225,7 +225,6 @@ The device's buttons are on the keyboard:
 | `SONIX_SD_ROOT` | the folder standing in for the card |
 | `SONIX_PANEL` | the window size, e.g. `480x800` |
 | `SONIX_CONFIG` | where the settings file lives |
-| `SONIX_EBOOK_CONFIG` | the ebook reader's own settings file |
 | `SONIX_LANG_DIR` | the language directory, instead of the resource tree |
 | `SONIX_LOG` | write the log to a file |
 | `SONIX_BATTERY_CAPACITY`, `SONIX_BATTERY_STATUS` | two files to fake a battery |
@@ -327,8 +326,7 @@ assets/R3PII/                           (and assets/R1/, the same shape)
 │           ├── components/
 │           │   ├── streaming-keys.bin   Tidal / Qobuz / Podcast Index keys, sealed - see "Streaming keys" below.
 │           │   └── system-info.json     required: names the player, and the packer writes to it
-│           ├── fonts/               default.otf, bold.otf, then japanese, korean, thai and arabic .otf, each with a -bold;
-│           │                        ebook/ holds Bookerly for the EPUB reader
+│           ├── fonts/               default.otf, bold.otf, then japanese, korean, thai and arabic .otf, each with a -bold
 │           └── gui/                 some of the .png assets the UI loads at runtime (the remap pictures,
 │                                    the donation QR codes) - the rest are inside the binary.
 └── module_driver/                   the open-source modules and the changed load scripts
@@ -549,7 +547,7 @@ sonix-player/
 │   ├── assets/                      
 │   │   ├── gui/                     some of the .png assets the UI loads at runtime - the rest are inside the binary.
 │   │   ├── fonts/                   the faces: default, bold, Japanese, Korean (Hangul from Pretendard, OFL), Thai, Arabic
-│   │   └── icons/                   237 SVGs and PNGs, baked into src/gui/shell/icons.c
+│   │   └── icons/                   263 SVGs and PNGs, baked into src/gui/shell/icons.c
 │   │   
 │   │
 │   ├── launcher/                    sonix_launch.c: runs the player, reboots when it exits
@@ -562,7 +560,6 @@ sonix-player/
 │   │   ├── gui/                     
 │   │   │   ├── audio/               EQ, PEQ, AutoEq, MSEB, the DAC page and the metronome
 │   │   │   ├── bluetooth/           pairing, codec, AirPods, receiver mode
-│   │   │   ├── ebook/               EPUB reader: pages, shelf, bar, bookmarks, themes
 │   │   │   ├── fonts/               the lv_font_t objects FreeType fills in at startup
 │   │   │   ├── library/             browser, media lists, playlists, search, audiobooks, library scan,
 │   │   │   │                        file manager, picture and text viewer
@@ -582,7 +579,6 @@ sonix-player/
 │   │   │   ├── decode/              one file per format, plus the dispatcher and CUE handling
 │   │   │   ├── device/              power, screen, buttons, USB, storage, ADB, firmware and online
 │   │   │   │                        updates, LED, clock and time zones, boot logo, charging screen
-│   │   │   ├── ebook/               EPUB parsing: zip, XML, XHTML, CSS, OPF, arenas
 │   │   │   ├── image/               JPEG and PNG decoder
 │   │   │   ├── input/               key mapping, keyboard layouts, Japanese kana and kanji input
 │   │   │   ├── library/             index, tag reading, cover art, playlists, audiobooks, lyrics and
@@ -599,7 +595,7 @@ sonix-player/
 │   │                                in the assets
 │   │
 │   ├── web/                         Wi-Fi transfer page, source of src/system/net/webpage.h
-│   │   ├── icons/                   25 Lucide glyphs, inlined as <symbol>
+│   │   ├── icons/                   24 Lucide glyphs, inlined as <symbol>
 │   │   ├── img/                     favicon-web.png, logo-web.png
 │   │   └── index.html               the template
 │   │

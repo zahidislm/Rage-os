@@ -104,9 +104,6 @@ ICONS = [
     ("battery.svg", "battery", 38),
     ("battery-charging-body.svg", "battery_charging_body", 38),
     ("battery-charging-bolt.svg", "battery_charging_bolt", 38),
-    # The same cell for the ebook reader's footer strip, where the text is 16
-    # and the status bar's cell would be twice the height of its line.
-    ("battery.svg", "battery_small", 26),
     # Volume: three states of the same glyph, picked by level.
     ("volume.svg", "volume_mute", 30),
     ("headphones.svg", "headphones", 26), # jack indicator beside the volume
@@ -232,7 +229,6 @@ ICONS = [
     ("files-image.svg", "files_image", 32),
     ("files-text.svg", "files_text", 32),
     ("files-update.svg", "files_update", 32),
-    ("files-book.svg", "files_book", 32),
     # The bin in a file's action menu. Not icon_delete, which despite the name
     # is the keyboard's backspace arrow.
     ("trash.svg", "trash", 34),
@@ -359,20 +355,7 @@ ICONS = [
     ("transparency.svg", "airpods_transparency", 32),
     ("adaptive.svg", "airpods_adaptive", 32),
 
-    # The EPUB reader. The first three are the bar that opens on a long press
-    # in the middle of the page, at 44 px because they are finger targets. The
-    # three after are the page-turn styles in the theme settings, beside a name
-    # at the size of a line of text.
-    ("chapter.svg", "ebook_chapter", 44),
-    ("font-settings.svg", "ebook_font", 44),
-    ("book-theme.svg", "ebook_theme", 44),
-    ("fast-turn.svg", "ebook_turn_fast", 34),
-    ("scroll-turn.svg", "ebook_turn_slide", 34),
-    ("vertical-turn.svg", "ebook_turn_vertical", 34),
-    # The shelf's placeholder, in a 300 px tall tile and beside a row.
-    ("ebook-cover.svg", "ebook_cover", 96),
-    ("ebook-cover.svg", "ebook_cover_small", 40),
-    # Bookmarks: the Books page's corner button, and the glyph in the popup
+    # Bookmarks: the Audiobooks corner button, and the glyph in the popup
     # that confirms a save.
     ("bookmark.svg", "bookmark", 36),
     ("bookmark-check.svg", "bookmark_check", 64),
@@ -431,7 +414,6 @@ ICONS += [
     ("ui3-sliders.svg", "menu_settings", 34),
     ("ui3-grid.svg", "menu_more", 34),
     ("usb-audio-out.svg", "menu_dac", 34),
-    ("files-book.svg", "menu_books", 34),
     ("folder-open.svg", "menu_file_explorer", 34),
     ("ui3-wave.svg", "menu_tidal", 34),
     ("ui3-disc.svg", "menu_qobuz", 34),

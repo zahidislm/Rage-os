@@ -1181,7 +1181,7 @@ void back_btn_tint_on_screen(lv_obj_t *screen, bool on, lv_color_t color) {
 }
 
 // Set true by a view that suppresses the chevron completely until it restores
-// it (full-screen Bluetooth overlays, the book reader). Unlike the per-screen
+// it (such as full-screen Bluetooth overlays). Unlike the per-screen
 // visibility rule below, this overrides chevron display unconditionally while
 // active. (Declared with the edge swipe, which honours it too.)
 
