@@ -29,8 +29,7 @@ static void obj_delete_cb(lv_event_t *e) {
 
 static bool shown_now(lv_obj_t *screen) {
 	lv_display_t *disp = lv_obj_get_display(screen);
-	return screen == lv_display_get_screen_active(disp) || screen == lv_display_get_layer_top(disp) ||
-		   screen == lv_display_get_layer_sys(disp) || screen == lv_display_get_layer_bottom(disp);
+	return screen == lv_display_get_screen_active(disp) || screen == lv_display_get_layer_top(disp) || screen == lv_display_get_layer_sys(disp) || screen == lv_display_get_layer_bottom(disp);
 }
 
 void onscreen_bind(lv_obj_t *obj, void (*show)(lv_obj_t *obj), void (*hide)(lv_obj_t *obj)) {
@@ -54,8 +53,7 @@ void onscreen_bind(lv_obj_t *obj, void (*show)(lv_obj_t *obj), void (*hide)(lv_o
 	}
 	// A layer is never loaded or unloaded: nothing to follow.
 	lv_display_t *disp = lv_obj_get_display(screen);
-	if (screen == lv_display_get_layer_top(disp) || screen == lv_display_get_layer_sys(disp) ||
-		screen == lv_display_get_layer_bottom(disp)) {
+	if (screen == lv_display_get_layer_top(disp) || screen == lv_display_get_layer_sys(disp) || screen == lv_display_get_layer_bottom(disp)) {
 		return;
 	}
 	binding_t *b = lv_malloc(sizeof(*b));
@@ -84,8 +82,7 @@ bool onscreen_covered(lv_obj_t *obj) {
 	uint32_t n = lv_obj_get_child_count(top);
 	for (uint32_t i = 0; i < n; i++) {
 		lv_obj_t *c = lv_obj_get_child(top, (int32_t)i);
-		if (lv_obj_is_hidden(c) || lv_obj_get_style_bg_opa(c, LV_PART_MAIN) < LV_OPA_MAX ||
-			lv_obj_get_style_opa(c, LV_PART_MAIN) < LV_OPA_MAX) {
+		if (lv_obj_is_hidden(c) || lv_obj_get_style_bg_opa(c, LV_PART_MAIN) < LV_OPA_MAX || lv_obj_get_style_opa(c, LV_PART_MAIN) < LV_OPA_MAX) {
 			continue;
 		}
 		lv_area_t over;

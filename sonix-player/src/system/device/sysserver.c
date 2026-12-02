@@ -105,15 +105,11 @@ static bool sanitise(const char *text, char *out, size_t out_size, const char *u
 // Inside real double quotes the shell still reads four things: the closing
 // quote, a backslash, a dollar (expansion) and a backtick (substitution).
 // Everything else -- spaces, #, ;, & -- is already just text there.
-bool sysserver_safe_quoted(const char *text, char *out, size_t out_size) {
-	return sanitise(text, out, out_size, "\"\\$`");
-}
+bool sysserver_safe_quoted(const char *text, char *out, size_t out_size) { return sanitise(text, out, out_size, "\"\\$`"); }
 
 // Bare, nothing is text: whitespace splits the argument, # opens a comment,
 // and a semicolon or a backtick would run as a command of its own, as root.
-bool sysserver_safe_bare(const char *text, char *out, size_t out_size) {
-	return sanitise(text, out, out_size, "\"\\$`;&|<>()'*?[]{}#~! \t");
-}
+bool sysserver_safe_bare(const char *text, char *out, size_t out_size) { return sanitise(text, out, out_size, "\"\\$`;&|<>()'*?[]{}#~! \t"); }
 
 static int g_timeout_ms = SYSSERVER_TIMEOUT_MS;
 
@@ -210,8 +206,7 @@ int sysserver_request(const char *command, char *reply, size_t reply_size) {
 	close(fd);
 
 	if (got <= 0) {
-		fprintf(stderr, "sysserver: no reply to \"%s\": %s\n", safe,
-				got == 0 ? "connection closed" : strerror(errno));
+		fprintf(stderr, "sysserver: no reply to \"%s\": %s\n", safe, got == 0 ? "connection closed" : strerror(errno));
 		return -1;
 	}
 

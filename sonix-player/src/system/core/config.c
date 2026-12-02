@@ -206,9 +206,7 @@ void config_set_int(const char *section, const char *key, long value) {
 	config_set(section, key, text);
 }
 
-void config_set_bool(const char *section, const char *key, bool value) {
-	config_set(section, key, value ? "1" : "0");
-}
+void config_set_bool(const char *section, const char *key, bool value) { config_set(section, key, value ? "1" : "0"); }
 
 // Atomic replacement plus checked file/directory sync. A failed save remains
 // dirty; a concurrent RAM update is never acknowledged by an older snapshot.

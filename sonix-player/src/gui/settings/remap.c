@@ -16,12 +16,12 @@
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/sx_mini.h"
-#include "src/gui/shell/theme.h"
 #include "src/gui/shell/sx_tokens.h"
-#include "src/system/image/stb_image_decl.h"
-#include "src/system/input/keymap.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/sysinfo.h"
+#include "src/system/image/stb_image_decl.h"
+#include "src/system/input/keymap.h"
 
 lv_obj_t *remap_screen;
 
@@ -135,9 +135,7 @@ static const lv_font_t *row_font;
 // the photos
 // ---------------------------------------------------------------------------
 
-static uint16_t pack565(int r, int g, int b) {
-	return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
-}
+static uint16_t pack565(int r, int g, int b) { return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)); }
 
 static void side_free(side_t *side) {
 	if (side->image) {
@@ -294,8 +292,7 @@ static void refresh_double(void) {
 	if (!keymap_double_enabled()) {
 		lv_label_set_text(double_value, tr("keymap_nothing"));
 	} else {
-		lv_label_set_text_fmt(double_value, "%s \xE2\x86\x92 %s", tr(BUTTON_NAMES[keymap_double_button()]),
-							  tr(keymap_action_name(keymap_double_action())));
+		lv_label_set_text_fmt(double_value, "%s \xE2\x86\x92 %s", tr(BUTTON_NAMES[keymap_double_button()]), tr(keymap_action_name(keymap_double_action())));
 	}
 
 	if (double_done) {
@@ -312,8 +309,7 @@ static void refresh_double(void) {
 
 static void double_button_cb(lv_event_t *e) {
 	double_pick_button = (keymap_button_t)(intptr_t)lv_event_get_user_data(e);
-	keymap_set_double(double_pick_button,
-					  keymap_double_enabled() ? keymap_double_action() : KEYMAP_ACTION_NONE);
+	keymap_set_double(double_pick_button, keymap_double_enabled() ? keymap_double_action() : KEYMAP_ACTION_NONE);
 	refresh_double();
 }
 
@@ -427,8 +423,7 @@ static void build_double_dialog(gui_config_t *cfg, const hit_t *hits, int hit_co
 	lv_obj_t *buttons = dialog_pills(card);
 	for (int i = 0; i < hit_count; i++) {
 		keymap_button_t button = hits[i].button;
-		double_button_pills[button] =
-			dialog_pill(buttons, BUTTON_NAMES[button], (int)button, double_button_cb);
+		double_button_pills[button] = dialog_pill(buttons, BUTTON_NAMES[button], (int)button, double_button_cb);
 	}
 
 	dialog_heading(card, "remap_double_click_action");
@@ -688,8 +683,7 @@ void remap_init(gui_config_t *cfg) {
 	// flank runs four pixels past the bottom edge; the R1's photo stands on the
 	// bottom edge.
 	play_side.hits = one_flank ? R1_HITS : PLAY_HITS;
-	play_side.hit_count = one_flank ? (int)(sizeof(R1_HITS) / sizeof(R1_HITS[0]))
-									: (int)(sizeof(PLAY_HITS) / sizeof(PLAY_HITS[0]));
+	play_side.hit_count = one_flank ? (int)(sizeof(R1_HITS) / sizeof(R1_HITS[0])) : (int)(sizeof(PLAY_HITS) / sizeof(PLAY_HITS[0]));
 	play_side.rows_on_right = true;
 	if (one_flank) {
 		play_side.w = 229;

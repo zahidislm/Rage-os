@@ -175,8 +175,7 @@ static void log_power_supplies(void) {
 		read_sysfs_line(POWER_SUPPLY_DIR, de->d_name, "status", status, sizeof(status));
 		read_sysfs_line(POWER_SUPPLY_DIR, de->d_name, "online", online, sizeof(online));
 
-		printf("battery: %-20s type=%-10s capacity=%-4s status=%-12s online=%s\n", de->d_name, type, capacity, status,
-			   online);
+		printf("battery: %-20s type=%-10s capacity=%-4s status=%-12s online=%s\n", de->d_name, type, capacity, status, online);
 	}
 
 	closedir(dir);
@@ -317,9 +316,7 @@ int read_battery_millivolts(void) {
 // they made, not the wire.
 static bool charging_suppressed;
 
-void system_suppress_charging(bool suppressed) {
-	charging_suppressed = suppressed;
-}
+void system_suppress_charging(bool suppressed) { charging_suppressed = suppressed; }
 
 bool read_battery_charging(void) { return battery_charging_cache && !charging_suppressed; }
 
@@ -585,8 +582,7 @@ static bool mount_is_writable(const char *mount_point) {
 // spellings are tried: `ntfs-3g` is the usual binary, `mount.ntfs-3g` is what
 // busybox mount would exec.
 static int mount_ntfs_rw(const char *device, const char *mount_point) {
-	static const char *const helpers[] = {"/usr/bin/ntfs-3g", "/bin/ntfs-3g", "/sbin/mount.ntfs-3g",
-										  "/usr/sbin/mount.ntfs-3g"};
+	static const char *const helpers[] = {"/usr/bin/ntfs-3g", "/bin/ntfs-3g", "/sbin/mount.ntfs-3g", "/usr/sbin/mount.ntfs-3g"};
 
 	for (size_t i = 0; i < sizeof(helpers) / sizeof(helpers[0]); i++) {
 		if (access(helpers[i], X_OK) != 0) {
@@ -816,12 +812,10 @@ static void check_and_mount_existing_sd(storage_config_t *storage_cfg, const sys
 	// stray files ended up in it, which is why "the browser shows one file"
 	// looks like a browser bug when it is really a missing mount.
 	if (!is_mounted(sd_root)) {
-		fprintf(stderr, "storage: WARNING -- %s is NOT a mount point; anything listed there is internal storage, not the card\n",
-				sd_root);
+		fprintf(stderr, "storage: WARNING -- %s is NOT a mount point; anything listed there is internal storage, not the card\n", sd_root);
 		list_block_devices();
 	}
 }
-
 
 // ---------------------------------------------------------------------------
 // The card's databases across a hot removal. Pulling the card leaves the
@@ -964,9 +958,9 @@ void storage_card_files_recheck(void) {
 static pthread_mutex_t card_lock = PTHREAD_MUTEX_INITIALIZER;
 static storage_config_t *g_storage_cfg;
 static system_runtime_t *g_runtime;
-static bool card_released; // under card_lock: set for the power-off, never cleared
+static bool card_released;		 // under card_lock: set for the power-off, never cleared
 static bool card_update_claimed; // only an aborted update may undo its own release
-static bool card_usb_claimed; // under card_lock: supervisor/hotplug must not mount
+static bool card_usb_claimed;	 // under card_lock: supervisor/hotplug must not mount
 
 // Managed ownership only, protected by card_lock; no 64-bit atomic dependency.
 static uint64_t card_epoch;
@@ -986,10 +980,7 @@ static void storage_card_publish_locked(void) {
 	card_epoch_valid = true;
 }
 
-static bool storage_card_owned_locked(void) {
-	return card_epoch_initialized && card_epoch_valid && card_attached && sd_root[0] &&
-		   !card_released && !card_usb_claimed && !usb_storage_active();
-}
+static bool storage_card_owned_locked(void) { return card_epoch_initialized && card_epoch_valid && card_attached && sd_root[0] && !card_released && !card_usb_claimed && !usb_storage_active(); }
 
 bool storage_card_try_admit(storage_card_token_t *out, char *root, size_t size) {
 	if (out)
@@ -1006,8 +997,7 @@ bool storage_card_try_admit(storage_card_token_t *out, char *root, size_t size) 
 	}
 	int error = 0;
 	if (!storage_card_owned_locked())
-		error = card_released || card_usb_claimed || usb_storage_active() ? EBUSY :
-				card_epoch_initialized && card_epoch == UINT64_MAX ? EOVERFLOW : ENODEV;
+		error = card_released || card_usb_claimed || usb_storage_active() ? EBUSY : card_epoch_initialized && card_epoch == UINT64_MAX ? EOVERFLOW : ENODEV;
 	else if (strlen(sd_root) >= size)
 		error = ENAMETOOLONG;
 	else {
@@ -1092,7 +1082,6 @@ static int storage_pin_card_expected(const storage_card_token_t *expected, bool 
 int storage_pin_card_if(const storage_card_token_t *expected) { return storage_pin_card_expected(expected, true); }
 
 int storage_pin_card_read_if(const storage_card_token_t *expected) { return storage_pin_card_expected(expected, false); }
-
 
 bool storage_release_for_usb(void) {
 	pthread_mutex_lock(&card_lock);
@@ -1185,9 +1174,7 @@ void storage_recheck_card(void) {
 	pthread_mutex_unlock(&card_lock);
 }
 
-static bool path_on_card(const char *path, const char *root, size_t root_len) {
-	return strncmp(path, root, root_len) == 0 && (path[root_len] == '/' || path[root_len] == '\0');
-}
+static bool path_on_card(const char *path, const char *root, size_t root_len) { return strncmp(path, root, root_len) == 0 && (path[root_len] == '/' || path[root_len] == '\0'); }
 
 // One process's hold on the card: its working directory, its descriptors and
 // its mapped files. The player's own log, reopened to report this, is left out.
@@ -1354,7 +1341,7 @@ void storage_release_for_shutdown(void) {
 		return;
 	}
 
-	card_databases_detach(); // playback, the log, the library and audiobook databases
+	card_databases_detach();   // playback, the log, the library and audiobook databases
 	cover_set_cache_dir(NULL); // the thumbnail cache moves to /tmp
 	radio_store_close();
 	sync();
@@ -1372,8 +1359,7 @@ void storage_release_for_shutdown(void) {
 			int err = errno;
 			// Still writable, so the log goes back onto it and says why.
 			logging_resume_after_usb();
-			fprintf(stderr, "storage: the card could not be released for the power-off: unmount %s, read-only %s\n",
-					strerror(busy), strerror(err));
+			fprintf(stderr, "storage: the card could not be released for the power-off: unmount %s, read-only %s\n", strerror(busy), strerror(err));
 			log_open_on_card();
 			fflush(stderr);
 			sync();
@@ -1516,8 +1502,7 @@ static void log_key_event(const char *node, const struct input_event *ev) {
 	if (ev->code == BTN_TOUCH) {
 		return;
 	}
-	fprintf(stderr, "input: %s key code=%d (0x%x) value=%d (%s)\n", node, ev->code, ev->code, ev->value,
-		   ev->value == 1 ? "press" : (ev->value == 0 ? "release" : "repeat"));
+	fprintf(stderr, "input: %s key code=%d (0x%x) value=%d (%s)\n", node, ev->code, ev->code, ev->value, ev->value == 1 ? "press" : (ev->value == 0 ? "release" : "repeat"));
 }
 
 // ---------------------------------------------------------------------------
@@ -1759,9 +1744,7 @@ static keymap_action_t effective_action(keymap_button_t button) {
 // counts, and so how long that button's own action waits.
 #define DOUBLE_CLICK_MS 350
 
-static bool is_double_button(int code, bool headset) {
-	return !headset && code >= 0 && keymap_double_enabled() && keymap_button_for_code(code) == keymap_double_button();
-}
+static bool is_double_button(int code, bool headset) { return !headset && code >= 0 && keymap_double_enabled() && keymap_button_for_code(code) == keymap_double_button(); }
 
 // Whether the button, as currently mapped, does something worth repeating while
 // held. Volume yes, everything else no: a button remapped to "next track" and
@@ -1783,8 +1766,8 @@ static bool mapped_action_repeats(keymap_button_t button) {
 // where the position is visible; with the player in a pocket, "so many seconds
 // per second" is the thing a thumb can aim with.
 // ---------------------------------------------------------------------------
-#define SEEK_HOLD_MS 500	 // held this long: it is a seek, not a skip
-#define SEEK_REPEAT_MS 250	 // and another step every quarter second
+#define SEEK_HOLD_MS 500   // held this long: it is a seek, not a skip
+#define SEEK_REPEAT_MS 250 // and another step every quarter second
 #define SEEK_STEP_SECONDS 5.0
 
 static bool mapped_action_seeks(keymap_button_t button) {
@@ -2002,9 +1985,9 @@ static void *input_thread_func(void *arg) {
 		return NULL;
 	}
 
-	int held = -1;			   // key currently down, or -1
-	uint32_t held_since = 0;   // when it went down
-	uint32_t next_repeat = 0;  // when the next volume step is due
+	int held = -1;			  // key currently down, or -1
+	uint32_t held_since = 0;  // when it went down
+	uint32_t next_repeat = 0; // when the next volume step is due
 	bool long_press_done = false;
 	// Next and previous do their work on the way up, so that holding them can
 	// mean something else. `deferred` says the press left a job for the release;
@@ -2097,8 +2080,7 @@ static void *input_thread_func(void *arg) {
 				}
 				held_repeated = true;
 				next_repeat = now + (seeking ? SEEK_REPEAT_MS : VOLUME_REPEAT_PERIOD_MS);
-			} else if (held == KEY_POWER && !long_press_done &&
-					   (int32_t)(now - (held_since + POWER_LONG_PRESS_MS)) >= 0) {
+			} else if (held == KEY_POWER && !long_press_done && (int32_t)(now - (held_since + POWER_LONG_PRESS_MS)) >= 0) {
 				long_press_done = true;
 				if (!suppressed) {
 					printf("input: power held, opening the power menu\n");
@@ -2134,8 +2116,7 @@ static void *input_thread_func(void *arg) {
 		// the panel is dark. The power key is not one of them. A release still
 		// closes a press that went down before the lock. Volume down is still
 		// counted towards the combination, or the lock could not be undone.
-		if (!info->headset && keymap_button_for_code(ev.code) != KEYMAP_BTN_COUNT && keys_locked() &&
-			(ev.value != 0 || ev.code != held)) {
+		if (!info->headset && keymap_button_for_code(ev.code) != KEYMAP_BTN_COUNT && keys_locked() && (ev.value != 0 || ev.code != held)) {
 			if (ev.code == KEY_VOLUMEDOWN) {
 				if (ev.value == 1) {
 					combo_press(ev.code);
@@ -2354,8 +2335,7 @@ static int adc_ladder_period_ms(void) {
 }
 
 static void log_button_reading(void) {
-	printf("input: buttons: a thread waits on each of %s (evdev events, nothing polled here)\n",
-		   button_nodes[0] ? button_nodes : "no node");
+	printf("input: buttons: a thread waits on each of %s (evdev events, nothing polled here)\n", button_nodes[0] ? button_nodes : "no node");
 	int ladder = adc_ladder_period_ms();
 	if (ladder > 0) {
 		printf("input: the kernel reads the play/volume key ladder every %d ms, screen on or off\n", ladder);
@@ -2665,8 +2645,7 @@ static void handle_bt_remote_key(const char *node, int code, bool usb) {
 	// the outside it looks exactly like a button that did not arrive, and the
 	// two need different fixes.
 	audio_status_t status = audio_get_status();
-	const char *state = status == AUDIO_STATUS_PLAYING ? "playing"
-													   : (status == AUDIO_STATUS_PAUSED ? "paused" : "stopped");
+	const char *state = status == AUDIO_STATUS_PLAYING ? "playing" : (status == AUDIO_STATUS_PAUSED ? "paused" : "stopped");
 
 	switch (code) {
 	// Play is a TAP, not an order.
@@ -2793,8 +2772,7 @@ static void *bt_input_thread_func(void *arg) {
 			}
 		}
 	}
-	printf("input: %s is a %s remote (%s), declared keys: %s\n", node, usb ? "USB" : "Bluetooth", name,
-		   keys[0] ? keys : "none");
+	printf("input: %s is a %s remote (%s), declared keys: %s\n", node, usb ? "USB" : "Bluetooth", name, keys[0] ? keys : "none");
 
 	// A volume key held on a USB remote repeats, at the pace of the device's
 	// own volume keys. The repeat is made here, from the press and the
@@ -3013,8 +2991,7 @@ static void *bt_input_scan_thread(void *arg) {
 	if (watch >= 0) {
 		printf("input: remotes: %s is watched for new nodes (inotify)\n", dir);
 	} else {
-		printf("input: remotes: %s is looked at every %d s (%d s with Bluetooth off)\n", dir, BT_INPUT_SCAN_MS / 1000,
-			   USB_INPUT_SCAN_MS / 1000);
+		printf("input: remotes: %s is looked at every %d s (%d s with Bluetooth off)\n", dir, BT_INPUT_SCAN_MS / 1000, USB_INPUT_SCAN_MS / 1000);
 	}
 
 	// The first look a moment after start-up either way, as it always was: a

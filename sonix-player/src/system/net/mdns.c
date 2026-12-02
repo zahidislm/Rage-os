@@ -39,9 +39,9 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile bool running;
 static volatile bool stop_requested;
 
-static char host_label[64];	 // "sonix-transfer"
-static char host_full[80];	 // "sonix-transfer.local"
-static uint16_t host_port;	 // only used in the log line
+static char host_label[64]; // "sonix-transfer"
+static char host_full[80];	// "sonix-transfer.local"
+static uint16_t host_port;	// only used in the log line
 
 // ---------------------------------------------------------------------------
 // the local address
@@ -283,8 +283,7 @@ static void send_to_group(int fd, const uint8_t *packet, int length) {
 
 // Everything this responder knows how to say. Returns the reply length, or 0
 // when the query was not about this host.
-static int handle_query(const uint8_t *in, int len, uint32_t address, const char *name, uint8_t *out, int out_size,
-						bool *unicast) {
+static int handle_query(const uint8_t *in, int len, uint32_t address, const char *name, uint8_t *out, int out_size, bool *unicast) {
 	if (len < 12) {
 		return 0;
 	}

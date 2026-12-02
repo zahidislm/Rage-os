@@ -121,9 +121,9 @@ static bool bind_symbol(void *lib, const char *name, void *slot) {
 	return true;
 }
 
-#define BIND(lib, name)                                                                                      \
-	if (!bind_symbol((lib), #name, &api.name)) {                                                             \
-		return false;                                                                                        \
+#define BIND(lib, name)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \
+	if (!bind_symbol((lib), #name, &api.name)) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+		return false;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  \
 	}
 
 static bool load_symbols(void) {
@@ -201,13 +201,11 @@ static bool load_ca(SSL_CTX *ctx) {
 	// This OpenSSL's own OPENSSLDIR is "/etc/ssl", so these two are where it
 	// would look by itself. Naming them explicitly is not redundant: it lets
 	// the log say which one answered.
-	if (file_exists("/etc/ssl/cert.pem") &&
-		api.SSL_CTX_load_verify_locations(ctx, "/etc/ssl/cert.pem", NULL) == 1) {
+	if (file_exists("/etc/ssl/cert.pem") && api.SSL_CTX_load_verify_locations(ctx, "/etc/ssl/cert.pem", NULL) == 1) {
 		snprintf(ca_source, sizeof(ca_source), "/etc/ssl/cert.pem");
 		return true;
 	}
-	if (dir_exists("/etc/ssl/certs") &&
-		api.SSL_CTX_load_verify_locations(ctx, NULL, "/etc/ssl/certs") == 1) {
+	if (dir_exists("/etc/ssl/certs") && api.SSL_CTX_load_verify_locations(ctx, NULL, "/etc/ssl/certs") == 1) {
 		snprintf(ca_source, sizeof(ca_source), "/etc/ssl/certs/");
 		return true;
 	}
@@ -273,9 +271,7 @@ static bool ensure_loaded(void) {
 	return true;
 }
 
-bool tls_available(void) {
-	return ensure_loaded();
-}
+bool tls_available(void) { return ensure_loaded(); }
 
 // The preload's thread: SCHED_IDLE, so it only ever runs on a core nothing
 // else wants -- after the first frames, between the interface's redraws -- and
@@ -314,13 +310,9 @@ void tls_preload(void) {
 	pthread_attr_destroy(&attr);
 }
 
-const char *tls_version(void) {
-	return version_text;
-}
+const char *tls_version(void) { return version_text; }
 
-const char *tls_ca_source(void) {
-	return ca_source[0] ? ca_source : NULL;
-}
+const char *tls_ca_source(void) { return ca_source[0] ? ca_source : NULL; }
 
 void tls_set_card_root(const char *sd_root) {
 	if (sd_root && sd_root[0]) {
@@ -345,13 +337,11 @@ static void explain_failure(SSL *ssl, int ret, char *err, size_t err_size) {
 		switch (verify) {
 		case X509_V_ERR_CERT_HAS_EXPIRED:
 		case X509_V_ERR_CRL_HAS_EXPIRED:
-			snprintf(err, err_size, "%s",
-					 tr("tls_cert_expired"));
+			snprintf(err, err_size, "%s", tr("tls_cert_expired"));
 			return;
 		case X509_V_ERR_CERT_NOT_YET_VALID:
 		case X509_V_ERR_CRL_NOT_YET_VALID:
-			snprintf(err, err_size, "%s",
-					 tr("tls_cert_not_yet_valid"));
+			snprintf(err, err_size, "%s", tr("tls_cert_not_yet_valid"));
 			return;
 		case X509_V_ERR_HOSTNAME_MISMATCH:
 			snprintf(err, err_size, "%s", tr("tls_cert_name_mismatch"));
@@ -360,8 +350,7 @@ static void explain_failure(SSL *ssl, int ret, char *err, size_t err_size) {
 		case X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY:
 		case X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE:
 		case X509_V_ERR_CERT_UNTRUSTED:
-			snprintf(err, err_size, "%s",
-					 tr("tls_cert_unknown_authority"));
+			snprintf(err, err_size, "%s", tr("tls_cert_unknown_authority"));
 			return;
 		case X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT:
 		case X509_V_ERR_SELF_SIGNED_CERT_IN_CHAIN:

@@ -18,8 +18,8 @@
 // The smallest head worth starting on, whatever the arithmetic says: a decoder
 // still has to find its headers in it.
 #define PODCAST_MIN_HEAD (32 * 1024)
-#include "src/system/core/utils.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 
 #define FETCH_TIMEOUT_SECS 20
 #define FETCH_CHUNK 32768
@@ -104,9 +104,7 @@ void podcastcache_path(long long episode_id, const char *mime, char *out, size_t
 // is written straight to its final name -- the decoder opens it while it grows,
 // and renaming halfway would change the file under it -- so completeness has to
 // be recorded somewhere else.
-static void marker_path(const char *path, char *out, size_t size) {
-	snprintf(out, size, "%.500s.incompleto", path);
-}
+static void marker_path(const char *path, char *out, size_t size) { snprintf(out, size, "%.500s.incompleto", path); }
 
 bool podcastcache_has(long long episode_id, const char *mime, char *out, size_t size) {
 	char path[512];
@@ -897,8 +895,7 @@ bool podcastcache_start(long long episode_id, const char *url, const char *mime,
 
 	if (!http_stream_open(&d->stream, url, FETCH_TIMEOUT_SECS)) {
 		const char *why = http_last_error();
-		fprintf(stderr, "podcastcache: %lld does not open%s%s\n", episode_id, why && why[0] ? ": " : "",
-				why && why[0] ? why : "");
+		fprintf(stderr, "podcastcache: %lld does not open%s%s\n", episode_id, why && why[0] ? ": " : "", why && why[0] ? why : "");
 		set_error(why && why[0] ? why : tr("podcast_cannot_reach_the_podcast_server"));
 		clear_active(d->episode_id);
 		busy_release();
@@ -986,8 +983,7 @@ bool podcastcache_start(long long episode_id, const char *url, const char *mime,
 	// branch below already says so.
 	long probe = want < STREAM_PROBE ? want : STREAM_PROBE;
 
-	printf("podcastcache: %lld runs %d s for %ld KB -> starting with %ld KB\n", episode_id, duration_secs,
-		   d->total / 1024, want / 1024);
+	printf("podcastcache: %lld runs %d s for %ld KB -> starting with %ld KB\n", episode_id, duration_secs, d->total / 1024, want / 1024);
 	struct timespec t0;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 
@@ -1044,8 +1040,7 @@ bool podcastcache_start(long long episode_id, const char *url, const char *mime,
 			if (want > d->total) {
 				want = d->total;
 			}
-			printf("podcastcache: %lld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", episode_id,
-				   required / 1024, measured / 1024, want / 1024, d->total / 1024);
+			printf("podcastcache: %lld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", episode_id, required / 1024, measured / 1024, want / 1024, d->total / 1024);
 
 			// A wait measured in seconds is worth telling the user about.
 			int wait_secs = (int)((want - d->done) / measured);
@@ -1087,8 +1082,7 @@ bool podcastcache_start(long long episode_id, const char *url, const char *mime,
 	}
 	pthread_detach(thread);
 
-	printf("podcastcache: %lld starts at %ld KB of %ld KB\n", episode_id, started_done / 1024,
-		   started_total > 0 ? started_total / 1024 : 0);
+	printf("podcastcache: %lld starts at %ld KB of %ld KB\n", episode_id, started_done / 1024, started_total > 0 ? started_total / 1024 : 0);
 	return true;
 }
 
@@ -1098,17 +1092,13 @@ bool podcastcache_start(long long episode_id, const char *url, const char *mime,
 
 const char *podcastcache_dir(void) { return cache_dir[0] ? cache_dir : NULL; }
 
-bool podcastcache_owns(const char *path) {
-	return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0;
-}
+bool podcastcache_owns(const char *path) { return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0; }
 
 bool podcastcache_is_episode(const char *path) { return podcastcache_owns(path) || podcastdl_owns(path); }
 
 static bool fetch_cover_to(const char *path, const char *url); // defined below
 
-void podcastcache_write_sidecars(long long episode_id, const char *mime, const char *title, const char *feed_title,
-								 long long feed_id, const char *feed_author, const char *feed_image,
-								 const char *cover_url, bool fetch_cover_now) {
+void podcastcache_write_sidecars(long long episode_id, const char *mime, const char *title, const char *feed_title, long long feed_id, const char *feed_author, const char *feed_image, const char *cover_url, bool fetch_cover_now) {
 	if (!podcastcache_ready()) {
 		return;
 	}

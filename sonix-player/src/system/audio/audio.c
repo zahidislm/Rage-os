@@ -16,26 +16,26 @@
 #include "src/system/device/power.h"
 #include <stdatomic.h>
 
+#include <errno.h>
 #include <pthread.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <stdarg.h>
-#include <errno.h>
 #include <unistd.h>
 
-#include <sched.h>
+#include <alloca.h>
+#include <alsa/asoundlib.h>
+#include <dirent.h>
 #include <poll.h>
+#include <sched.h>
 #include <sys/eventfd.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
-#include <dirent.h>
-#include <alloca.h>
-#include <alsa/asoundlib.h>
 #include <time.h>
 
 // Millisecond timestamps for the play/start/end log lines, so the ordering and
@@ -45,7 +45,6 @@ static long log_ms(void) {
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
-
 
 // The host build has no sound card: ALSA falls back to a null device that
 // swallows a whole track in a few milliseconds, so playback there is over
@@ -131,10 +130,8 @@ static void pcm_restart_after_pause(snd_pcm_t *pcm) {
 	// there is nothing to un-pause: it just needs preparing again before the
 	// next write.
 	int err = snd_pcm_prepare(pcm);
-	fprintf(stderr, "audio[%ld]: restarting after pause (state %d, prepare %s)\n", log_ms(), (int)st,
-			err < 0 ? snd_strerror(err) : "ok");
+	fprintf(stderr, "audio[%ld]: restarting after pause (state %d, prepare %s)\n", log_ms(), (int)st, err < 0 ? snd_strerror(err) : "ok");
 }
-
 
 // The sample encodings the WAV path reads. The device is opened at S16_LE for
 // the first two and at S32_LE, left-justified, for the rest -- the same format
@@ -568,9 +565,7 @@ static double progress_floor_secs = -1.0;
 // moving to or from the headphones -- is a play and a seek, and reporting 0
 // until the seek is reached drew the bar at the start and back. Caller holds
 // audio_mutex.
-static double opening_position(void) {
-	return seek_request && seek_target_secs > 0 ? seek_target_secs : 0.0;
-}
+static double opening_position(void) { return seek_request && seek_target_secs > 0 ? seek_target_secs : 0.0; }
 
 // The position after a block has gone out, unless a seek has been asked for
 // meanwhile: audio_seek() already reports its target, and the block that was
@@ -624,9 +619,7 @@ static char stream_codec[16] = "";
 
 // Little-endian readers for the header fields.
 static uint16_t le16(const unsigned char *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
-static uint32_t le32(const unsigned char *p) {
-	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
+static uint32_t le32(const unsigned char *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 
 #define WAVE_FORMAT_PCM 0x0001
 #define WAVE_FORMAT_IEEE_FLOAT 0x0003
@@ -642,8 +635,7 @@ static int parse_wav(const char *filepath, wav_info_t *info, FILE **file_out) {
 	memset(info, 0, sizeof(*info));
 
 	unsigned char riff[12];
-	if (fread(riff, 1, sizeof(riff), f) != sizeof(riff) || memcmp(riff, "RIFF", 4) != 0 ||
-		memcmp(riff + 8, "WAVE", 4) != 0) {
+	if (fread(riff, 1, sizeof(riff), f) != sizeof(riff) || memcmp(riff, "RIFF", 4) != 0 || memcmp(riff + 8, "WAVE", 4) != 0) {
 		fclose(f);
 		return WAV_BAD;
 	}
@@ -723,8 +715,7 @@ static int parse_wav(const char *filepath, wav_info_t *info, FILE **file_out) {
 	} else if (tag == WAVE_FORMAT_IEEE_FLOAT && bits == 64) {
 		info->sample = WAV_FLOAT64;
 	} else {
-		fprintf(stderr, "audio: '%s' is WAV format 0x%04x at %d bits, not read by the WAV path\n", filepath, tag,
-				bits);
+		fprintf(stderr, "audio: '%s' is WAV format 0x%04x at %d bits, not read by the WAV path\n", filepath, tag, bits);
 		fclose(f);
 		return WAV_UNSUPPORTED;
 	}
@@ -786,9 +777,7 @@ static void wav_convert(const wav_info_t *info, const unsigned char *in, void *o
 	}
 }
 
-static bool wav_needs_conversion(const wav_info_t *info) {
-	return info->sample != WAV_PCM_S16 && info->sample != WAV_PCM_S32;
-}
+static bool wav_needs_conversion(const wav_info_t *info) { return info->sample != WAV_PCM_S16 && info->sample != WAV_PCM_S32; }
 
 // When non-zero, the next open_pcm_device() sizes the buffer to this many
 // milliseconds instead of its own 750.
@@ -1026,8 +1015,7 @@ static void pcm_drain_bounded(snd_pcm_t *pcm) {
 		previous = left;
 
 		if (stalled_ms >= DRAIN_STALL_MS || waited_ms >= DRAIN_TIMEOUT_MS) {
-			fprintf(stderr, "audio[%ld]: the Bluetooth PCM will not drain (%ld frames left after %ld ms): letting it go\n",
-					log_ms(), (long)left, waited_ms);
+			fprintf(stderr, "audio[%ld]: the Bluetooth PCM will not drain (%ld frames left after %ld ms): letting it go\n", log_ms(), (long)left, waited_ms);
 			break;
 		}
 		usleep(20 * 1000);
@@ -1138,10 +1126,8 @@ static snd_pcm_t *gapless_take(int channels, int rate, int bits, snd_pcm_uframes
 	// The output route counts too: headphones can have been plugged in between
 	// the two tracks, and reprogramming the codec under a live stream is
 	// exactly what the stock binary never does.
-	if (channels != held_channels || rate != held_rate || bits != held_bits || strcmp(device, held_device) != 0 ||
-		alsa_output_key() != held_route) {
-		fprintf(stderr, "audio[%ld]: gapless: different format (%d/%d/%d against %d/%d/%d), reopening\n", log_ms(), channels,
-				rate, bits, held_channels, held_rate, held_bits);
+	if (channels != held_channels || rate != held_rate || bits != held_bits || strcmp(device, held_device) != 0 || alsa_output_key() != held_route) {
+		fprintf(stderr, "audio[%ld]: gapless: different format (%d/%d/%d against %d/%d/%d), reopening\n", log_ms(), channels, rate, bits, held_channels, held_rate, held_bits);
 		gapless_release();
 		return NULL;
 	}
@@ -1154,8 +1140,7 @@ static snd_pcm_t *gapless_take(int channels, int rate, int bits, snd_pcm_uframes
 		return NULL;
 	}
 	if (pcm_is_bluetooth(pcm) && !bt_hold_usable(pcm)) {
-		fprintf(stderr, "audio[%ld]: gapless: the Bluetooth queue ran low or the stream stopped, reopening\n",
-				log_ms());
+		fprintf(stderr, "audio[%ld]: gapless: the Bluetooth queue ran low or the stream stopped, reopening\n", log_ms());
 		pthread_mutex_lock(&held_lock);
 		held_pcm = pcm;
 		pthread_mutex_unlock(&held_lock);
@@ -1165,8 +1150,7 @@ static snd_pcm_t *gapless_take(int channels, int rate, int bits, snd_pcm_uframes
 	if (period_out) {
 		*period_out = held_period;
 	}
-	fprintf(stderr, "audio[%ld]: gapless: reusing the open PCM, the next track came %ld ms after the end\n", log_ms(),
-			log_ms() - held_since_ms);
+	fprintf(stderr, "audio[%ld]: gapless: reusing the open PCM, the next track came %ld ms after the end\n", log_ms(), log_ms() - held_since_ms);
 	return pcm;
 }
 
@@ -1261,8 +1245,7 @@ static void log_pcm_chain(snd_pcm_t *pcm) {
 		return;
 	}
 	char *text = NULL;
-	if (snd_pcm_dump(pcm, out) >= 0 && snd_output_buffer_string(out, &text) > 0 && text &&
-		strncmp(text, last, sizeof(last) - 1) != 0) {
+	if (snd_pcm_dump(pcm, out) >= 0 && snd_output_buffer_string(out, &text) > 0 && text && strncmp(text, last, sizeof(last) - 1) != 0) {
 		snprintf(last, sizeof(last), "%s", text);
 		char *save = NULL;
 		for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
@@ -1296,8 +1279,7 @@ static void log_pcm_chain(snd_pcm_t *pcm) {
 // configuration it opens from, too.
 static int open_bluetooth_at_rate(snd_pcm_t **pcm, const char *device, unsigned rate, int mode) {
 	char text[sizeof(output_pcm) + 128];
-	int len = snprintf(text, sizeof(text), "pcm." BT_CONVERTED_PCM " { type plug slave { pcm \"%s\" rate %u } }",
-					   device, rate);
+	int len = snprintf(text, sizeof(text), "pcm." BT_CONVERTED_PCM " { type plug slave { pcm \"%s\" rate %u } }", device, rate);
 	if (len < 0 || (size_t)len >= sizeof(text)) {
 		return -EINVAL;
 	}
@@ -1396,8 +1378,7 @@ static bool pcm_open_route_refresh(pcm_open_route_t *route, int sample_rate, boo
 				next.convert_to = rate;
 		}
 	}
-	bool changed = strcmp(route->device, next.device) != 0 || route->bluetooth != next.bluetooth ||
-				   route->mode != next.mode || route->convert_to != next.convert_to || route->generation != next.generation;
+	bool changed = strcmp(route->device, next.device) != 0 || route->bluetooth != next.bluetooth || route->mode != next.mode || route->convert_to != next.convert_to || route->generation != next.generation;
 	if (changed && next.convert_to)
 		fprintf(stderr, "audio: the headphones stay at %u Hz; the %d Hz track is converted to it\n", next.convert_to, sample_rate);
 	*route = next;
@@ -1405,10 +1386,7 @@ static bool pcm_open_route_refresh(pcm_open_route_t *route, int sample_rate, boo
 }
 
 // Busy transport/configuration is not a refusal of the sample format.
-static bool pcm_setup_fallback_allowed(const pcm_open_error_t *failure) {
-	return failure->code != -ENOMEM &&
-		(!failure->bt_ordinary_endpoint || (failure->code != -EBUSY && failure->code != -EAGAIN));
-}
+static bool pcm_setup_fallback_allowed(const pcm_open_error_t *failure) { return failure->code != -ENOMEM && (!failure->bt_ordinary_endpoint || (failure->code != -EBUSY && failure->code != -EAGAIN)); }
 
 static snd_pcm_t *open_pcm_device_now(int channels, int sample_rate, int bits_per_sample, snd_pcm_uframes_t *period_size_out, pcm_open_error_t *failure) {
 	failure->code = 0;
@@ -1470,8 +1448,7 @@ retry_open:
 		failure->bt_ordinary_endpoint = retarget && attempted_bt;
 		snprintf(opened_device, sizeof(opened_device), "%s", route.device);
 		attempts++;
-		err = route.convert_to ? open_bluetooth_at_rate(&pcm_handle, route.device, route.convert_to, route.mode)
-						   : snd_pcm_open(&pcm_handle, route.device, SND_PCM_STREAM_PLAYBACK, route.mode);
+		err = route.convert_to ? open_bluetooth_at_rate(&pcm_handle, route.device, route.convert_to, route.mode) : snd_pcm_open(&pcm_handle, route.device, SND_PCM_STREAM_PLAYBACK, route.mode);
 		route_changed = retarget && pcm_open_route_refresh(&route, sample_rate, follow_track_rate);
 		if (err >= 0 && !route_changed)
 			break;
@@ -1483,8 +1460,7 @@ retry_open:
 			usleep(150 * 1000);
 			continue;
 		}
-		bool transient = err == -EBUSY || err == -EAGAIN ||
-			(attempted_bt && (err == -ENODEV || err == -EIO || err == -ETIMEDOUT || err == -ECONNREFUSED));
+		bool transient = err == -EBUSY || err == -EAGAIN || (attempted_bt && (err == -ENODEV || err == -EIO || err == -ETIMEDOUT || err == -ECONNREFUSED));
 		if (!route_changed && !transient)
 			break;
 		usleep(50 * 1000);
@@ -1533,8 +1509,7 @@ retry_open:
 		return NULL;
 	}
 	if (attempts > 1)
-		fprintf(stderr, "audio[%ld]: opening '%s' used %d attempts in %llu ms\n", log_ms(), opened_device, attempts,
-				(unsigned long long)(paused_clock_ms() - began));
+		fprintf(stderr, "audio[%ld]: opening '%s' used %d attempts in %llu ms\n", log_ms(), opened_device, attempts, (unsigned long long)(paused_clock_ms() - began));
 	const char *device = used_default ? AUDIO_DEFAULT_PCM : route.device;
 	bool bluetooth = route.bluetooth && !used_default;
 	failure->bt_ordinary_endpoint = retarget && bluetooth;
@@ -1670,12 +1645,11 @@ retry_open:
 	// see pcm_forced_buffer_ms.
 	int buffer_time_ms = pcm_forced_buffer_ms > 0 ? pcm_forced_buffer_ms : (int)config_get_int("audio", "buffer_time_ms", 0);
 	if (buffer_time_ms > 0) {
-		unsigned int buffer_time = (unsigned int)buffer_time_ms * 1000u;   // microseconds
+		unsigned int buffer_time = (unsigned int)buffer_time_ms * 1000u; // microseconds
 		unsigned int period_time = buffer_time / 4;
 		snd_pcm_hw_params_set_buffer_time_near(pcm_handle, hw_params, &buffer_time, &dir);
 		snd_pcm_hw_params_set_period_time_near(pcm_handle, hw_params, &period_time, &dir);
-		fprintf(stderr, "audio: stock-style sizing, buffer %u us / period %u us\n", buffer_time,
-				period_time);
+		fprintf(stderr, "audio: stock-style sizing, buffer %u us / period %u us\n", buffer_time, period_time);
 	} else {
 		snd_pcm_hw_params_set_periods_near(pcm_handle, hw_params, &periods, &dir);
 		snd_pcm_hw_params_set_period_size_near(pcm_handle, hw_params, &period_size, &dir);
@@ -1691,15 +1665,12 @@ retry_open:
 	// down with it. So the page cache is let go once -- clean copies of files,
 	// which the card still holds -- and the same format is asked for again with
 	// half the buffer each time, down to a floor.
-	for (int halvings = 0; err == -ENOMEM && buffer_time_ms <= 0 && halvings < PCM_NOMEM_HALVINGS &&
-						   period_size / 2 >= PERIOD_FRAMES_MIN;
-		 halvings++) {
+	for (int halvings = 0; err == -ENOMEM && buffer_time_ms <= 0 && halvings < PCM_NOMEM_HALVINGS && period_size / 2 >= PERIOD_FRAMES_MIN; halvings++) {
 		if (halvings == 0) {
 			release_page_cache();
 		}
 		period_size /= 2;
-		fprintf(stderr, "audio: no memory in the driver for the buffer; asking again with %lu-frame periods\n",
-				(unsigned long)period_size);
+		fprintf(stderr, "audio: no memory in the driver for the buffer; asking again with %lu-frame periods\n", (unsigned long)period_size);
 		snd_pcm_hw_params_copy(hw_params, unsized);
 		periods = 8;
 		snd_pcm_hw_params_set_periods_near(pcm_handle, hw_params, &periods, &dir);
@@ -1751,8 +1722,7 @@ retry_open:
 		// The device name belongs on this line: without it the log cannot tell
 		// a track that went to the headphones from one that went to the jack,
 		// since the two otherwise print identically.
-		fprintf(stderr, "audio[%ld]: PCM open on '%s': %u Hz %s %u ch (asked for %d Hz / %d bit)\n", log_ms(), opened_device,
-				actual_rate, snd_pcm_format_name(actual_format), actual_channels, sample_rate, bits_per_sample);
+		fprintf(stderr, "audio[%ld]: PCM open on '%s': %u Hz %s %u ch (asked for %d Hz / %d bit)\n", log_ms(), opened_device, actual_rate, snd_pcm_format_name(actual_format), actual_channels, sample_rate, bits_per_sample);
 	}
 
 	// A seek measurement belongs to the stream it was taken on. A track change
@@ -1777,9 +1747,7 @@ retry_open:
 		snd_pcm_uframes_t actual_buffer = 0;
 		if (snd_pcm_hw_params_get_buffer_size(hw_params, &actual_buffer) >= 0 && actual_buffer > 0) {
 			unsigned int rate = val ? val : (unsigned int)sample_rate;
-			fprintf(stderr, "audio: buffer %lu frames (%u ms), period %lu frames (%u ms)\n",
-					(unsigned long)actual_buffer, (unsigned int)((actual_buffer * 1000u) / rate),
-					(unsigned long)period_size, (unsigned int)((period_size * 1000u) / rate));
+			fprintf(stderr, "audio: buffer %lu frames (%u ms), period %lu frames (%u ms)\n", (unsigned long)actual_buffer, (unsigned int)((actual_buffer * 1000u) / rate), (unsigned long)period_size, (unsigned int)((period_size * 1000u) / rate));
 		}
 	}
 
@@ -1810,8 +1778,7 @@ retry_open:
 	log_pcm_chain(pcm_handle);
 
 	// Configuration can also outlive a route change. Do not publish that PCM.
-	if (retarget && pcm_open_route_refresh(&route, sample_rate, follow_track_rate) &&
-		(!used_default || strcmp(route.device, AUDIO_DEFAULT_PCM) != 0)) {
+	if (retarget && pcm_open_route_refresh(&route, sample_rate, follow_track_rate) && (!used_default || strcmp(route.device, AUDIO_DEFAULT_PCM) != 0)) {
 		fprintf(stderr, "audio: output moved while configuring '%s'; reopening the current route\n", opened_device);
 		snd_pcm_close(pcm_handle);
 		pcm_handle = NULL;
@@ -1912,8 +1879,7 @@ static bool system_ticks(long long *total, long long *idle) {
 		return false;
 	}
 	unsigned long long v[8] = {0};
-	int n = fscanf(f, "cpu %llu %llu %llu %llu %llu %llu %llu %llu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6],
-				   &v[7]);
+	int n = fscanf(f, "cpu %llu %llu %llu %llu %llu %llu %llu %llu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]);
 	fclose(f);
 	if (n < 4) {
 		return false;
@@ -2027,8 +1993,8 @@ static int ticks_percent(long long before, long long after, long long total) {
 #define CPU_TOP_MIN_PCT 2
 
 typedef struct {
-	int id;			   // a pid, or a tid of this process
-	bool thread;	   // ... which one
+	int id;		 // a pid, or a tid of this process
+	bool thread; // ... which one
 	long long ticks;
 } cpu_mark_t;
 
@@ -2153,8 +2119,7 @@ static void cpu_top_report(long now, long long total_ticks) {
 			}
 			fclose(f);
 		}
-		int len = snprintf(text + used, sizeof(text) - used, "%s%s%s %lld%%", n ? ", " : "", m->thread ? "player:" : "",
-						   comm, top_ticks[n] * 100 / total_ticks);
+		int len = snprintf(text + used, sizeof(text) - used, "%s%s%s %lld%%", n ? ", " : "", m->thread ? "player:" : "", comm, top_ticks[n] * 100 / total_ticks);
 		if (len < 0) {
 			break;
 		}
@@ -2214,8 +2179,7 @@ static void health_tick(health_t *h, int rate, int out_rate, int bits) {
 		fprintf(stderr,
 				"audio[%ld]: %ld s at %d Hz%s / %d bit: playback thread %d.%d%% of the core (read+decode %d.%d%%, "
 				"effects %d.%d%%, ALSA write %d.%d%%), %u write recoveries, MemAvailable %ld kB\n",
-				now, span / 1000, rate, to, bits, all / 10, all % 10, rd / 10, rd % 10, fx / 10, fx % 10, wr / 10,
-				wr % 10, write_recoveries - h->recoveries, mem_available_kb());
+				now, span / 1000, rate, to, bits, all / 10, all % 10, rd / 10, rd % 10, fx / 10, fx % 10, wr / 10, wr % 10, write_recoveries - h->recoveries, mem_available_kb());
 
 		long long total = 0, idle = 0;
 		if (h->sys_total >= 0 && system_ticks(&total, &idle) && total > h->sys_total) {
@@ -2227,8 +2191,7 @@ static void health_tick(health_t *h, int rate, int out_rate, int bits) {
 			if (ba_pct >= 0) {
 				snprintf(ba, sizeof(ba), ", bluealsa %d%%", ba_pct);
 			}
-			fprintf(stderr, "audio[%ld]: the core over the same span: idle %d%%, interface %d%%%s\n", now, idle_pct,
-					ui_pct, ba);
+			fprintf(stderr, "audio[%ld]: the core over the same span: idle %d%%, interface %d%%%s\n", now, idle_pct, ui_pct, ba);
 			if (idle_pct < CPU_TOP_IDLE_PCT) {
 				cpu_top_report(now, dt);
 			}
@@ -2362,22 +2325,18 @@ static void bt_start_probe_note(snd_pcm_t *pcm, snd_pcm_sframes_t written, int r
 		// Asked again here so the line below reads an answer from after the
 		// stream started, not one from before the PCM was even open.
 		bluetooth_request_a2dp_streams();
-		fprintf(stderr, "audio[%ld]: the track started coming out after %ld ms (%lld frames written)\n", now, elapsed,
-				bt_start_frames);
+		fprintf(stderr, "audio[%ld]: the track started coming out after %ld ms (%lld frames written)\n", now, elapsed, bt_start_frames);
 		return;
 	}
 	if (elapsed >= BT_START_GIVEUP_MS) {
 		bt_start_said = true;
 		char streams[224];
 		bt_streams_text(streams, sizeof(streams));
-		fprintf(stderr, "audio[%ld]: after %ld ms the track has still not come out (state %s, %lld frames written)%s\n",
-				now, elapsed, snd_pcm_state_name(state), bt_start_frames, streams);
+		fprintf(stderr, "audio[%ld]: after %ld ms the track has still not come out (state %s, %lld frames written)%s\n", now, elapsed, snd_pcm_state_name(state), bt_start_frames, streams);
 	}
 }
 
-static void bt_seek_probe_arm(snd_pcm_t *pcm) {
-	bt_seek_probe_at = (pcm && pcm_is_bluetooth(pcm)) ? log_ms() + BT_SEEK_PROBE_MS : 0;
-}
+static void bt_seek_probe_arm(snd_pcm_t *pcm) { bt_seek_probe_at = (pcm && pcm_is_bluetooth(pcm)) ? log_ms() + BT_SEEK_PROBE_MS : 0; }
 
 static void bt_seek_probe_cancel(void) { bt_seek_probe_at = 0; }
 
@@ -2393,8 +2352,7 @@ static void bt_seek_probe_report(snd_pcm_t *pcm) {
 	if (snd_pcm_delay(pcm, &queued) < 0) {
 		queued = -1;
 	}
-	fprintf(stderr, "audio[%ld]: %d ms after the seek the Bluetooth queue is %ld frames (state %s)\n", log_ms(),
-			BT_SEEK_PROBE_MS, (long)queued, snd_pcm_state_name(snd_pcm_state(pcm)));
+	fprintf(stderr, "audio[%ld]: %d ms after the seek the Bluetooth queue is %ld frames (state %s)\n", log_ms(), BT_SEEK_PROBE_MS, (long)queued, snd_pcm_state_name(snd_pcm_state(pcm)));
 }
 
 // Waits up to `timeout_ms` for room in a bluealsa PCM: 1 with room, 0 without,
@@ -2458,8 +2416,7 @@ static int pcm_wait_bluetooth(snd_pcm_t *pcm, int timeout_ms) {
 // So the Bluetooth PCM is opened non-blocking (open_pcm_device) and the waiting
 // is done here, in slices, with a deadline. A partial write is not a loss here:
 // the rest of the period is written on the next turn round the loop.
-static snd_pcm_sframes_t pcm_write_bluetooth(snd_pcm_t *pcm, const void *buf, snd_pcm_uframes_t frames,
-											 int frame_bytes) {
+static snd_pcm_sframes_t pcm_write_bluetooth(snd_pcm_t *pcm, const void *buf, snd_pcm_uframes_t frames, int frame_bytes) {
 	const char *from = (const char *)buf;
 	snd_pcm_uframes_t done = 0;
 	long last_progress_ms = log_ms();
@@ -2499,8 +2456,7 @@ static snd_pcm_sframes_t pcm_write_bluetooth(snd_pcm_t *pcm, const void *buf, sn
 			last_progress_ms = log_ms();
 		}
 		if (since >= BT_WRITE_STALL_MS) {
-			fprintf(stderr, "audio[%ld]: the Bluetooth PCM has taken nothing for %ld ms: calling it lost\n",
-					log_ms(), since);
+			fprintf(stderr, "audio[%ld]: the Bluetooth PCM has taken nothing for %ld ms: calling it lost\n", log_ms(), since);
 			return done > 0 ? (snd_pcm_sframes_t)done : -EIO;
 		}
 
@@ -2595,11 +2551,9 @@ static void bluetooth_io_thread_rt(void) {
 		}
 		struct sched_param param = {.sched_priority = BT_IO_RT_PRIORITY};
 		if (sched_setscheduler(tid, SCHED_RR, &param) == 0) {
-			fprintf(stderr, "audio[%ld]: bluealsa's pcm-io thread %d at SCHED_RR %d\n", log_ms(), (int)tid,
-					BT_IO_RT_PRIORITY);
+			fprintf(stderr, "audio[%ld]: bluealsa's pcm-io thread %d at SCHED_RR %d\n", log_ms(), (int)tid, BT_IO_RT_PRIORITY);
 		} else {
-			fprintf(stderr, "audio: bluealsa's pcm-io thread %d stays at normal priority: %s\n", (int)tid,
-					strerror(errno));
+			fprintf(stderr, "audio: bluealsa's pcm-io thread %d stays at normal priority: %s\n", (int)tid, strerror(errno));
 		}
 	}
 	closedir(tasks);
@@ -2688,8 +2642,7 @@ static void paused_release_due(snd_pcm_t **pcm, uint64_t paused_at_ms) {
 	pthread_mutex_lock(&audio_mutex);
 	bool flush = hold_flush_request;
 	pthread_mutex_unlock(&audio_mutex);
-	if (*pcm && (flush || atomic_load(&paused_release_wanted) ||
-				 paused_clock_ms() - paused_at_ms >= (uint64_t)paused_device_close_ms())) {
+	if (*pcm && (flush || atomic_load(&paused_release_wanted) || paused_clock_ms() - paused_at_ms >= (uint64_t)paused_device_close_ms())) {
 		snd_pcm_close(*pcm);
 		*pcm = NULL;
 		pcm_device_open = false;
@@ -2722,9 +2675,7 @@ static void paused_wait(bool local_pcm_open, uint64_t paused_at_ms) {
 		timeout = (int)(limit - elapsed);
 	}
 	pthread_mutex_lock(&audio_mutex);
-	bool pending = audio_command != AUDIO_CMD_PAUSE || play_request || seek_request || stop_thread ||
-				   resume_recover_pending || hold_flush_request ||
-				   (local_pcm_open && atomic_load(&paused_release_wanted));
+	bool pending = audio_command != AUDIO_CMD_PAUSE || play_request || seek_request || stop_thread || resume_recover_pending || hold_flush_request || (local_pcm_open && atomic_load(&paused_release_wanted));
 	pthread_mutex_unlock(&audio_mutex);
 	if (pending) {
 		return;
@@ -2736,8 +2687,7 @@ static void paused_wait(bool local_pcm_open, uint64_t paused_at_ms) {
 		if (!ready || (ready < 0 && errno == EINTR)) {
 			return;
 		}
-		if (ready > 0 && (waiting.revents & POLLIN) &&
-			!(waiting.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+		if (ready > 0 && (waiting.revents & POLLIN) && !(waiting.revents & (POLLERR | POLLHUP | POLLNVAL))) {
 			uint64_t count;
 			ssize_t got;
 			do {
@@ -2803,8 +2753,7 @@ static int pcm_wait_or_wake(snd_pcm_t *pcm, int timeout_ms) {
 	return 0;
 }
 
-static snd_pcm_sframes_t pcm_write_recover(snd_pcm_t **pcm, const void *buf, snd_pcm_uframes_t frames, int channels,
-										   int rate, int bits, snd_pcm_uframes_t *period) {
+static snd_pcm_sframes_t pcm_write_recover(snd_pcm_t **pcm, const void *buf, snd_pcm_uframes_t frames, int channels, int rate, int bits, snd_pcm_uframes_t *period) {
 	for (int attempt = 0; attempt < 8; attempt++) {
 		if (!*pcm) {
 			return -EIO; // a previous recovery closed it and could not get it back
@@ -2864,8 +2813,7 @@ static snd_pcm_sframes_t pcm_write_recover(snd_pcm_t **pcm, const void *buf, snd
 		}
 
 		write_recoveries++;
-		fprintf(stderr, "audio[%ld]: write error: %s (recovery %d)\n", log_ms(), snd_strerror((int)written),
-				attempt + 1);
+		fprintf(stderr, "audio[%ld]: write error: %s (recovery %d)\n", log_ms(), snd_strerror((int)written), attempt + 1);
 
 		if (written == -EPIPE) {
 			snd_pcm_prepare(*pcm);
@@ -2908,8 +2856,6 @@ static snd_pcm_sframes_t pcm_write_recover(snd_pcm_t **pcm, const void *buf, snd
 	return -EIO;
 }
 
-
-
 // Mid-track jack change (headphones in/out while playing): the stock engine
 // sets a reinit flag and its device layer reopens on the new route; this is
 // the same move between two writes -- the only moment no stream is live, so
@@ -2929,10 +2875,7 @@ static bool pcm_reroute(snd_pcm_t **pcm, int channels, int rate, int bits, snd_p
 }
 
 // Caller holds audio_mutex. Re-check after each unlocked driver phase.
-static bool resume_request_cancelled(unsigned serial) {
-	return serial != resume_request_serial || play_request || stop_thread || seek_request ||
-		   hold_flush_request || resume_recover_pending || audio_command != AUDIO_CMD_PLAY;
-}
+static bool resume_request_cancelled(unsigned serial) { return serial != resume_request_serial || play_request || stop_thread || seek_request || hold_flush_request || resume_recover_pending || audio_command != AUDIO_CMD_PLAY; }
 
 // Enter and return with audio_mutex held. The playback thread remains the
 // sole owner of the handle while slow driver work runs without the UI lock.
@@ -3037,8 +2980,7 @@ static void pause_failed_output(void) {
 static void retain_failed_output(const char *filepath) {
 	pcm_device_open = false;
 	pthread_mutex_lock(&audio_mutex);
-	if (!play_request && !stop_thread && audio_command != AUDIO_CMD_STOP &&
-		strcmp(current_filepath, filepath) == 0) {
+	if (!play_request && !stop_thread && audio_command != AUDIO_CMD_STOP && strcmp(current_filepath, filepath) == 0) {
 		double position = seek_request ? seek_target_secs : progress_current_secs;
 		restart_fresh_pending = true;
 		snprintf(restart_fresh_path, sizeof(restart_fresh_path), "%s", filepath);
@@ -3064,8 +3006,8 @@ static void retain_failed_output(const char *filepath) {
 // stuttering by another name.
 // ---------------------------------------------------------------------------
 
-#define REBUFFER_LOW_SECS 2.0	// below this much ahead, stop
-#define REBUFFER_HIGH_SECS 8.0	// and do not resume before this much is back
+#define REBUFFER_LOW_SECS 2.0  // below this much ahead, stop
+#define REBUFFER_HIGH_SECS 8.0 // and do not resume before this much is back
 #define REBUFFER_MAX_WAIT_MS 60000
 
 // Seconds of music ahead of the play position, or -1 when the file is no
@@ -3160,8 +3102,7 @@ static void rebuffer_after_short_read(decoder_t *dec, int sample_rate, uint64_t 
 		target = total;
 	}
 
-	fprintf(stderr, "audio[%ld]: reading at the edge of the download (%ld KB): waiting for the buffer\n", log_ms(),
-			done / 1024);
+	fprintf(stderr, "audio[%ld]: reading at the edge of the download (%ld KB): waiting for the buffer\n", log_ms(), done / 1024);
 
 	int waited_ms = 0;
 	while (waited_ms < REBUFFER_MAX_WAIT_MS) {
@@ -3487,8 +3428,7 @@ static void play_wav_file(const char *filepath) {
 			int now_route = alsa_output_key();
 			if (now_route != track_route) {
 				track_route = now_route;
-				if (!pcm_reroute(&pcm_handle, info.channels, info.sample_rate, info.out_bits,
-								 &period_size)) {
+				if (!pcm_reroute(&pcm_handle, info.channels, info.sample_rate, info.out_bits, &period_size)) {
 					fprintf(stderr, "Audio: reroute failed\n");
 					pthread_mutex_lock(&audio_mutex);
 					audio_command = AUDIO_CMD_STOP;
@@ -3605,8 +3545,7 @@ static void play_wav_file(const char *filepath) {
 		}
 
 		health_lap(&health, STAGE_EFFECTS);
-		snd_pcm_sframes_t written = pcm_write_recover(&pcm_handle, buffer, frames_to_write, info.channels,
-													  info.sample_rate, info.out_bits, &period_size);
+		snd_pcm_sframes_t written = pcm_write_recover(&pcm_handle, buffer, frames_to_write, info.channels, info.sample_rate, info.out_bits, &period_size);
 		health_lap(&health, STAGE_WRITE);
 
 		if (written == -EINTR) {
@@ -3637,8 +3576,7 @@ static void play_wav_file(const char *filepath) {
 	pthread_mutex_unlock(&audio_mutex);
 
 	// Gapless, on the same conditions as the decoded path.
-	bool keep_open = pcm_handle && gapless_enabled && played_to_the_end && !is_paused &&
-					 (!pcm_is_bluetooth(pcm_handle) || bt_hold_usable(pcm_handle));
+	bool keep_open = pcm_handle && gapless_enabled && played_to_the_end && !is_paused && (!pcm_is_bluetooth(pcm_handle) || bt_hold_usable(pcm_handle));
 	if (keep_open) {
 		gapless_hold(pcm_handle, info.channels, info.sample_rate, info.out_bits, period_size);
 		pcm_handle = NULL;
@@ -3665,7 +3603,7 @@ static void play_wav_file(const char *filepath) {
 			pcm_drain_bounded(pcm_handle);
 		} else {
 			snd_pcm_drop(pcm_handle);
-			}
+		}
 		snd_pcm_close(pcm_handle);
 	}
 	pcm_device_open = keep_open;
@@ -3862,9 +3800,7 @@ typedef struct {
 static usb_caps_t usb_caps;
 static pthread_mutex_t usb_caps_lock = PTHREAD_MUTEX_INITIALIZER;
 
-static bool output_is_usb_card(const char *device) {
-	return strncmp(device, "plughw:", 7) == 0 || strncmp(device, "hw:", 3) == 0;
-}
+static bool output_is_usb_card(const char *device) { return strncmp(device, "plughw:", 7) == 0 || strncmp(device, "hw:", 3) == 0; }
 
 static void usb_rates_text(unsigned rates, char *out, size_t size) {
 	out[0] = '\0';
@@ -3937,22 +3873,18 @@ static bool usb_caps_for(const char *device, usb_caps_t *out) {
 				caps.rates |= 1u << i;
 			}
 		}
-		caps.wide = snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S32_LE) == 0 ||
-					snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S24_LE) == 0 ||
-					snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S24_3LE) == 0;
+		caps.wide = snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S32_LE) == 0 || snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S24_LE) == 0 || snd_pcm_hw_params_test_format(pcm, hw_params, SND_PCM_FORMAT_S24_3LE) == 0;
 	}
 	snd_pcm_close(pcm);
 
 	pthread_mutex_lock(&usb_caps_lock);
-	bool changed = strcmp(usb_caps.device, caps.device) != 0 || strcmp(usb_caps.card, caps.card) != 0 ||
-				   usb_caps.rates != caps.rates || usb_caps.wide != caps.wide;
+	bool changed = strcmp(usb_caps.device, caps.device) != 0 || strcmp(usb_caps.card, caps.card) != 0 || usb_caps.rates != caps.rates || usb_caps.wide != caps.wide;
 	usb_caps = caps;
 	pthread_mutex_unlock(&usb_caps_lock);
 	if (changed) {
 		char text[160];
 		usb_rates_text(caps.rates, text, sizeof(text));
-		fprintf(stderr, "audio: the USB DAC '%s' (%s) takes %s Hz, %s\n", card, hw, text[0] ? text : "no common rate",
-				caps.wide ? "24/32-bit samples" : "16-bit samples only");
+		fprintf(stderr, "audio: the USB DAC '%s' (%s) takes %s Hz, %s\n", card, hw, text[0] ? text : "no common rate", caps.wide ? "24/32-bit samples" : "16-bit samples only");
 	}
 	*out = caps;
 	return true;
@@ -4020,12 +3952,10 @@ static int usb_rate_plan(int rate, int channels, int *halvings) {
 	char text[160];
 	usb_rates_text(caps.rates, text, sizeof(text));
 	if (!target) {
-		fprintf(stderr, "audio: the USB DAC has no %d Hz (it takes %s) and none it has is reached from it here; alsa converts\n",
-				rate, text);
+		fprintf(stderr, "audio: the USB DAC has no %d Hz (it takes %s) and none it has is reached from it here; alsa converts\n", rate, text);
 		return 0;
 	}
-	fprintf(stderr, "audio: the USB DAC has no %d Hz (it takes %s); the stream is converted to %d Hz here\n", rate, text,
-			target);
+	fprintf(stderr, "audio: the USB DAC has no %d Hz (it takes %s); the stream is converted to %d Hz here\n", rate, text, target);
 	*halvings = halve;
 	return target;
 }
@@ -4075,13 +4005,11 @@ static bool grow_s32(int32_t **buffer, size_t samples) {
 
 // `frames` frames of the chain's output (S16 or S32), converted. The block at
 // the link's rate and its length, or NULL when there was no memory for it.
-static const int32_t *bt_resample_block(bt_resample_t *r, const void *in, int bits, int frames, int channels,
-										int *made) {
+static const int32_t *bt_resample_block(bt_resample_t *r, const void *in, int bits, int frames, int channels, int *made) {
 	*made = 0;
 	if ((size_t)frames > r->room) {
 		size_t at_base = (size_t)(r->poly ? resample_out_max(&r->filter, frames) : frames) * (size_t)channels;
-		if (!grow_s32(&r->wide, (size_t)frames * (size_t)channels) || !grow_s32(&r->out, at_base) ||
-			!grow_s32(&r->out2, 2 * at_base)) {
+		if (!grow_s32(&r->wide, (size_t)frames * (size_t)channels) || !grow_s32(&r->out, at_base) || !grow_s32(&r->out2, 2 * at_base)) {
 			return NULL;
 		}
 		r->room = (size_t)frames;
@@ -4122,8 +4050,7 @@ static bool usb_refuses_dop(int dop_rate) {
 	if (caps.wide && usb_caps_has(&caps, dop_rate)) {
 		return false;
 	}
-	fprintf(stderr, "audio: the USB DAC %s; the DSD track goes to it as PCM\n",
-			caps.wide ? "has no rate for this DoP stream" : "takes 16 bits only, too few for DoP");
+	fprintf(stderr, "audio: the USB DAC %s; the DSD track goes to it as PCM\n", caps.wide ? "has no rate for this DoP stream" : "takes 16 bits only, too few for DoP");
 	return true;
 }
 
@@ -4166,12 +4093,7 @@ static bool dsd_force_pcm;
 // ---------------------------------------------------------------------------
 
 // Whether something in the chain is going to change the samples.
-static bool effects_change_samples(void) {
-	return replaygain_active() || eq_get_enabled() || peq_get_enabled() || mseb_get_enabled() ||
-		   (soundfield_get_enabled() && soundfield_get_width() != 100) ||
-		   (balance_get_enabled() && balance_get_value() != BALANCE_CENTRE) || mono_get_enabled() ||
-		   crossfeed_get_enabled() || fade_enabled || swvolume_active();
-}
+static bool effects_change_samples(void) { return replaygain_active() || eq_get_enabled() || peq_get_enabled() || mseb_get_enabled() || (soundfield_get_enabled() && soundfield_get_width() != 100) || (balance_get_enabled() && balance_get_value() != BALANCE_CENTRE) || mono_get_enabled() || crossfeed_get_enabled() || fade_enabled || swvolume_active(); }
 
 // Whether the output in use takes more than 16 bits. True when it cannot be
 // told, which is what the player assumed until now: the plug narrows.
@@ -4184,9 +4106,7 @@ static bool output_takes_wide(void) {
 		char codecs[BT_MAX_CODECS][BT_CODEC_MAX];
 		char codec[BT_CODEC_MAX] = "";
 		bluetooth_get_codecs(codecs, BT_MAX_CODECS, codec, sizeof(codec));
-		return !codec[0] || strcasecmp(codec, "LDAC") == 0 || strncasecmp(codec, "aptX-HD", 7) == 0 ||
-			   strncasecmp(codec, "aptX HD", 7) == 0 || strncasecmp(codec, "LC3plus", 7) == 0 ||
-			   strncasecmp(codec, "LHDC", 4) == 0;
+		return !codec[0] || strcasecmp(codec, "LDAC") == 0 || strncasecmp(codec, "aptX-HD", 7) == 0 || strncasecmp(codec, "aptX HD", 7) == 0 || strncasecmp(codec, "LC3plus", 7) == 0 || strncasecmp(codec, "LHDC", 4) == 0;
 	}
 	usb_caps_t caps;
 	return !usb_caps_for(device, &caps) || caps.wide;
@@ -4224,8 +4144,7 @@ static void dither_to_s16(uint32_t *seed, void *buf, int samples) {
 // One block of 16-bit frames from the decoder, through the time stretcher when
 // there is one. Returns the frames that came out; `*input` is how many went
 // in, which is what the position moves by.
-static uint64_t read_s16_block(speed_t *stretch, decoder_t *dec, decoder_fill_t *fill, short *dst, uint64_t frames,
-							   uint64_t *input) {
+static uint64_t read_s16_block(speed_t *stretch, decoder_t *dec, decoder_fill_t *fill, short *dst, uint64_t frames, uint64_t *input) {
 	pthread_mutex_lock(&audio_mutex);
 	double want_speed = playback_speed;
 	pthread_mutex_unlock(&audio_mutex);
@@ -4239,8 +4158,7 @@ static uint64_t read_s16_block(speed_t *stretch, decoder_t *dec, decoder_fill_t 
 	return got;
 }
 
-static bool rewind_decoded_input(decoder_t *dec, uint64_t frame, speed_t *stretch, decimator_t *decim,
-								 bt_resample_t *resampler) {
+static bool rewind_decoded_input(decoder_t *dec, uint64_t frame, speed_t *stretch, decimator_t *decim, bt_resample_t *resampler) {
 	if (!decoder_seek_to_frame(dec, frame)) {
 		return false;
 	}
@@ -4283,8 +4201,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 			break;
 		}
 		if (wait == 0) {
-			fprintf(stderr, "audio[%ld]: '%s' is still downloading, waiting instead of giving up\n", log_ms(),
-					filepath);
+			fprintf(stderr, "audio[%ld]: '%s' is still downloading, waiting instead of giving up\n", log_ms(), filepath);
 		}
 		usleep(DECODER_GROW_RETRY_MS * 1000);
 		dec = decoder_open(filepath, format);
@@ -4304,9 +4221,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 	// at the open (dsd_force_pcm).
 	bool force_pcm = dsd_force_pcm;
 	dsd_force_pcm = false;
-	bool dsd_as_pcm = decoder_passthrough(dec) &&
-					  (output_is_bluetooth() || force_pcm || usb_refuses_dop(decoder_sample_rate(dec))) &&
-					  decoder_dsd_to_pcm(dec);
+	bool dsd_as_pcm = decoder_passthrough(dec) && (output_is_bluetooth() || force_pcm || usb_refuses_dop(decoder_sample_rate(dec))) && decoder_dsd_to_pcm(dec);
 
 	int channels = decoder_channels(dec);
 	int sample_rate = decoder_sample_rate(dec);
@@ -4350,8 +4265,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 			// which the change is about to rebuild: played out and closed first.
 			gapless_release();
 			bool moved = bluetooth_link_rate_set(link_to);
-			fprintf(stderr, "audio[%ld]: Bluetooth link %s for the %d Hz track; it runs at %u Hz\n", log_ms(),
-					moved ? "moved" : "not moved", sample_rate, bluetooth_sink_rate());
+			fprintf(stderr, "audio[%ld]: Bluetooth link %s for the %d Hz track; it runs at %u Hz\n", log_ms(), moved ? "moved" : "not moved", sample_rate, bluetooth_sink_rate());
 		}
 	}
 
@@ -4394,13 +4308,11 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		out_bits = 32;
 	}
 	if (wide16) {
-		fprintf(stderr, "audio: the 16-bit stream goes through the 32-bit chain (%s)\n",
-				decim_factor > 1 ? "decimated" : "effects on");
+		fprintf(stderr, "audio: the 16-bit stream goes through the 32-bit chain (%s)\n", decim_factor > 1 ? "decimated" : "effects on");
 	}
 	int out_rate = sample_rate / decim_factor;
 	if (decim_factor > 1) {
-		fprintf(stderr, "audio: the %d Hz track is decimated by %d to %d Hz before the effects, for the %s\n",
-				sample_rate, decim_factor, out_rate, usb_target ? "USB DAC" : "headphones");
+		fprintf(stderr, "audio: the %d Hz track is decimated by %d to %d Hz before the effects, for the %s\n", sample_rate, decim_factor, out_rate, usb_target ? "USB DAC" : "headphones");
 	}
 
 	// What the device is opened with: the chain's rate and width, or the
@@ -4432,8 +4344,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		} else {
 			snprintf(how, sizeof(how), "%s", resampler.twice ? "half-band x2" : "polyphase");
 		}
-		fprintf(stderr, "audio: the %d Hz stream is resampled to %d Hz here (%s), not by alsa's linear converter\n",
-				out_rate, dev_rate, how);
+		fprintf(stderr, "audio: the %d Hz stream is resampled to %d Hz here (%s), not by alsa's linear converter\n", out_rate, dev_rate, how);
 	}
 
 	pthread_mutex_lock(&audio_mutex);
@@ -4531,8 +4442,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		// own DAC may simply refuse. Rather than a track that does not play,
 		// it is opened again and converted to PCM -- the route Bluetooth takes
 		// -- at a rate the output has (see usb_rate_plan).
-		fprintf(stderr, "audio: DoP at %d Hz refused by this output; the track is converted to PCM instead\n",
-				sample_rate);
+		fprintf(stderr, "audio: DoP at %d Hz refused by this output; the track is converted to PCM instead\n", sample_rate);
 		set_dac_dop(0);
 		decoder_close(dec);
 		dsd_force_pcm = true;
@@ -4830,8 +4740,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		// PAUSE may already have been replaced by RESUME. Rebuild discarded
 		// input before decoding again, also after a positive partial BT write.
 		if (input_needs_rewind) {
-			if (!rewind_decoded_input(dec, (uint64_t)(bytes_played / frame_bytes), stretch,
-									 decim_factor > 1 ? &decim : NULL, &resampler)) {
+			if (!rewind_decoded_input(dec, (uint64_t)(bytes_played / frame_bytes), stretch, decim_factor > 1 ? &decim : NULL, &resampler)) {
 				fprintf(stderr, "Audio: decoded input cannot restore an unwritten block; continuing without rewind\n");
 			}
 			input_needs_rewind = false;
@@ -5007,8 +4916,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 			}
 
 			if (cut_short) {
-				fprintf(stderr, "audio[%ld]: '%s' stopped at %.1f s of %.1f: cut short, the queue stays put\n", log_ms(),
-						filepath, (double)reached / sample_rate, (double)declared / sample_rate);
+				fprintf(stderr, "audio[%ld]: '%s' stopped at %.1f s of %.1f: cut short, the queue stays put\n", log_ms(), filepath, (double)reached / sample_rate, (double)declared / sample_rate);
 			}
 			break;
 		}
@@ -5062,8 +4970,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 		}
 
 		health_lap(&health, STAGE_EFFECTS);
-		snd_pcm_sframes_t written =
-			pcm_write_recover(&pcm_handle, out_block, out_frames, channels, dev_rate, dev_bits, &period_size);
+		snd_pcm_sframes_t written = pcm_write_recover(&pcm_handle, out_block, out_frames, channels, dev_rate, dev_bits, &period_size);
 		health_lap(&health, STAGE_WRITE);
 
 		if (written == -EINTR) {
@@ -5111,8 +5018,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 	// reason behind each.
 	//
 	// Over Bluetooth only while the handle is live: see bt_hold_usable().
-	bool keep_open = pcm_handle && gapless_enabled && played_to_the_end && !is_paused && !passthrough &&
-					 (!pcm_is_bluetooth(pcm_handle) || bt_hold_usable(pcm_handle));
+	bool keep_open = pcm_handle && gapless_enabled && played_to_the_end && !is_paused && !passthrough && (!pcm_is_bluetooth(pcm_handle) || bt_hold_usable(pcm_handle));
 	if (keep_open) {
 		gapless_hold(pcm_handle, channels, dev_rate, dev_bits, period_size);
 		pcm_handle = NULL;
@@ -5137,7 +5043,7 @@ static void play_decoded_file(const char *filepath, decode_format_t format) {
 			pcm_drain_bounded(pcm_handle);
 		} else {
 			snd_pcm_drop(pcm_handle);
-			}
+		}
 		snd_pcm_close(pcm_handle);
 
 		// A stream that sat paused (a track left paused while the screen was
@@ -5224,8 +5130,7 @@ static void play_file(const char *filepath) {
 	pthread_mutex_lock(&audio_mutex);
 	bool replaced = play_request;
 	pthread_mutex_unlock(&audio_mutex);
-	fprintf(stderr, "audio[%ld]: '%s' ended (%s)\n", log_ms(), filepath,
-			replaced ? "replaced by a new track" : "stop or end of track");
+	fprintf(stderr, "audio[%ld]: '%s' ended (%s)\n", log_ms(), filepath, replaced ? "replaced by a new track" : "stop or end of track");
 }
 
 static void *playback_thread_func(void *arg) {
@@ -5617,8 +5522,7 @@ bool audio_suspend_freeze(int timeout_ms) {
 		}
 	}
 	if (!clean) {
-		fprintf(stderr, "audio: freeze failed (context=%d pcm=%d gapless=%d)\n",
-				(int)playback_context_active, (int)pcm_device_open, (int)gapless_holding());
+		fprintf(stderr, "audio: freeze failed (context=%d pcm=%d gapless=%d)\n", (int)playback_context_active, (int)pcm_device_open, (int)gapless_holding());
 		return false;
 	}
 
@@ -5833,7 +5737,7 @@ void audio_seek(double seconds) {
 	resume_request_serial++;
 	progress_serial++;
 	progress_current_secs = seconds; // the bar follows the finger, not the decoder
-	progress_floor_secs = -1.0;		// and a deliberate jump outranks the pause floor
+	progress_floor_secs = -1.0;		 // and a deliberate jump outranks the pause floor
 	if (restart_fresh_pending) {
 		// Suspend discarded the track context. Resume rebuilds it at this point.
 		restart_fresh_pos = seconds;
@@ -5892,8 +5796,7 @@ bool audio_get_output_format(audio_output_format_t *out) {
 	if (!out)
 		return false;
 	pthread_mutex_lock(&output_lock);
-	bool available = pcm_device_open && !strcmp(output_format_device, output_pcm) &&
-		output_format.rate > 0 && output_format.bits > 0 && output_format.channels > 0;
+	bool available = pcm_device_open && !strcmp(output_format_device, output_pcm) && output_format.rate > 0 && output_format.bits > 0 && output_format.channels > 0;
 	*out = available ? output_format : (audio_output_format_t){0};
 	pthread_mutex_unlock(&output_lock);
 	return available;
@@ -5946,9 +5849,9 @@ static int external_rate;
 static int external_channels;
 static int external_bits;
 static int external_buffer_ms;
-static int external_route = -1;			// alsa_output_key() at the open
-static char external_device[160];		// the ALSA name at the open
-static long external_checked_ms;		// when the two above were last compared
+static int external_route = -1;	  // alsa_output_key() at the open
+static char external_device[160]; // the ALSA name at the open
+static long external_checked_ms;  // when the two above were last compared
 
 // Underruns since the open, and when the last one was reported. A receiver
 // that stutters says so in the log, and how often -- which is the difference
@@ -6011,9 +5914,7 @@ static bool external_open_locked(void) {
 	if (target && bt_resample_open(&external_conv, external_rate, target, external_channels)) {
 		external_dev_rate = target;
 		external_dev_bits = 32;
-		fprintf(stderr, "audio: the external source's %d Hz is resampled to %d Hz here (%s), not by alsa's linear converter\n",
-				external_rate, target,
-				external_conv.poly ? (external_conv.twice ? "polyphase, half-band x2" : "polyphase") : "half-band x2");
+		fprintf(stderr, "audio: the external source's %d Hz is resampled to %d Hz here (%s), not by alsa's linear converter\n", external_rate, target, external_conv.poly ? (external_conv.twice ? "polyphase, half-band x2" : "polyphase") : "half-band x2");
 	} else {
 		bt_resample_close(&external_conv);
 	}
@@ -6030,8 +5931,7 @@ static bool external_open_locked(void) {
 	if (!external_pcm && external_conv.on && pcm_setup_fallback_allowed(&open_error)) {
 		// The output refused its own rate in S32: the stream goes as it did
 		// before, and the plug converts it.
-		fprintf(stderr, "audio: the resampled external stream would not open; alsa converts the %d Hz one instead\n",
-				external_rate);
+		fprintf(stderr, "audio: the resampled external stream would not open; alsa converts the %d Hz one instead\n", external_rate);
 		bt_resample_close(&external_conv);
 		external_dither = false;
 		external_dev_rate = external_rate;
@@ -6049,9 +5949,7 @@ static bool external_open_locked(void) {
 	return true;
 }
 
-bool audio_external_begin(int sample_rate, int channels, int bits) {
-	return audio_external_begin_latency(sample_rate, channels, bits, 0);
-}
+bool audio_external_begin(int sample_rate, int channels, int bits) { return audio_external_begin_latency(sample_rate, channels, bits, 0); }
 
 // Under external_lock, which it lets go of while it waits. Gives the holder up
 // to `ms` to close the PCM after being asked, and says whether it did.
@@ -6120,8 +6018,7 @@ bool audio_external_begin_latency(int sample_rate, int channels, int bits, int b
 
 	bool ok = external_open_locked();
 
-	printf("audio: external source %s (%d Hz, %d ch, %d bits)\n", ok ? "playing" : "COULD NOT OPEN", sample_rate,
-		   channels, bits);
+	printf("audio: external source %s (%d Hz, %d ch, %d bits)\n", ok ? "playing" : "COULD NOT OPEN", sample_rate, channels, bits);
 
 	pthread_mutex_unlock(&external_lock);
 	return ok;
@@ -6187,8 +6084,7 @@ static bool external_follow_output(void) {
 		return true;
 	}
 
-	fprintf(stderr, "audio: the output moved under the external source (route %d -> %d, '%s' -> '%s'); re-opening\n",
-			external_route, route, external_device, device);
+	fprintf(stderr, "audio: the output moved under the external source (route %d -> %d, '%s' -> '%s'); re-opening\n", external_route, route, external_device, device);
 
 	// Dropped rather than drained: what is still in the buffer belongs to the
 	// socket nobody is listening to any more, and draining it would play it
@@ -6288,8 +6184,7 @@ int audio_external_write(const void *frames, int count) {
 	int out_frame_bytes = external_frame_bytes;
 	if (external_conv.on) {
 		int made = 0;
-		const int32_t *converted =
-			bt_resample_block(&external_conv, frames, external_bits, count, external_channels, &made);
+		const int32_t *converted = bt_resample_block(&external_conv, frames, external_bits, count, external_channels, &made);
 		if (!converted) {
 			pthread_mutex_unlock(&external_lock);
 			return 0;
@@ -6331,8 +6226,7 @@ int audio_external_write(const void *frames, int count) {
 		if (pcm_takes_s24(external_pcm, external_dev_bits)) {
 			chunk = s24_from_s32(&external_s24, chunk, (size_t)(out_count - written) * (size_t)external_channels);
 		}
-		snd_pcm_sframes_t got =
-			chunk ? snd_pcm_writei(external_pcm, chunk, (snd_pcm_uframes_t)(out_count - written)) : -ENOMEM;
+		snd_pcm_sframes_t got = chunk ? snd_pcm_writei(external_pcm, chunk, (snd_pcm_uframes_t)(out_count - written)) : -ENOMEM;
 		if (got > 0) {
 			written += (int)got;
 			last_progress_ms = paused_clock_ms();

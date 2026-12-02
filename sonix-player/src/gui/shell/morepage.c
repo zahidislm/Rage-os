@@ -2,16 +2,16 @@
 
 #include "lvgl/lvgl.h"
 
+#include "main_menu.h"
 #include "src/gui/audio/dacpage.h"
 #include "src/gui/audio/metronomepage.h"
 #include "src/gui/library/filespage.h"
 #include "src/gui/shell/gridpage.h"
-#include "main_menu.h"
-#include <stdint.h>
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
-#include "src/gui/shell/theme.h"
 #include "src/gui/shell/sx_styles.h"
+#include "src/gui/shell/theme.h"
+#include <stdint.h>
 
 lv_obj_t *morepage_screen;
 
@@ -19,11 +19,13 @@ static gui_config_t *page_cfg;
 static lv_obj_t *tile_grid;
 
 void morepage_rebuild(void) {
-	if (!tile_grid) return;
+	if (!tile_grid)
+		return;
 	grid_entry_t entries[HOME_ITEM_COUNT + 3];
 	int count = 0;
 	for (int i = 0; i <= HOME_CONTINUE_BOOK; i++)
-		if (!main_menu_contains((home_item_t)i)) main_menu_get_entry((home_item_t)i, &entries[count++]);
+		if (!main_menu_contains((home_item_t)i))
+			main_menu_get_entry((home_item_t)i, &entries[count++]);
 	const grid_entry_t tools[] = {
 		{"dac", &icon_menu_dac, &dacpage_screen, NULL},
 		{"metronome", &icon_menu_metronome, &metronomepage_screen, NULL},
@@ -35,18 +37,23 @@ void morepage_rebuild(void) {
 
 	int sections = count;
 	for (unsigned i = 0; i < sizeof(tools) / sizeof(tools[0]); i++) {
-		if (tools[i].action == filespage_open && main_menu_contains(HOME_FILES)) continue;
+		if (tools[i].action == filespage_open && main_menu_contains(HOME_FILES))
+			continue;
 		entries[count++] = tools[i];
 	}
 	gridpage_set_entries(tile_grid, page_cfg, entries, count, 2, 3, true);
 	int row = 0;
 	for (int i = 0; i <= HOME_CONTINUE_BOOK && row < sections; i++) {
-		if (main_menu_contains((home_item_t)i)) continue;
+		if (main_menu_contains((home_item_t)i))
+			continue;
 		lv_obj_add_event_cb(lv_obj_get_child(tile_grid, row++), main_menu_hold, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)i);
 	}
 }
 
-static void search_cb(lv_event_t *e) { (void)e; main_menu_open_search(); }
+static void search_cb(lv_event_t *e) {
+	(void)e;
+	main_menu_open_search();
+}
 
 void morepage_init(gui_config_t *cfg) {
 	page_cfg = cfg;

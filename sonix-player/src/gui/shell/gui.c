@@ -982,7 +982,8 @@ static void build_rest(gui_config_t *cfg, bool final) {
 	// The pages that own the whole panel: no mini player over a scan that
 	// exits through its own buttons.
 	lv_obj_t *const full_screens[] = {
-		libraryscan_screen, audiobookscan_screen,
+		libraryscan_screen,
+		audiobookscan_screen,
 	};
 	for (size_t i = 0; i < sizeof(full_screens) / sizeof(full_screens[0]); i++) {
 		sx_mini_hide_on_screen(full_screens[i]);

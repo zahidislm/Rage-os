@@ -64,10 +64,10 @@
 // down for everyone in mid-2024. Asking for it today gets either an error or a
 // silent downgrade, which is worse.
 typedef enum {
-	TIDAL_QUALITY_LOW = 0,	   // AAC 96 kbps
-	TIDAL_QUALITY_HIGH = 1,	   // AAC 320 kbps
+	TIDAL_QUALITY_LOW = 0,		// AAC 96 kbps
+	TIDAL_QUALITY_HIGH = 1,		// AAC 320 kbps
 	TIDAL_QUALITY_LOSSLESS = 2, // FLAC 16 bit / 44.1 kHz
-	TIDAL_QUALITY_HIRES = 3,   // FLAC up to 24 bit / 192 kHz
+	TIDAL_QUALITY_HIRES = 3,	// FLAC up to 24 bit / 192 kHz
 } tidal_quality_t;
 
 int tidal_get_quality(void);
@@ -166,11 +166,11 @@ const char *tidal_last_error(void);
 
 // What is shown on screen while waiting.
 typedef struct {
-	char user_code[16];			 // the five characters to type
-	char verification_url[256];	 // "link.tidal.com" -- already prefixed with https://
-	char device_code[128];		 // internal: only tidal_login_poll() needs it
-	int interval_secs;			 // how often Tidal wants to be polled
-	int expires_secs;			 // how long the code stays valid
+	char user_code[16];			// the five characters to type
+	char verification_url[256]; // "link.tidal.com" -- already prefixed with https://
+	char device_code[128];		// internal: only tidal_login_poll() needs it
+	int interval_secs;			// how often Tidal wants to be polled
+	int expires_secs;			// how long the code stays valid
 } tidal_login_t;
 
 typedef enum {
@@ -230,10 +230,10 @@ typedef enum {
 typedef struct {
 	tidal_stream_kind_t kind;
 
-	char mime[64];	  // "audio/flac", "audio/mp4"...
-	char codecs[24];  // "flac", "mp4a.40.2"...
-	int sample_rate;  // Hz, 0 when not declared
-	int bit_depth;	  // 16 or 24, 0 when not declared
+	char mime[64];	 // "audio/flac", "audio/mp4"...
+	char codecs[24]; // "flac", "mp4a.40.2"...
+	int sample_rate; // Hz, 0 when not declared
+	int bit_depth;	 // 16 or 24, 0 when not declared
 
 	// TIDAL_STREAM_FILE
 	char url[TIDAL_URL_MAX];

@@ -5,17 +5,17 @@
 #include "src/system/device/recoveryprep.h"
 
 #include "src/system/audio/audio.h"
-#include "src/system/core/config.h"
-#include "src/system/library/audiobookdb.h"
-#include "src/system/device/clock.h"
-#include "src/system/library/library.h"
-#include "src/system/core/logging.h"
 #include "src/system/bluetooth/btlog.h"
-#include "src/system/streaming/provider.h"
-#include "src/system/streaming/podcastcache.h"
-#include "src/system/remote/dlna.h"
+#include "src/system/core/config.h"
+#include "src/system/core/logging.h"
+#include "src/system/device/clock.h"
 #include "src/system/device/sysserver.h"
 #include "src/system/device/system.h"
+#include "src/system/library/audiobookdb.h"
+#include "src/system/library/library.h"
+#include "src/system/remote/dlna.h"
+#include "src/system/streaming/podcastcache.h"
+#include "src/system/streaming/provider.h"
 
 #include <dirent.h>
 #include <ftw.h>
@@ -141,7 +141,8 @@ bool factoryreset_supported(void) {
 }
 
 void factoryreset_run(void) {
-	if (recovery_prep_active()) return;
+	if (recovery_prep_active())
+		return;
 #ifdef HOST_BUILD
 	printf("factoryreset: (build host) would delete %s, write the note and reboot\n", CONFIG_FILE);
 #else
@@ -152,8 +153,7 @@ void factoryreset_run(void) {
 		// device restarts with initial settings. Worth reporting, because it
 		// explains why Bluetooth pairings and Wi-Fi networks survive the
 		// reboot.
-		printf("factoryreset: warning, %s or %s are missing: only the configuration will be restored\n",
-			   RECOVERY_SCRIPT, RECOVERY_INIT);
+		printf("factoryreset: warning, %s or %s are missing: only the configuration will be restored\n", RECOVERY_SCRIPT, RECOVERY_INIT);
 	}
 
 	// Everything holding a file open on the card goes down first: the same four
@@ -232,12 +232,7 @@ static const char *const USER_DATA[] = {"/usr/data", "/data"};
 //                                pairings in
 //   the rest                     this player's own files
 static const char *const KEEP[] = {
-	"mnt",
-	"macaddr.txt",
-	"bt_macaddr.txt",
-	"device_config.ini",
-	"device_config.ini.tmp",
-	"tidal_session.ini",
+	"mnt", "macaddr.txt", "bt_macaddr.txt", "device_config.ini", "device_config.ini.tmp", "tidal_session.ini",
 };
 
 static bool kept(const char *name) {

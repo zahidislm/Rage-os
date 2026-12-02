@@ -10,11 +10,11 @@
 
 #include <pthread.h>
 
+#include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 #include "src/system/decode/growfile.h"
 #include "src/system/net/http.h"
 #include "src/system/streaming/streamturn.h"
-#include "src/system/core/utils.h"
-#include "src/system/core/lang.h"
 
 #define FETCH_TIMEOUT_SECS 20
 #define FETCH_CHUNK 32768
@@ -114,9 +114,7 @@ void subsoniccache_path(const char *key, const char *suffix, char *out, size_t s
 // finishes. The track is written straight to its final name (the decoder opens
 // it while it grows, and a rename partway would swap the file under it), so
 // completeness has to be recorded somewhere else.
-static void marker_path(const char *path, char *out, size_t size) {
-	snprintf(out, size, "%.500s.incompleto", path);
-}
+static void marker_path(const char *path, char *out, size_t size) { snprintf(out, size, "%.500s.incompleto", path); }
 
 bool subsoniccache_has(const char *key, const char *suffix, char *out, size_t size) {
 	char path[512];
@@ -393,7 +391,6 @@ void subsoniccache_clear(void) { clear_files(false); }
 // the old owner's behind.
 // ---------------------------------------------------------------------------
 
-
 // Ring of the most recently downloaded tracks. Deliberately small: it is a
 // safety net for the window between "the file exists" and "the queue knows
 // about it", not a second cache.
@@ -515,13 +512,9 @@ bool subsoniccache_tag(const char *path, const char *key, char *out, size_t size
 	return read_tag(path, key, out, size);
 }
 
-bool subsoniccache_album_id(const char *path, char *out, size_t size) {
-	return subsoniccache_tag(path, "album_id", out, size);
-}
+bool subsoniccache_album_id(const char *path, char *out, size_t size) { return subsoniccache_tag(path, "album_id", out, size); }
 
-bool subsoniccache_song_id(const char *path, char *out, size_t size) {
-	return subsoniccache_tag(path, "id", out, size);
-}
+bool subsoniccache_song_id(const char *path, char *out, size_t size) { return subsoniccache_tag(path, "id", out, size); }
 
 // The key from the local path: the file name is nothing but the key
 // ("0123456789abcdef.flac"), so it maps back without touching the card. False
@@ -812,8 +805,7 @@ static void *download_thread(void *arg) {
 	return NULL;
 }
 
-bool subsoniccache_start(const char *key, const char *url, const char *suffix, int duration_secs, char *out,
-						  size_t size) {
+bool subsoniccache_start(const char *key, const char *url, const char *suffix, int duration_secs, char *out, size_t size) {
 	if (!out || size == 0) {
 		return false;
 	}
@@ -900,8 +892,7 @@ bool subsoniccache_start(const char *key, const char *url, const char *suffix, i
 
 	if (!http_stream_open(&d->stream, url, FETCH_TIMEOUT_SECS)) {
 		const char *why = http_last_error();
-		fprintf(stderr, "subsoniccache: %s does not open%s%s\n", key, why && why[0] ? ": " : "",
-				why && why[0] ? why : "");
+		fprintf(stderr, "subsoniccache: %s does not open%s%s\n", key, why && why[0] ? ": " : "", why && why[0] ? why : "");
 		set_error(why && why[0] ? why : tr("subsonic_cannot_reach_server"));
 		clear_active(d->key);
 		busy_release();
@@ -1022,8 +1013,7 @@ bool subsoniccache_start(const char *key, const char *url, const char *suffix, i
 			if (want > d->total) {
 				want = d->total;
 			}
-			printf("subsoniccache: %s needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", key,
-				   required / 1024, measured / 1024, want / 1024, d->total / 1024);
+			printf("subsoniccache: %s needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", key, required / 1024, measured / 1024, want / 1024, d->total / 1024);
 
 			// If the wait is measured in seconds, tell the user.
 			int wait_secs = (int)((want - d->done) / measured);
@@ -1063,8 +1053,7 @@ bool subsoniccache_start(const char *key, const char *url, const char *suffix, i
 	}
 	pthread_detach(thread);
 
-	printf("subsoniccache: %s starts at %ld KB of %ld KB\n", key, started_done / 1024,
-		   started_total > 0 ? started_total / 1024 : 0);
+	printf("subsoniccache: %s starts at %ld KB of %ld KB\n", key, started_done / 1024, started_total > 0 ? started_total / 1024 : 0);
 	return true;
 }
 
@@ -1074,13 +1063,9 @@ bool subsoniccache_start(const char *key, const char *url, const char *suffix, i
 
 const char *subsoniccache_dir(void) { return cache_dir[0] ? cache_dir : NULL; }
 
-bool subsoniccache_owns(const char *path) {
-	return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0;
-}
+bool subsoniccache_owns(const char *path) { return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0; }
 
-void subsoniccache_write_sidecars(const char *key, const char *suffix, const char *song_id, const char *title,
-								  const char *artist, const char *album, const char *album_id, int track_number,
-								  const char *cover_url) {
+void subsoniccache_write_sidecars(const char *key, const char *suffix, const char *song_id, const char *title, const char *artist, const char *album, const char *album_id, int track_number, const char *cover_url) {
 	if (!subsoniccache_ready()) {
 		return;
 	}

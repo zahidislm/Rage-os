@@ -9,8 +9,8 @@
 #include "src/system/device/system.h"
 #include "src/system/device/usb.h"
 
-#include <errno.h>
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -54,8 +54,8 @@ struct uac_format {
 // How long to wait before asking again whether the host is streaming. Two
 // different waits: 100 ms is right while nothing is playing, and far too long
 // in the middle of a stream, where a buffer lasts 10 ms.
-#define IDLE_POLL_US 100000	  // nothing playing: look again in a moment
-#define GAP_POLL_US 2000	  // mid-stream: a gap between buffers, not an end
+#define IDLE_POLL_US 100000 // nothing playing: look again in a moment
+#define GAP_POLL_US 2000	// mid-stream: a gap between buffers, not an end
 
 // A stream is not over because ioctl 0 said 0 once: it says 0 in the gaps
 // between buffers, which on a 10 ms buffer is most of the time. The output is
@@ -105,9 +105,7 @@ static bool start_thread_valid;
 static volatile bool running;
 static int node_fd = -1;
 
-static void touch(void) {
-	serial++;
-}
+static void touch(void) { serial++; }
 
 static void set_error(const char *fmt, ...) {
 	va_list ap;
@@ -288,8 +286,7 @@ static bool gadget_build(void) {
 	// The whole range the function advertises, not the single 48000 the stock
 	// script writes -- the kernel's own uac_sa carries the string "32k~384khz"
 	// and lets the host choose. If this build wants one value, fall back.
-	if (!write_file(UAC_FUNC "/c_srate",
-					"32000,44100,48000,88200,96000,176400,192000,352800,384000")) {
+	if (!write_file(UAC_FUNC "/c_srate", "32000,44100,48000,88200,96000,176400,192000,352800,384000")) {
 		write_file(UAC_FUNC "/c_srate", "48000");
 	}
 
@@ -324,9 +321,7 @@ static bool gadget_build(void) {
 
 	// What the kernel actually kept, so the log answers the next question
 	// instead of raising it.
-	static const char *const ATTRS[] = {"c_chmask", "c_ssize",		   "c_srate",		  "p_chmask",
-										"p_ssize",  "p_srate",		   "dynamic_feedback", "dsd_native_enable",
-										"string_assoc", NULL};
+	static const char *const ATTRS[] = {"c_chmask", "c_ssize", "c_srate", "p_chmask", "p_ssize", "p_srate", "dynamic_feedback", "dsd_native_enable", "string_assoc", NULL};
 	for (int i = 0; ATTRS[i]; i++) {
 		char value[128];
 		snprintf(path, sizeof(path), UAC_FUNC "/%s", ATTRS[i]);
@@ -554,8 +549,7 @@ static void *audio_main(void *arg) {
 			// 32-bit words -- that is why the page says 32 whatever the Mac is
 			// set to -- but if this number moves when the host setting changes,
 			// it is the one to map.
-			printf("usbdac: host is sending %d Hz, %s (format=%d flags=%d), output buffer %d ms\n", fmt.rate,
-				   dsd ? "DSD" : "32 bit PCM", fmt.format, fmt.flags, output_ms());
+			printf("usbdac: host is sending %d Hz, %s (format=%d flags=%d), output buffer %d ms\n", fmt.rate, dsd ? "DSD" : "32 bit PCM", fmt.format, fmt.flags, output_ms());
 			pthread_mutex_lock(&lock);
 			state.streaming = true;
 			state.sample_rate = fmt.rate;
@@ -748,6 +742,4 @@ void usbdac_get_state(usbdac_state_t *out) {
 	pthread_mutex_unlock(&lock);
 }
 
-unsigned usbdac_serial(void) {
-	return serial;
-}
+unsigned usbdac_serial(void) { return serial; }

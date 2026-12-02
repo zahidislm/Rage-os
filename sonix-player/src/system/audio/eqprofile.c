@@ -17,9 +17,7 @@ static bool live_known;
 // A config key is at most 31 characters: "po_bt" + 12 hex digits is 17.
 #define KEY_MAX 32
 
-static void make_key(char *out, size_t size, const char *prefix, const char *output) {
-	snprintf(out, size, "%s%s", prefix, output);
-}
+static void make_key(char *out, size_t size, const char *prefix, const char *output) { snprintf(out, size, "%s%s", prefix, output); }
 
 bool eqprofile_enabled(void) { return config_get_int("eq", "per_output", 0) != 0; }
 
@@ -39,8 +37,7 @@ void eqprofile_set_enabled(bool on) {
 static void save_state(const char *output) {
 	char key[KEY_MAX];
 	char value[128];
-	size_t used = (size_t)snprintf(value, sizeof(value), "%d%d%d:", eq_get_enabled() ? 1 : 0,
-								   peq_get_enabled() ? 1 : 0, mseb_get_enabled() ? 1 : 0);
+	size_t used = (size_t)snprintf(value, sizeof(value), "%d%d%d:", eq_get_enabled() ? 1 : 0, peq_get_enabled() ? 1 : 0, mseb_get_enabled() ? 1 : 0);
 	for (int i = 0; i < EQ_BANDS && used < sizeof(value); i++) {
 		used += (size_t)snprintf(value + used, sizeof(value) - used, i ? ",%d" : "%d", eq_get_band(i));
 	}
@@ -101,9 +98,7 @@ static bool load_state(const char *output) {
 	return true;
 }
 
-static bool is_one_pair(const char *output) {
-	return strncmp(output, EQPROFILE_BLUETOOTH, 2) == 0 && output[2] != '\0';
-}
+static bool is_one_pair(const char *output) { return strncmp(output, EQPROFILE_BLUETOOTH, 2) == 0 && output[2] != '\0'; }
 
 void eqprofile_output_changed(const char *output, const char *mac) {
 	if (!output || !eqprofile_enabled()) {
@@ -156,8 +151,7 @@ void eqprofile_output_changed(const char *output, const char *mac) {
 	if (!loaded && is_one_pair(now)) {
 		loaded = load_state(EQPROFILE_BLUETOOTH);
 	}
-	fprintf(stderr, "eqprofile: %s -> %s%s\n", live, now,
-			loaded ? "" : " (nothing on file: the current EQ stays)");
+	fprintf(stderr, "eqprofile: %s -> %s%s\n", live, now, loaded ? "" : " (nothing on file: the current EQ stays)");
 
 	snprintf(live, sizeof(live), "%s", now);
 	config_set("eq", "po_live", live);

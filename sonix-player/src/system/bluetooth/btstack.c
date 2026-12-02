@@ -451,8 +451,7 @@ static void pcm_bitrate_note(const char *address, unsigned bitrate) {
 static void pcm_bitrate_forget(const char *address) {
 	for (int i = 0; i < pcm_bitrate_count; i++) {
 		if (!strcasecmp(pcm_bitrates[i].address, address)) {
-			memmove(&pcm_bitrates[i], &pcm_bitrates[i + 1],
-					sizeof(pcm_bitrates[0]) * (size_t)(pcm_bitrate_count - i - 1));
+			memmove(&pcm_bitrates[i], &pcm_bitrates[i + 1], sizeof(pcm_bitrates[0]) * (size_t)(pcm_bitrate_count - i - 1));
 			pcm_bitrate_count--;
 			break;
 		}

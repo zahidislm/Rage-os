@@ -1,8 +1,8 @@
 #ifndef LIBRARYSCAN_H
 #define LIBRARYSCAN_H
 
-#include "src/gui/shell/gui.h"
 #include "lvgl/lvgl.h"
+#include "src/gui/shell/gui.h"
 
 // The page a music scan runs on: one card with the tracks found so far, the
 // folder being read, a bar and Stop; when the scan ends it gives way to the

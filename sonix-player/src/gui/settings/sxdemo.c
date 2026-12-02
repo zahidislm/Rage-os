@@ -32,13 +32,7 @@ typedef struct {
 } demo_item_t;
 
 static demo_item_t items[] = {
-	{"Africa", "Various Artists", "1:05", NULL, 200, false},
-	{"Dark Track 1", "Pink Floyd", "0:20", NULL, 30, true},
-	{"Dogs", "Pink Floyd", "0:20", "\xC2\xB7 24/96", 10, false},
-	{"The Wall", "Pink Floyd", NULL, NULL, 170, false},
-	{"Pink Floyd", NULL, NULL, NULL, 30, false},
-	{"Comfortably Numb", "Pink Floyd", "6:23", NULL, 170, false},
-	{"Hey You", "Pink Floyd", "4:40", NULL, 170, false},
+	{"Africa", "Various Artists", "1:05", NULL, 200, false}, {"Dark Track 1", "Pink Floyd", "0:20", NULL, 30, true}, {"Dogs", "Pink Floyd", "0:20", "\xC2\xB7 24/96", 10, false}, {"The Wall", "Pink Floyd", NULL, NULL, 170, false}, {"Pink Floyd", NULL, NULL, NULL, 30, false}, {"Comfortably Numb", "Pink Floyd", "6:23", NULL, 170, false}, {"Hey You", "Pink Floyd", "4:40", NULL, 170, false},
 };
 
 static lv_obj_t *star_rows[8];
@@ -66,8 +60,7 @@ static void row_star(lv_obj_t *row, void *user) {
 	it->starred = !it->starred;
 	sx_row_set_starred(row, it->starred);
 	static char text[160];
-	snprintf(text, sizeof(text), "%s: %s", tr(it->starred ? "added_to_favourites" : "remove_from_favourites"),
-			 it->title);
+	snprintf(text, sizeof(text), "%s: %s", tr(it->starred ? "added_to_favourites" : "remove_from_favourites"), it->title);
 	sx_toast_undo(text, undo_star, it);
 }
 
@@ -211,14 +204,15 @@ static void build(gui_config_t *cfg) {
 
 	group(page, tr("sx_demo_rows"));
 	sx_row_handlers_t track = {
-		.on_tap = row_tap, .on_long_press = row_sheet, .on_swipe_next = row_next, .on_swipe_end = row_end,
+		.on_tap = row_tap,
+		.on_long_press = row_sheet,
+		.on_swipe_next = row_next,
+		.on_swipe_end = row_end,
 		.on_star = row_star,
 	};
-	sx_row_handlers_t album = {.on_tap = row_tap, .on_long_press = row_sheet, .on_swipe_next = row_next,
-							   .on_swipe_end = row_end};
+	sx_row_handlers_t album = {.on_tap = row_tap, .on_long_press = row_sheet, .on_swipe_next = row_next, .on_swipe_end = row_end};
 	sx_row_handlers_t artist = {.on_tap = row_tap};
-	sx_row_handlers_t queue = {.on_tap = row_tap, .on_long_press = row_sheet, .on_swipe_end = row_remove,
-							   .end_is_remove = true};
+	sx_row_handlers_t queue = {.on_tap = row_tap, .on_long_press = row_sheet, .on_swipe_end = row_remove, .end_is_remove = true};
 
 	int n = 0;
 	lv_obj_t *row = demo_row(page, &items[0], &track, false);

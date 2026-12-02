@@ -10,10 +10,10 @@
 
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/settingsrow.h"
+#include "src/gui/shell/switcher.h"
 #include "src/gui/shell/sx_card.h"
 #include "src/gui/shell/sx_sheet.h"
 #include "src/gui/shell/sx_styles.h"
-#include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
 #include "src/system/core/lang.h"
@@ -47,7 +47,6 @@ typedef struct {
 	bool (*usable)(void); // the firmware has what the service needs
 	void (*clear)(void);  // the service's own clear of its cache
 } service_t;
-
 
 static const service_t SERVICES[] = {
 	{"qobuz", QOBUZCACHE_MAX_BYTES, qobuz_configured, qobuzcache_clear},

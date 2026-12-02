@@ -21,9 +21,7 @@
 #define ADB_SCRIPT_CONFIGFS "/etc/init.d/adb/S440adb"
 #define ANDROID_USB_FUNCTIONS "/sys/class/android_usb/android0/functions"
 
-static const char *adb_script(void) {
-	return (access(ANDROID_USB_FUNCTIONS, F_OK) == 0) ? ADB_SCRIPT_ANDROID_USB : ADB_SCRIPT_CONFIGFS;
-}
+static const char *adb_script(void) { return (access(ANDROID_USB_FUNCTIONS, F_OK) == 0) ? ADB_SCRIPT_ANDROID_USB : ADB_SCRIPT_CONFIGFS; }
 
 // True when a pid names a process that has already exited and is only waiting
 // to be collected.
@@ -305,7 +303,7 @@ static bool adb_apply(bool enabled) {
 	if (enabled) {
 		usb_gadget_yield_to_adb();
 
-		bool started = configfs_is_ours() ? adb_gadget_start()	  // the firmware's script would refuse; see above
+		bool started = configfs_is_ours() ? adb_gadget_start() // the firmware's script would refuse; see above
 										  : run_script(adb_script(), "start");
 		pthread_mutex_unlock(&apply_lock);
 		return started;

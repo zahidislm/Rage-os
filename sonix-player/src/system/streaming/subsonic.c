@@ -34,7 +34,7 @@ typedef struct {
 	char server[SUBSONIC_SERVER_MAX]; // no trailing slash
 	char user[SUBSONIC_NAME_MAX];
 	char salt[24];
-	char token[40];		// md5(password + salt), hex
+	char token[40];			// md5(password + salt), hex
 	char password_hex[256]; // only for servers that refuse tokens
 } session_t;
 
@@ -165,11 +165,9 @@ static bool build_url(const session_t *s, const char *method, const char *extra,
 	http_url_encode(s->user, user, sizeof(user));
 	int n;
 	if (s->token[0]) {
-		n = snprintf(out, size, "%s/rest/%s?u=%s&t=%s&s=%s&v=" API_VERSION "&c=" CLIENT_NAME "&f=json%s", s->server,
-					 method, user, s->token, s->salt, extra ? extra : "");
+		n = snprintf(out, size, "%s/rest/%s?u=%s&t=%s&s=%s&v=" API_VERSION "&c=" CLIENT_NAME "&f=json%s", s->server, method, user, s->token, s->salt, extra ? extra : "");
 	} else {
-		n = snprintf(out, size, "%s/rest/%s?u=%s&p=enc:%s&v=" API_VERSION "&c=" CLIENT_NAME "&f=json%s", s->server,
-					 method, user, s->password_hex, extra ? extra : "");
+		n = snprintf(out, size, "%s/rest/%s?u=%s&p=enc:%s&v=" API_VERSION "&c=" CLIENT_NAME "&f=json%s", s->server, method, user, s->password_hex, extra ? extra : "");
 	}
 	return n > 0 && (size_t)n < size;
 }
@@ -222,8 +220,7 @@ void subsonic_cover_url(const char *cover_id, int px, char *out, size_t size) {
 // Every reply is {"subsonic-response":{"status":"ok"|"failed", "error":{...}}}.
 // On success `*resp` is the subsonic-response object; the caller frees with
 // call_done() once it has read the document (which points into the body).
-static bool call_with(const session_t *s, const char *method, const char *extra, char **body, json_doc_t *doc,
-					  int *resp, int *error_code) {
+static bool call_with(const session_t *s, const char *method, const char *extra, char **body, json_doc_t *doc, int *resp, int *error_code) {
 	last_error[0] = '\0';
 	if (error_code) {
 		*error_code = 0;
@@ -376,8 +373,7 @@ bool subsonic_login(const char *server, const char *user, const char *password) 
 	char version[32] = "";
 	json_obj_str(&doc, resp, "type", kind, sizeof(kind));
 	json_obj_str(&doc, resp, "serverVersion", version, sizeof(version));
-	printf("subsonic: signed in to %s (%s %s, API %s)\n", s.server, kind[0] ? kind : "subsonic", version,
-		   json_obj_bool(&doc, resp, "openSubsonic", false) ? "OpenSubsonic" : "classic");
+	printf("subsonic: signed in to %s (%s %s, API %s)\n", s.server, kind[0] ? kind : "subsonic", version, json_obj_bool(&doc, resp, "openSubsonic", false) ? "OpenSubsonic" : "classic");
 	call_done(body, &doc);
 
 	pthread_mutex_lock(&session_lock);
@@ -504,8 +500,7 @@ static void reader_artist(const json_doc_t *d, int o, void *out) { read_artist(d
 static void reader_playlist(const json_doc_t *d, int o, void *out) { read_playlist(d, o, out); }
 
 // One call, one array somewhere in the reply, one slice of it.
-static int list_call(const char *method, const char *extra, const char *path, int offset, void *out, size_t item,
-					 int max, reader_fn fn) {
+static int list_call(const char *method, const char *extra, const char *path, int offset, void *out, size_t item, int max, reader_fn fn) {
 	if (!out || max <= 0) {
 		return 0;
 	}
@@ -575,34 +570,25 @@ int subsonic_album_list(const char *type, int offset, subsonic_album_t *out, int
 	return list_call("getAlbumList2", extra, "albumList2.album", 0, out, sizeof(*out), max, reader_album);
 }
 
-static int search(const char *query, const char *what, int offset, void *out, size_t item, int max,
-				  const char *path, reader_fn fn) {
+static int search(const char *query, const char *what, int offset, void *out, size_t item, int max, const char *path, reader_fn fn) {
 	char enc[600];
 	http_url_encode(query ? query : "", enc, sizeof(enc));
 	char extra[800];
 	// Only the kind asked for: the other two counts at zero.
-	snprintf(extra, sizeof(extra), "&query=%s&artistCount=%d&artistOffset=%d&albumCount=%d&albumOffset=%d"
-								   "&songCount=%d&songOffset=%d",
-			 enc, strcmp(what, "artist") == 0 ? max : 0, offset, strcmp(what, "album") == 0 ? max : 0, offset,
-			 strcmp(what, "song") == 0 ? max : 0, offset);
+	snprintf(extra, sizeof(extra),
+			 "&query=%s&artistCount=%d&artistOffset=%d&albumCount=%d&albumOffset=%d"
+			 "&songCount=%d&songOffset=%d",
+			 enc, strcmp(what, "artist") == 0 ? max : 0, offset, strcmp(what, "album") == 0 ? max : 0, offset, strcmp(what, "song") == 0 ? max : 0, offset);
 	return list_call("search3", extra, path, 0, out, item, max, fn);
 }
 
-int subsonic_search_tracks(const char *query, int offset, subsonic_track_t *out, int max) {
-	return search(query, "song", offset, out, sizeof(*out), max, "searchResult3.song", reader_track);
-}
+int subsonic_search_tracks(const char *query, int offset, subsonic_track_t *out, int max) { return search(query, "song", offset, out, sizeof(*out), max, "searchResult3.song", reader_track); }
 
-int subsonic_search_albums(const char *query, int offset, subsonic_album_t *out, int max) {
-	return search(query, "album", offset, out, sizeof(*out), max, "searchResult3.album", reader_album);
-}
+int subsonic_search_albums(const char *query, int offset, subsonic_album_t *out, int max) { return search(query, "album", offset, out, sizeof(*out), max, "searchResult3.album", reader_album); }
 
-int subsonic_search_artists(const char *query, int offset, subsonic_artist_t *out, int max) {
-	return search(query, "artist", offset, out, sizeof(*out), max, "searchResult3.artist", reader_artist);
-}
+int subsonic_search_artists(const char *query, int offset, subsonic_artist_t *out, int max) { return search(query, "artist", offset, out, sizeof(*out), max, "searchResult3.artist", reader_artist); }
 
-int subsonic_playlists(int offset, subsonic_playlist_t *out, int max) {
-	return list_call("getPlaylists", NULL, "playlists.playlist", offset, out, sizeof(*out), max, reader_playlist);
-}
+int subsonic_playlists(int offset, subsonic_playlist_t *out, int max) { return list_call("getPlaylists", NULL, "playlists.playlist", offset, out, sizeof(*out), max, reader_playlist); }
 
 int subsonic_playlist_tracks(const char *playlist_id, int offset, subsonic_track_t *out, int max) {
 	char extra[SUBSONIC_ID_MAX * 3 + 8];
@@ -643,13 +629,9 @@ bool subsonic_status(int *tracks, int *ms) {
 	return true;
 }
 
-int subsonic_starred_tracks(int offset, subsonic_track_t *out, int max) {
-	return list_call("getStarred2", NULL, "starred2.song", offset, out, sizeof(*out), max, reader_track);
-}
+int subsonic_starred_tracks(int offset, subsonic_track_t *out, int max) { return list_call("getStarred2", NULL, "starred2.song", offset, out, sizeof(*out), max, reader_track); }
 
-int subsonic_starred_albums(int offset, subsonic_album_t *out, int max) {
-	return list_call("getStarred2", NULL, "starred2.album", offset, out, sizeof(*out), max, reader_album);
-}
+int subsonic_starred_albums(int offset, subsonic_album_t *out, int max) { return list_call("getStarred2", NULL, "starred2.album", offset, out, sizeof(*out), max, reader_album); }
 
 int subsonic_starred_ids(char (*out)[SUBSONIC_ID_MAX], int max) {
 	char *body;

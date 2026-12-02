@@ -21,7 +21,6 @@
 // when the decode is not attempted.
 //
 // Returns a malloc'd out_w * out_h * 3 buffer, or NULL.
-uint8_t *jpeg_planes_decode(const uint8_t *data, size_t size, int box, size_t budget_bytes, int *out_w, int *out_h,
-							size_t *peak_bytes);
+uint8_t *jpeg_planes_decode(const uint8_t *data, size_t size, int box, size_t budget_bytes, int *out_w, int *out_h, size_t *peak_bytes);
 
 #endif // JPEG_PLANES_H

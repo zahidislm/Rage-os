@@ -27,9 +27,11 @@ const char *stub_config_get(const char *section, const char *key, const char *fa
 	return fallback;
 }
 const char *config_get_copy(const char *section, const char *key, const char *fallback, char *out, size_t size) {
- const char *v=stub_config_get(section,key,fallback); if(v && size) snprintf(out,size,"%s",v); return v ? out : NULL;
+	const char *v = stub_config_get(section, key, fallback);
+	if (v && size)
+		snprintf(out, size, "%s", v);
+	return v ? out : NULL;
 }
-
 
 #define IN_RATE 44100
 #define OUT_RATE 48000

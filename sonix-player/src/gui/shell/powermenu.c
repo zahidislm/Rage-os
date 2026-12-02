@@ -9,20 +9,20 @@
 
 #include "lvgl/lvgl.h"
 
-#include "src/gui/shell/gui.h"
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/shell/gui.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/sx_styles.h"
 #include "src/gui/shell/sx_tokens.h"
 #include "src/gui/shell/theme.h"
-#include "src/system/device/clock.h"
-#include "src/system/playback/device_state.h"
 #include "src/system/core/lang.h"
+#include "src/system/device/clock.h"
 #include "src/system/device/power.h"
 #include "src/system/device/system.h"
-#include "src/system/streaming/provider.h"
-#include "src/system/streaming/podcastcache.h"
+#include "src/system/playback/device_state.h"
 #include "src/system/remote/dlna.h"
+#include "src/system/streaming/podcastcache.h"
+#include "src/system/streaming/provider.h"
 #include "src/system/streaming/radio.h"
 
 // ---------------------------------------------------------------------------
@@ -191,8 +191,7 @@ static void slide_event_cb(lv_event_t *e) {
 // slider inside it that is half a knob narrower on each side -- LVGL runs the
 // knob's centre from slider edge to slider edge, so insetting the slider is
 // what keeps the white disc inside the pill at both extremes.
-static void make_slide(lv_obj_t *parent, slide_t *s, const lv_image_dsc_t *icon, lv_color_t knob_colour,
-					   const char *text, void (*action)(void)) {
+static void make_slide(lv_obj_t *parent, slide_t *s, const lv_image_dsc_t *icon, lv_color_t knob_colour, const char *text, void (*action)(void)) {
 	s->action = action;
 
 	// The visible pill: the surface, round.

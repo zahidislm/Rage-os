@@ -2,25 +2,25 @@
 
 #include "src/system/core/respath.h"
 
+#include <arpa/inet.h>
 #include <dirent.h>
 #include <errno.h>
+#include <limits.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
-#include <limits.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
-#include <arpa/inet.h>
 #include <time.h>
 #include <unistd.h>
 
-#include "src/system/net/mdns.h"
-#include "src/system/device/system.h"
-#include "src/system/net/webpage.h"
-#include "src/system/net/wifi.h"
 #include "src/system/core/lang.h"
 #include "src/system/core/logging.h"
+#include "src/system/device/system.h"
+#include "src/system/net/mdns.h"
+#include "src/system/net/webpage.h"
+#include "src/system/net/wifi.h"
 
 // The port is the stock player's, and it is not arbitrary: HiBy's phone app
 // looks for the beacon on it, and the address printed on screen has to be the
@@ -39,8 +39,8 @@
 #define UDP_SERVER_BIN "/usr/bin/udp_server"
 #define CGIC_DISABLE "/usr/bin/cgic_disable"
 
-#define WEB_SRC "/usr/share/web"	   // read-only, as shipped
-#define WEB_PARENT "/usr/data/share"   // where the stock script puts its copy
+#define WEB_SRC "/usr/share/web"	 // read-only, as shipped
+#define WEB_PARENT "/usr/data/share" // where the stock script puts its copy
 #define WEB_DIR WEB_PARENT "/web"
 
 // The two colour literals the template carries, and what a replacement must
@@ -365,12 +365,23 @@ static size_t escape_html(const char *in, char *out, size_t out_size) {
 	for (const char *p = in; *p; p++) {
 		const char *entity = NULL;
 		switch (*p) {
-		case '&': entity = "&amp;"; break;
-		case '<': entity = "&lt;"; break;
-		case '>': entity = "&gt;"; break;
-		case '"': entity = "&quot;"; break;
-		case '\'': entity = "&#39;"; break;
-		default: break;
+		case '&':
+			entity = "&amp;";
+			break;
+		case '<':
+			entity = "&lt;";
+			break;
+		case '>':
+			entity = "&gt;";
+			break;
+		case '"':
+			entity = "&quot;";
+			break;
+		case '\'':
+			entity = "&#39;";
+			break;
+		default:
+			break;
 		}
 		size_t want = entity ? strlen(entity) : 1;
 		if (n + want >= out_size) {
@@ -494,8 +505,7 @@ static bool install_page(const char *web_root) {
 		ok = false;
 	}
 
-	printf("wifitransfer: %s <- our page (%zu bytes, accent #%06x, %d testi in %s): %s\n", page, len,
-		   (unsigned)accent_rgb, translated, lang_current(), ok ? "ok" : "FAILED");
+	printf("wifitransfer: %s <- our page (%zu bytes, accent #%06x, %d testi in %s): %s\n", page, len, (unsigned)accent_rgb, translated, lang_current(), ok ? "ok" : "FAILED");
 	return ok;
 }
 
@@ -554,8 +564,7 @@ static int open_up_tree(const char *path, int depth) {
 static void open_up_web_root(const char *web_root) {
 	int fixed = open_up_tree(web_root, 0);
 	if (fixed > 0) {
-		printf("wifitransfer: %d entr%s under %s made readable for the server\n", fixed, fixed == 1 ? "y" : "ies",
-			   web_root);
+		printf("wifitransfer: %d entr%s under %s made readable for the server\n", fixed, fixed == 1 ? "y" : "ies", web_root);
 	}
 }
 
@@ -665,8 +674,7 @@ static void stop_server(void) {
 		char *const argv[] = {(char *)"cgic_disable", NULL};
 		run(CGIC_DISABLE, argv);
 	} else {
-		static const char *const names[] = {"thttpd",		"udp_server", "list.cgi", "upload.cgi",
-											"download.cgi", "create.cgi", "move.cgi",  "delete.cgi"};
+		static const char *const names[] = {"thttpd", "udp_server", "list.cgi", "upload.cgi", "download.cgi", "create.cgi", "move.cgi", "delete.cgi"};
 		for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
 			char *const argv[] = {(char *)"killall", (char *)names[i], NULL};
 			run("/usr/bin/killall", argv);

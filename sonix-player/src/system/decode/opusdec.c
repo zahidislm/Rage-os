@@ -105,9 +105,7 @@ static void ogg_page_seal(unsigned char *page, size_t len) {
 	page[25] = (unsigned char)(crc >> 24);
 }
 
-static uint32_t le32(const unsigned char *p) {
-	return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
+static uint32_t le32(const unsigned char *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 
 static void put_le32(unsigned char *p, uint32_t v) {
 	p[0] = (unsigned char)v;
@@ -119,8 +117,7 @@ static void put_le32(unsigned char *p, uint32_t v) {
 // The page header at `offset`: 27 bytes and the lacing values, `hdr_len` long,
 // with `body_len` bytes of packet data after it.
 static bool page_header_at(FILE *f, long offset, unsigned char *hdr, int *hdr_len, long *body_len) {
-	if (fseek(f, offset, SEEK_SET) != 0 || fread(hdr, 1, 27, f) != 27 || memcmp(hdr, "OggS", 4) != 0 ||
-		hdr[4] != 0) {
+	if (fseek(f, offset, SEEK_SET) != 0 || fread(hdr, 1, 27, f) != 27 || memcmp(hdr, "OggS", 4) != 0 || hdr[4] != 0) {
 		return false;
 	}
 	int segments = hdr[26];
@@ -146,14 +143,12 @@ static bool slim_plan(FILE *f, slim_src_t *src) {
 	long body = 0;
 
 	// The OpusHead page: the first of its stream, one packet that ends on it.
-	if (!page_header_at(f, 0, hdr, &hdr_len, &body) || !(hdr[5] & 0x02) || (hdr[5] & 0x01) || hdr[26] != 1 ||
-		hdr[27] == 255 || body < 19 || body > 255) {
+	if (!page_header_at(f, 0, hdr, &hdr_len, &body) || !(hdr[5] & 0x02) || (hdr[5] & 0x01) || hdr[26] != 1 || hdr[27] == 255 || body < 19 || body > 255) {
 		goto out;
 	}
 	unsigned char head_page[OGG_HEADER_MAX + 255];
 	memcpy(head_page, hdr, (size_t)hdr_len);
-	if (fread(head_page + hdr_len, 1, (size_t)body, f) != (size_t)body ||
-		memcmp(head_page + hdr_len, "OpusHead", 8) != 0) {
+	if (fread(head_page + hdr_len, 1, (size_t)body, f) != (size_t)body || memcmp(head_page + hdr_len, "OpusHead", 8) != 0) {
 		goto out;
 	}
 	long head_page_len = hdr_len + body;
@@ -172,14 +167,12 @@ static bool slim_plan(FILE *f, slim_src_t *src) {
 	uint32_t last_seq = head_seq;
 	bool first = true;
 	for (;;) {
-		if (!page_header_at(f, offset, hdr, &hdr_len, &body) || le32(hdr + 14) != serial || (hdr[5] & 0x06) ||
-			le32(hdr + 18) != last_seq + 1) {
+		if (!page_header_at(f, offset, hdr, &hdr_len, &body) || le32(hdr + 14) != serial || (hdr[5] & 0x06) || le32(hdr + 18) != last_seq + 1) {
 			goto out;
 		}
 		if (first) {
 			unsigned char magic[8];
-			if ((hdr[5] & 0x01) || hdr[26] == 0 || fread(magic, 1, 8, f) != 8 ||
-				memcmp(magic, "OpusTags", 8) != 0) {
+			if ((hdr[5] & 0x01) || hdr[26] == 0 || fread(magic, 1, 8, f) != 8 || memcmp(magic, "OpusTags", 8) != 0) {
 				goto out;
 			}
 			first = false;
@@ -372,8 +365,7 @@ opusdec_t *opusdec_open(const char *filepath) {
 	ogg_int64_t total = op_pcm_total(of, -1);
 	o->frames = total > 0 ? (uint64_t)total : 0;
 
-	printf("opus: %s -- 48000 Hz, %d ch%s, %llu frame\n", filepath, o->channels,
-		   o->force_stereo ? " (downmixed from multichannel)" : "", (unsigned long long)o->frames);
+	printf("opus: %s -- 48000 Hz, %d ch%s, %llu frame\n", filepath, o->channels, o->force_stereo ? " (downmixed from multichannel)" : "", (unsigned long long)o->frames);
 	return o;
 }
 
@@ -419,8 +411,7 @@ uint64_t opusdec_read_s16(opusdec_t *o, uint64_t frames, short *out) {
 		}
 
 		short *dst = out + done * (uint64_t)o->channels;
-		int got = o->force_stereo ? op_read_stereo(o->of, dst, (int)want_samples)
-								  : op_read(o->of, dst, (int)want_samples, NULL);
+		int got = o->force_stereo ? op_read_stereo(o->of, dst, (int)want_samples) : op_read(o->of, dst, (int)want_samples, NULL);
 
 		if (got == OP_HOLE) {
 			// Missing piece: retry, but not forever.

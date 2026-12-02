@@ -58,16 +58,13 @@ bool subsoniccache_path_key(const char *path, char *out, size_t size);
 // Starts downloading `url` into the cache; returns once the decoder can start
 // (see qobuzcache_start, same contract: blocks for the prebuffer, worker
 // threads only).
-bool subsoniccache_start(const char *key, const char *url, const char *suffix, int duration_secs, char *out,
-						 size_t size);
+bool subsoniccache_start(const char *key, const char *url, const char *suffix, int duration_secs, char *out, size_t size);
 
 // Writes beside the track what the server knows: title, artist, album, album
 // id, track number and the song id (in `<file>.tags`), and the cover (in
 // `<stem>.jpg`, downloaded from `cover_url` when given). Blocks on the cover
 // download: worker threads only when `cover_url` is set.
-void subsoniccache_write_sidecars(const char *key, const char *suffix, const char *song_id, const char *title,
-								  const char *artist, const char *album, const char *album_id, int track_number,
-								  const char *cover_url);
+void subsoniccache_write_sidecars(const char *key, const char *suffix, const char *song_id, const char *title, const char *artist, const char *album, const char *album_id, int track_number, const char *cover_url);
 
 // One key of the `.tags` sidecar ("id", "album_id"...). False when the path is
 // not from this cache or the sidecar does not say.

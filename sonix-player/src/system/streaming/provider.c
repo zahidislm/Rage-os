@@ -249,12 +249,7 @@ void stream_provider_wipe_legacy_card(const char *sd_root, bool writable) {
 		return;
 	}
 	static const char *const LEGACY_FILES[] = {
-		".local/yandex-saved.tsv",
-		".local/zvuk-saved.tsv",
-		"zvuk_token.txt",
-		"zvuk_token.txt.txt",
-		"zvuk_token.txt.bad",
-		"zvuk_token.txt.txt.bad",
+		".local/yandex-saved.tsv", ".local/zvuk-saved.tsv", "zvuk_token.txt", "zvuk_token.txt.txt", "zvuk_token.txt.bad", "zvuk_token.txt.txt.bad",
 	};
 	for (size_t i = 0; i < sizeof(LEGACY_FILES) / sizeof(LEGACY_FILES[0]); i++) {
 		char file_path[PATH_MAX];

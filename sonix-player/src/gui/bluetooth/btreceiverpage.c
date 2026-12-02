@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "src/gui/shell/confirm.h"
 #include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/icons.h"
+#include "src/gui/shell/confirm.h"
 #include "src/gui/shell/gui.h"
+#include "src/gui/shell/icons.h"
 #include "src/gui/shell/popover.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
@@ -67,8 +67,7 @@ static void refresh(void) {
 		bool source = bluetooth_receiver_device(NULL, 0, name, sizeof(name));
 		lv_label_set_text(device_label, source ? name : "");
 		lv_label_set_text(format_label, "");
-		lv_label_set_text(status_label,
-						  source ? tr("btreceiver_connecting") : tr("btreceiver_no_source_note"));
+		lv_label_set_text(status_label, source ? tr("btreceiver_connecting") : tr("btreceiver_no_source_note"));
 		return;
 	}
 
@@ -156,8 +155,7 @@ static void poll_cb(lv_timer_t *timer) {
 	// The metadata has its own counter, bumped by the sender's announcement
 	// rather than by anything here, and it is carried in the receiver's stream
 	// serial: without it a track change on the phone would not redraw the page.
-	unsigned now = btreceiver_serial() + bluetooth_devices_serial() + bluetooth_receiver_stream_serial() +
-				   (st.streaming ? 1u : 0u);
+	unsigned now = btreceiver_serial() + bluetooth_devices_serial() + bluetooth_receiver_stream_serial() + (st.streaming ? 1u : 0u);
 	if (now == last_serial) {
 		return;
 	}

@@ -55,8 +55,7 @@ static uint16_t sleeve_pixels[SLEEVE_SIZE * SLEEVE_IMAGE_H];
 static uint16_t shell_pixels[SHELL_MAX_EDGE * (2 * SHELL_MAX_EDGE + 3 * SHELL_TILE)];
 static lv_image_dsc_t shell_images[5];
 static const lv_image_dsc_t sleeve_image = {
-	.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
-			   .w = SLEEVE_SIZE, .h = SLEEVE_IMAGE_H, .stride = SLEEVE_SIZE * 2},
+	.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565, .w = SLEEVE_SIZE, .h = SLEEVE_IMAGE_H, .stride = SLEEVE_SIZE * 2},
 	.data_size = sizeof(sleeve_pixels),
 	.data = (const uint8_t *)sleeve_pixels,
 };
@@ -173,8 +172,7 @@ void ipod_mode_release_artwork(void) {
 // Project the sleeve as a plane turned away on the right. The reflection
 // shares its vanishing point and starts at the foot of each column.
 static bool render_sleeve(const lv_image_dsc_t *art) {
-	if (!art || !art->data || art->header.cf != LV_COLOR_FORMAT_RGB565 ||
-		!art->header.w || !art->header.h || art->header.stride < art->header.w * 2) {
+	if (!art || !art->data || art->header.cf != LV_COLOR_FORMAT_RGB565 || !art->header.w || !art->header.h || art->header.stride < art->header.w * 2) {
 		return false;
 	}
 	int width = art->header.w, height = art->header.h;
@@ -243,10 +241,17 @@ static void update_display(lv_timer_t *timer) {
 	const lv_image_dsc_t *mode = NULL;
 	switch (playlist_get_mode()) {
 	case PLAYBACK_MODE_SHUFFLE:
-	case PLAYBACK_MODE_SHUFFLE_REPEAT: mode = &icon_shuffle; break;
-	case PLAYBACK_MODE_REPEAT_ONE: mode = &icon_repeat_one; break;
-	case PLAYBACK_MODE_REPEAT_ALL: mode = &icon_repeat_all; break;
-	default: break;
+	case PLAYBACK_MODE_SHUFFLE_REPEAT:
+		mode = &icon_shuffle;
+		break;
+	case PLAYBACK_MODE_REPEAT_ONE:
+		mode = &icon_repeat_one;
+		break;
+	case PLAYBACK_MODE_REPEAT_ALL:
+		mode = &icon_repeat_all;
+		break;
+	default:
+		break;
 	}
 	if (lv_image_get_src(mode_icon) != mode) {
 		lv_image_set_src(mode_icon, mode);
@@ -294,16 +299,20 @@ static bool in_ring(int x, int y) {
 }
 
 static wheel_action_t wheel_action(int x, int y) {
-	if (!in_ring(x, y)) return WHEEL_NONE;
-	if (abs(x) > abs(y)) return x < 0 ? WHEEL_PREV : WHEEL_NEXT;
+	if (!in_ring(x, y))
+		return WHEEL_NONE;
+	if (abs(x) > abs(y))
+		return x < 0 ? WHEEL_PREV : WHEEL_NEXT;
 	return y < 0 ? WHEEL_MENU : WHEEL_PLAY_PAUSE;
 }
 
 static int wheel_steps(float angle) {
 	float delta = angle - touch.angle;
 	touch.angle = angle;
-	if (delta > PI) delta -= 2 * PI;
-	if (delta < -PI) delta += 2 * PI;
+	if (delta > PI)
+		delta -= 2 * PI;
+	if (delta < -PI)
+		delta += 2 * PI;
 	touch.travel += delta;
 	int steps = (int)(touch.travel / WHEEL_STEP_RADIANS);
 	touch.travel -= steps * WHEEL_STEP_RADIANS;
@@ -323,7 +332,8 @@ static void wheel_event(lv_event_t *e) {
 		return;
 	}
 	lv_indev_t *indev = lv_indev_active();
-	if (!indev) return;
+	if (!indev)
+		return;
 	lv_point_t p;
 	lv_indev_get_point(indev, &p);
 	lv_area_t area;
@@ -346,7 +356,8 @@ static void wheel_event(lv_event_t *e) {
 			touch.travel = 0;
 			return;
 		}
-		if (!touch.moved && !moved_from_start(p)) return;
+		if (!touch.moved && !moved_from_start(p))
+			return;
 		touch.moved = true;
 		float angle = atan2f(p.y, p.x);
 		int steps = touch.have_angle ? wheel_steps(angle) : 0;
@@ -362,13 +373,23 @@ static void wheel_event(lv_event_t *e) {
 	} else if (touch.active && code == LV_EVENT_RELEASED) {
 		touch.active = false;
 		wheel_action_t action = wheel_action(p.x, p.y);
-		if (touch.moved || moved_from_start(p) || action != wheel_action(touch.start.x, touch.start.y)) return;
+		if (touch.moved || moved_from_start(p) || action != wheel_action(touch.start.x, touch.start.y))
+			return;
 		switch (action) {
-		case WHEEL_MENU: back_btn_cb(NULL); return;
-		case WHEEL_PREV: player_screen_prev(); break;
-		case WHEEL_NEXT: player_screen_next(); break;
-		case WHEEL_PLAY_PAUSE: player_key_play_pause(); break;
-		default: return;
+		case WHEEL_MENU:
+			back_btn_cb(NULL);
+			return;
+		case WHEEL_PREV:
+			player_screen_prev();
+			break;
+		case WHEEL_NEXT:
+			player_screen_next();
+			break;
+		case WHEEL_PLAY_PAUSE:
+			player_key_play_pause();
+			break;
+		default:
+			return;
 		}
 		volume_shown = false;
 		lv_timer_ready(display_timer);
@@ -447,7 +468,10 @@ static uint16_t shell_shade(uint16_t ink, int distance, int bevel, int x, int y)
 	// The shell's dark colours occupy only a few levels of RGB565. Ordered
 	// dithering makes the longer fade gradual between those levels.
 	static const uint8_t threshold[4][4] = {
-		{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5},
+		{0, 8, 2, 10},
+		{12, 4, 14, 6},
+		{3, 11, 1, 9},
+		{15, 7, 13, 5},
 	};
 	unsigned t = 256 * LV_MIN(distance, bevel - 1) / (bevel - 1);
 	unsigned weight = t * t * (768 - 2 * t) >> 16;
@@ -472,12 +496,10 @@ static void build_lower_shell(gui_config_t *cfg) {
 	int radius = LV_MIN(scale(SHELL_CORNER_RADIUS), limit);
 	// Tile the straight edges. The bottom corners trace a round outline that
 	// meets those edges tangentially; only the shading rounds the silhouette.
-	const struct { int x, y, w, h, tex_w, tex_h; } regions[] = {
-		{0, 0, bevel, height - radius, bevel, SHELL_TILE},
-		{width - bevel, 0, bevel, height - radius, bevel, SHELL_TILE},
-		{radius, height - bevel, width - 2 * radius, bevel, SHELL_TILE, bevel},
-		{0, height - radius, radius, radius, radius, radius},
-		{width - radius, height - radius, radius, radius, radius, radius},
+	const struct {
+		int x, y, w, h, tex_w, tex_h;
+	} regions[] = {
+		{0, 0, bevel, height - radius, bevel, SHELL_TILE}, {width - bevel, 0, bevel, height - radius, bevel, SHELL_TILE}, {radius, height - bevel, width - 2 * radius, bevel, SHELL_TILE, bevel}, {0, height - radius, radius, radius, radius, radius}, {width - radius, height - radius, radius, radius, radius, radius},
 	};
 	uint16_t *pixels = shell_pixels;
 	uint16_t ink = lv_color_to_u16(lv_color_hex(SHELL_INK));

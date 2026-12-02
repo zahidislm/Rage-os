@@ -8,10 +8,7 @@ alac_file *create_alac(int samplesize, int numchannels);
  * che alac_set_info() alloca non venivano mai liberati -- vedere la nota in
  * alac.c. */
 void free_alac(alac_file *alac);
-void decode_frame(alac_file *alac,
-                  const unsigned char *inbuffer, int input_bytes,
-                  void *outbuffer, int *outputsize);
+void decode_frame(alac_file *alac, const unsigned char *inbuffer, int input_bytes, void *outbuffer, int *outputsize);
 int alac_set_info(alac_file *alac, char *inputbuffer);
 
 #endif /* __ALAC__DECOMP_H */
-

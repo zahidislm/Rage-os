@@ -1,19 +1,19 @@
 #include "usbaudio.h"
 
-#include "src/system/audio/audio.h"
 #include "src/system/audio/alsa-controls.h"
+#include "src/system/audio/audio.h"
 #include "src/system/audio/swvolume.h"
-#include "src/system/core/config.h"
 #include "src/system/bluetooth/bluetooth.h"
+#include "src/system/core/config.h"
 #include "src/system/device/usb.h"
 
 #include <alsa/asoundlib.h>
 #include <dirent.h>
 #include <limits.h>
-#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #define TYPEC_PORT_TYPE "/sys/class/typec/port0/port_type"
 #define TYPEC_PARTNER "/sys/class/typec/port0-partner"
@@ -50,9 +50,9 @@
 // mean what this file thinks it means.
 #define ID_SETTLE_SECS 3
 
-static int active_card = -1;			// the USB card in use, -1 when none
-static char active_name[64];			// its id, for the interface
-static char volume_control[64];			// the control the level is written to
+static int active_card = -1;	// the USB card in use, -1 when none
+static char active_name[64];	// its id, for the interface
+static char volume_control[64]; // the control the level is written to
 static long volume_min, volume_max;
 static unsigned int volume_count = 1; // how many channels that control carries
 // The control's dB scale, read from its TLV; volume_has_db is false when the
@@ -182,8 +182,7 @@ static bool partner_present(void) {
 		// and the port goes back to dual for good.
 		if (!port_is_dual() && sink_written_at && time(NULL) - sink_written_at >= ID_SETTLE_SECS) {
 			otg_id_untrusted = true;
-			fprintf(stderr, "usbaudio: %s reads host with the port held as a sink; not trusted from now on\n",
-					DWC2_OTG_ID);
+			fprintf(stderr, "usbaudio: %s reads host with the port held as a sink; not trusted from now on\n", DWC2_OTG_ID);
 			return false;
 		}
 		return true;
@@ -251,8 +250,7 @@ static void port_become_sink(void) {
 		return;
 	}
 	bool ok = write_port_type("sink");
-	fprintf(stderr, "usbaudio: something on the port is not a sound card; sink %s\n",
-			ok ? "written, the other end can be the host" : "REFUSED");
+	fprintf(stderr, "usbaudio: something on the port is not a sound card; sink %s\n", ok ? "written, the other end can be the host" : "REFUSED");
 }
 
 // Allows the port to take a peripheral, and says whether it stuck.
@@ -276,8 +274,7 @@ bool usbaudio_ensure_dual(void) {
 	int outcome = stuck ? 0 : (ok ? 1 : 2);
 	if (outcome != said) {
 		said = outcome;
-		fprintf(stderr, "usbaudio: dual role %s\n",
-				stuck ? "set" : (ok ? "written but did not stick" : "REFUSED by the driver"));
+		fprintf(stderr, "usbaudio: dual role %s\n", stuck ? "set" : (ok ? "written but did not stick" : "REFUSED by the driver"));
 	}
 	return stuck;
 }
@@ -423,9 +420,7 @@ static void find_volume_control(int card) {
 		snd_ctl_elem_info_alloca(&info);
 		snd_ctl_elem_list_get_id(list, i, id);
 		snd_ctl_elem_info_set_id(info, id);
-		if (snd_ctl_elem_info(ctl, info) < 0 ||
-			snd_ctl_elem_info_get_type(info) != SND_CTL_ELEM_TYPE_INTEGER ||
-			!snd_ctl_elem_info_is_writable(info)) {
+		if (snd_ctl_elem_info(ctl, info) < 0 || snd_ctl_elem_info_get_type(info) != SND_CTL_ELEM_TYPE_INTEGER || !snd_ctl_elem_info_is_writable(info)) {
 			continue;
 		}
 
@@ -444,9 +439,7 @@ static void find_volume_control(int card) {
 			volume_count = 1;
 		}
 		long db_min = 0, db_max = 0;
-		volume_has_db = snd_ctl_elem_info_is_tlv_readable(info) &&
-						snd_ctl_elem_tlv_read(ctl, id, volume_tlv, sizeof(volume_tlv)) >= 0 &&
-						snd_tlv_get_dB_range(volume_tlv, volume_min, volume_max, &db_min, &db_max) >= 0;
+		volume_has_db = snd_ctl_elem_info_is_tlv_readable(info) && snd_ctl_elem_tlv_read(ctl, id, volume_tlv, sizeof(volume_tlv)) >= 0 && snd_tlv_get_dB_range(volume_tlv, volume_min, volume_max, &db_min, &db_max) >= 0;
 	}
 
 	snd_ctl_elem_list_free_space(list);
@@ -457,9 +450,7 @@ static void find_volume_control(int card) {
 		if (volume_has_db) {
 			snd_tlv_get_dB_range(volume_tlv, volume_min, volume_max, &db_min, &db_max);
 		}
-		fprintf(stderr, "usbaudio: volume goes to '%s' (%ld..%ld, %u ch, %s%.2f..%.2f dB)\n", volume_control,
-				volume_min, volume_max, volume_count, volume_has_db ? "" : "no dB scale, ", db_min / 100.0,
-				db_max / 100.0);
+		fprintf(stderr, "usbaudio: volume goes to '%s' (%ld..%ld, %u ch, %s%.2f..%.2f dB)\n", volume_control, volume_min, volume_max, volume_count, volume_has_db ? "" : "no dB scale, ", db_min / 100.0, db_max / 100.0);
 	} else {
 		fprintf(stderr, "usbaudio: the device has no playback volume control\n");
 	}
@@ -521,8 +512,7 @@ void usbaudio_apply_volume(int percent) {
 		if (value > volume_max) {
 			value = volume_max;
 		}
-		if (snd_tlv_convert_to_dB(volume_tlv, volume_min, volume_max, value, &hw_db) < 0 ||
-			hw_db <= SND_CTL_TLV_DB_GAIN_MUTE) {
+		if (snd_tlv_convert_to_dB(volume_tlv, volume_min, volume_max, value, &hw_db) < 0 || hw_db <= SND_CTL_TLV_DB_GAIN_MUTE) {
 			hw_db = 0;
 		}
 	}
@@ -627,13 +617,12 @@ static void tcs1421_trace(void) {
 	said_id = id;
 	said_vbus = vbus;
 	said_bus = bus;
-	fprintf(stderr, "usbaudio: port %s, otg_id %d%s, vbus %d, device on the host bus %d\n", mode[0] ? mode : "?", id,
-			otg_id_untrusted ? " (not trusted)" : "", vbus, bus);
+	fprintf(stderr, "usbaudio: port %s, otg_id %d%s, vbus %d, device on the host bus %d\n", mode[0] ? mode : "?", id, otg_id_untrusted ? " (not trusted)" : "", vbus, bus);
 }
 
 static void arbitrate_port(bool audio_present) {
-	static time_t attached_at;	// when the current non-audio partner appeared
-	static time_t empty_at;		// when the port last became empty
+	static time_t attached_at; // when the current non-audio partner appeared
+	static time_t empty_at;	   // when the port last became empty
 	time_t now = time(NULL);
 
 	if (port_kind() == PORT_TCS1421) {

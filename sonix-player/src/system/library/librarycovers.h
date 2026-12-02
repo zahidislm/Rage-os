@@ -59,16 +59,15 @@ typedef struct {
 
 // Which albums a walk returns.
 typedef enum {
-	LIBRARY_COVERS_ALL,		// every album, with its row if it has one
-	LIBRARY_COVERS_STALE,	// without a row made from its current first track under `version`, or deferred
-	LIBRARY_COVERS_THUMBS,	// current, with a picture, and a thumbnail missing
+	LIBRARY_COVERS_ALL,	   // every album, with its row if it has one
+	LIBRARY_COVERS_STALE,  // without a row made from its current first track under `version`, or deferred
+	LIBRARY_COVERS_THUMBS, // current, with a picture, and a thumbnail missing
 } library_covers_select_t;
 
 // Up to `max` albums with a rowid above `after`, in rowid order. `version` is
 // the current analysis; `id_base` > 0 keeps only albums with a track whose id
 // is above it. Returns how many were written.
-int library_covers_albums(library_covers_select_t which, int version, int64_t after, int id_base,
-						  library_cover_album_t *out, int max);
+int library_covers_albums(library_covers_select_t which, int version, int64_t after, int id_base, library_cover_album_t *out, int max);
 
 // The album with this id, as above. False when no album has it.
 bool library_covers_album(int64_t id, int version, library_cover_album_t *out);
@@ -77,8 +76,7 @@ bool library_covers_album(int64_t id, int version, library_cover_album_t *out);
 int library_covers_load(void (*cb)(const library_cover_brief_t *row, void *user), void *user);
 
 // Writes the row for `album`, with what it was made from.
-bool library_cover_store(const library_cover_album_t *album, const library_cover_brief_t *row, const char *src,
-						 int64_t src_mtime, int64_t src_size, int64_t dir_mtime);
+bool library_cover_store(const library_cover_album_t *album, const library_cover_brief_t *row, const char *src, int64_t src_mtime, int64_t src_size, int64_t dir_mtime);
 
 // Updates a row's thumbnails and slot.
 void library_cover_set_thumbs(int64_t id, int thumbs, int32_t slot);

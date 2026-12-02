@@ -145,9 +145,7 @@ static bool parse_array(parser_t *p, int self) {
 	}
 }
 
-static bool is_number_char(char c) {
-	return (c >= '0' && c <= '9') || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E';
-}
+static bool is_number_char(char c) { return (c >= '0' && c <= '9') || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E'; }
 
 static bool parse_value(parser_t *p, int parent) {
 	if (p->depth >= JSON_MAX_DEPTH) {
@@ -601,18 +599,10 @@ bool json_bool(const json_doc_t *doc, int tok, bool fallback) {
 	return fallback;
 }
 
-bool json_obj_str(const json_doc_t *doc, int obj, const char *key, char *out, size_t size) {
-	return json_str(doc, json_get(doc, obj, key), out, size);
-}
+bool json_obj_str(const json_doc_t *doc, int obj, const char *key, char *out, size_t size) { return json_str(doc, json_get(doc, obj, key), out, size); }
 
-long json_obj_long(const json_doc_t *doc, int obj, const char *key, long fallback) {
-	return json_long(doc, json_get(doc, obj, key), fallback);
-}
+long json_obj_long(const json_doc_t *doc, int obj, const char *key, long fallback) { return json_long(doc, json_get(doc, obj, key), fallback); }
 
-long long json_obj_llong(const json_doc_t *doc, int obj, const char *key, long long fallback) {
-	return json_llong(doc, json_get(doc, obj, key), fallback);
-}
+long long json_obj_llong(const json_doc_t *doc, int obj, const char *key, long long fallback) { return json_llong(doc, json_get(doc, obj, key), fallback); }
 
-bool json_obj_bool(const json_doc_t *doc, int obj, const char *key, bool fallback) {
-	return json_bool(doc, json_get(doc, obj, key), fallback);
-}
+bool json_obj_bool(const json_doc_t *doc, int obj, const char *key, bool fallback) { return json_bool(doc, json_get(doc, obj, key), fallback); }

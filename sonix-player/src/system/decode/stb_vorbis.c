@@ -184,13 +184,10 @@ extern stb_vorbis *stb_vorbis_open_pushdata(const unsigned char *datablock, int 
 // if returns NULL and *error is VORBIS_need_more_data, then the input block was
 //       incomplete and you need to pass in a larger block from the start of the file
 
-extern int stb_vorbis_decode_frame_pushdata(
-	stb_vorbis *f,
-	const unsigned char *datablock,
-	int datablock_length_in_bytes,
-	int *channels,	 // place to write number of float * buffers
-	float ***output, // place to write float ** array of float * buffers
-	int *samples	 // place to write number of output samples
+extern int stb_vorbis_decode_frame_pushdata(stb_vorbis *f, const unsigned char *datablock, int datablock_length_in_bytes,
+											int *channels,	 // place to write number of float * buffers
+											float ***output, // place to write float ** array of float * buffers
+											int *samples	 // place to write number of output samples
 );
 // decode a frame of audio sample data if possible from the passed-in data block
 //
@@ -903,14 +900,12 @@ static int error(vorb *f, enum STBVorbisError e) {
 
 #define array_size_required(count, size) (count * (sizeof(void *) + (size)))
 
-#define temp_alloc(f, size)                                                    \
-	(f->alloc.alloc_buffer ? setup_temp_malloc(f, size) : alloca(size))
+#define temp_alloc(f, size) (f->alloc.alloc_buffer ? setup_temp_malloc(f, size) : alloca(size))
 #define temp_free(f, p) (void)0
 #define temp_alloc_save(f) ((f)->temp_offset)
 #define temp_alloc_restore(f, p) ((f)->temp_offset = (p))
 
-#define temp_block_array(f, count, size)                                       \
-	make_block_array(temp_alloc(f, array_size_required(count, size)), count, size)
+#define temp_block_array(f, count, size) make_block_array(temp_alloc(f, array_size_required(count, size)), count, size)
 
 // given a sufficiently large block of memory, make an array of pointers to subblocks of it
 static void *make_block_array(void *mem, int count, int size) {
@@ -978,9 +973,7 @@ static void crc32_init(void) {
 	}
 }
 
-static __forceinline uint32 crc32_update(uint32 crc, uint8 byte) {
-	return (crc << 8) ^ crc_table[byte ^ (crc >> 24)];
-}
+static __forceinline uint32 crc32_update(uint32 crc, uint8 byte) { return (crc << 8) ^ crc_table[byte ^ (crc >> 24)]; }
 
 // used in setup, and for huffman that doesn't go fast path
 static unsigned int bit_reverse(unsigned int n) {
@@ -1226,7 +1219,7 @@ static int vorbis_validate(uint8 *data) {
 static int lookup1_values(int entries, int dim) {
 	int r = (int)floor(exp((float)log((float)entries) / dim));
 	if ((int)floor(pow((float)r + 1, dim)) <= entries) // (int) cast for MinGW warning;
-		++r; // floor() to avoid _ftol() when non-CRT
+		++r;										   // floor() to avoid _ftol() when non-CRT
 	if (pow((float)r + 1, dim) <= entries)
 		return -1;
 	if ((int)floor(pow((float)r, dim)) > entries)
@@ -1687,11 +1680,7 @@ static __forceinline void prep_huffman(vorb *f) {
 	}
 }
 
-enum {
-	VORBIS_packet_id = 1,
-	VORBIS_packet_comment = 3,
-	VORBIS_packet_setup = 5
-};
+enum { VORBIS_packet_id = 1, VORBIS_packet_comment = 3, VORBIS_packet_setup = 5 };
 
 static int codebook_decode_scalar_raw(vorb *f, Codebook *c) {
 	int i;
@@ -1755,21 +1744,21 @@ static int codebook_decode_scalar_raw(vorb *f, Codebook *c) {
 
 #ifndef STB_VORBIS_NO_INLINE_DECODE
 
-#define DECODE_RAW(var, f, c)                                                  \
-	if (f->valid_bits < STB_VORBIS_FAST_HUFFMAN_LENGTH)                        \
-		prep_huffman(f);                                                       \
-	var = f->acc & FAST_HUFFMAN_TABLE_MASK;                                    \
-	var = c->fast_huffman[var];                                                \
-	if (var >= 0) {                                                            \
-		int n = c->codeword_lengths[var];                                      \
-		f->acc >>= n;                                                          \
-		f->valid_bits -= n;                                                    \
-		if (f->valid_bits < 0) {                                               \
-			f->valid_bits = 0;                                                 \
-			var = -1;                                                          \
-		}                                                                      \
-	} else {                                                                   \
-		var = codebook_decode_scalar_raw(f, c);                                \
+#define DECODE_RAW(var, f, c)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          \
+	if (f->valid_bits < STB_VORBIS_FAST_HUFFMAN_LENGTH)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \
+		prep_huffman(f);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \
+	var = f->acc & FAST_HUFFMAN_TABLE_MASK;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            \
+	var = c->fast_huffman[var];                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \
+	if (var >= 0) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \
+		int n = c->codeword_lengths[var];                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \
+		f->acc >>= n;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  \
+		f->valid_bits -= n;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            \
+		if (f->valid_bits < 0) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+			f->valid_bits = 0;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \
+			var = -1;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  \
+		}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \
+	} else {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           \
+		var = codebook_decode_scalar_raw(f, c);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \
 	}
 
 #else
@@ -1797,9 +1786,9 @@ static int codebook_decode_scalar(vorb *f, Codebook *c) {
 
 #endif
 
-#define DECODE(var, f, c)                                                      \
-	DECODE_RAW(var, f, c)                                                      \
-	if (c->sparse)                                                             \
+#define DECODE(var, f, c)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \
+	DECODE_RAW(var, f, c)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \
+	if (c->sparse)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     \
 		var = c->sorted_values[var];
 
 #ifndef STB_VORBIS_DIVIDES_IN_CODEBOOK
@@ -2000,71 +1989,14 @@ static int predict_point(int x, int x0, int x1, int y0, int y1) {
 }
 
 // the following table is block-copied from the specification
-static float inverse_db_table[256] = {
-	1.0649863e-07f, 1.1341951e-07f, 1.2079015e-07f, 1.2863978e-07f,
-	1.3699951e-07f, 1.4590251e-07f, 1.5538408e-07f, 1.6548181e-07f,
-	1.7623575e-07f, 1.8768855e-07f, 1.9988561e-07f, 2.1287530e-07f,
-	2.2670913e-07f, 2.4144197e-07f, 2.5713223e-07f, 2.7384213e-07f,
-	2.9163793e-07f, 3.1059021e-07f, 3.3077411e-07f, 3.5226968e-07f,
-	3.7516214e-07f, 3.9954229e-07f, 4.2550680e-07f, 4.5315863e-07f,
-	4.8260743e-07f, 5.1396998e-07f, 5.4737065e-07f, 5.8294187e-07f,
-	6.2082472e-07f, 6.6116941e-07f, 7.0413592e-07f, 7.4989464e-07f,
-	7.9862701e-07f, 8.5052630e-07f, 9.0579828e-07f, 9.6466216e-07f,
-	1.0273513e-06f, 1.0941144e-06f, 1.1652161e-06f, 1.2409384e-06f,
-	1.3215816e-06f, 1.4074654e-06f, 1.4989305e-06f, 1.5963394e-06f,
-	1.7000785e-06f, 1.8105592e-06f, 1.9282195e-06f, 2.0535261e-06f,
-	2.1869758e-06f, 2.3290978e-06f, 2.4804557e-06f, 2.6416497e-06f,
-	2.8133190e-06f, 2.9961443e-06f, 3.1908506e-06f, 3.3982101e-06f,
-	3.6190449e-06f, 3.8542308e-06f, 4.1047004e-06f, 4.3714470e-06f,
-	4.6555282e-06f, 4.9580707e-06f, 5.2802740e-06f, 5.6234160e-06f,
-	5.9888572e-06f, 6.3780469e-06f, 6.7925283e-06f, 7.2339451e-06f,
-	7.7040476e-06f, 8.2047000e-06f, 8.7378876e-06f, 9.3057248e-06f,
-	9.9104632e-06f, 1.0554501e-05f, 1.1240392e-05f, 1.1970856e-05f,
-	1.2748789e-05f, 1.3577278e-05f, 1.4459606e-05f, 1.5399272e-05f,
-	1.6400004e-05f, 1.7465768e-05f, 1.8600792e-05f, 1.9809576e-05f,
-	2.1096914e-05f, 2.2467911e-05f, 2.3928002e-05f, 2.5482978e-05f,
-	2.7139006e-05f, 2.8902651e-05f, 3.0780908e-05f, 3.2781225e-05f,
-	3.4911534e-05f, 3.7180282e-05f, 3.9596466e-05f, 4.2169667e-05f,
-	4.4910090e-05f, 4.7828601e-05f, 5.0936773e-05f, 5.4246931e-05f,
-	5.7772202e-05f, 6.1526565e-05f, 6.5524908e-05f, 6.9783085e-05f,
-	7.4317983e-05f, 7.9147585e-05f, 8.4291040e-05f, 8.9768747e-05f,
-	9.5602426e-05f, 0.00010181521f, 0.00010843174f, 0.00011547824f,
-	0.00012298267f, 0.00013097477f, 0.00013948625f, 0.00014855085f,
-	0.00015820453f, 0.00016848555f, 0.00017943469f, 0.00019109536f,
-	0.00020351382f, 0.00021673929f, 0.00023082423f, 0.00024582449f,
-	0.00026179955f, 0.00027881276f, 0.00029693158f, 0.00031622787f,
-	0.00033677814f, 0.00035866388f, 0.00038197188f, 0.00040679456f,
-	0.00043323036f, 0.00046138411f, 0.00049136745f, 0.00052329927f,
-	0.00055730621f, 0.00059352311f, 0.00063209358f, 0.00067317058f,
-	0.00071691700f, 0.00076350630f, 0.00081312324f, 0.00086596457f,
-	0.00092223983f, 0.00098217216f, 0.0010459992f,	0.0011139742f,
-	0.0011863665f,	0.0012634633f,	0.0013455702f,	0.0014330129f,
-	0.0015261382f,	0.0016253153f,	0.0017309374f,	0.0018434235f,
-	0.0019632195f,	0.0020908006f,	0.0022266726f,	0.0023713743f,
-	0.0025254795f,	0.0026895994f,	0.0028643847f,	0.0030505286f,
-	0.0032487691f,	0.0034598925f,	0.0036847358f,	0.0039241906f,
-	0.0041792066f,	0.0044507950f,	0.0047400328f,	0.0050480668f,
-	0.0053761186f,	0.0057254891f,	0.0060975636f,	0.0064938176f,
-	0.0069158225f,	0.0073652516f,	0.0078438871f,	0.0083536271f,
-	0.0088964928f,	0.009474637f,	0.010090352f,	0.010746080f,
-	0.011444421f,	0.012188144f,	0.012980198f,	0.013823725f,
-	0.014722068f,	0.015678791f,	0.016697687f,	0.017782797f,
-	0.018938423f,	0.020169149f,	0.021479854f,	0.022875735f,
-	0.024362330f,	0.025945531f,	0.027631618f,	0.029427276f,
-	0.031339626f,	0.033376252f,	0.035545228f,	0.037855157f,
-	0.040315199f,	0.042935108f,	0.045725273f,	0.048696758f,
-	0.051861348f,	0.055231591f,	0.058820850f,	0.062643361f,
-	0.066714279f,	0.071049749f,	0.075666962f,	0.080584227f,
-	0.085821044f,	0.091398179f,	0.097337747f,	0.10366330f,
-	0.11039993f,	0.11757434f,	0.12521498f,	0.13335215f,
-	0.14201813f,	0.15124727f,	0.16107617f,	0.17154380f,
-	0.18269168f,	0.19456402f,	0.20720788f,	0.22067342f,
-	0.23501402f,	0.25028656f,	0.26655159f,	0.28387361f,
-	0.30232132f,	0.32196786f,	0.34289114f,	0.36517414f,
-	0.38890521f,	0.41417847f,	0.44109412f,	0.46975890f,
-	0.50028648f,	0.53279791f,	0.56742212f,	0.60429640f,
-	0.64356699f,	0.68538959f,	0.72993007f,	0.77736504f,
-	0.82788260f,	0.88168307f,	0.9389798f,		1.0f};
+static float inverse_db_table[256] = {1.0649863e-07f, 1.1341951e-07f, 1.2079015e-07f, 1.2863978e-07f, 1.3699951e-07f, 1.4590251e-07f, 1.5538408e-07f, 1.6548181e-07f, 1.7623575e-07f, 1.8768855e-07f, 1.9988561e-07f, 2.1287530e-07f, 2.2670913e-07f, 2.4144197e-07f, 2.5713223e-07f, 2.7384213e-07f, 2.9163793e-07f, 3.1059021e-07f, 3.3077411e-07f, 3.5226968e-07f, 3.7516214e-07f, 3.9954229e-07f, 4.2550680e-07f, 4.5315863e-07f, 4.8260743e-07f, 5.1396998e-07f, 5.4737065e-07f, 5.8294187e-07f, 6.2082472e-07f, 6.6116941e-07f, 7.0413592e-07f, 7.4989464e-07f,
+									  7.9862701e-07f, 8.5052630e-07f, 9.0579828e-07f, 9.6466216e-07f, 1.0273513e-06f, 1.0941144e-06f, 1.1652161e-06f, 1.2409384e-06f, 1.3215816e-06f, 1.4074654e-06f, 1.4989305e-06f, 1.5963394e-06f, 1.7000785e-06f, 1.8105592e-06f, 1.9282195e-06f, 2.0535261e-06f, 2.1869758e-06f, 2.3290978e-06f, 2.4804557e-06f, 2.6416497e-06f, 2.8133190e-06f, 2.9961443e-06f, 3.1908506e-06f, 3.3982101e-06f, 3.6190449e-06f, 3.8542308e-06f, 4.1047004e-06f, 4.3714470e-06f, 4.6555282e-06f, 4.9580707e-06f, 5.2802740e-06f, 5.6234160e-06f,
+									  5.9888572e-06f, 6.3780469e-06f, 6.7925283e-06f, 7.2339451e-06f, 7.7040476e-06f, 8.2047000e-06f, 8.7378876e-06f, 9.3057248e-06f, 9.9104632e-06f, 1.0554501e-05f, 1.1240392e-05f, 1.1970856e-05f, 1.2748789e-05f, 1.3577278e-05f, 1.4459606e-05f, 1.5399272e-05f, 1.6400004e-05f, 1.7465768e-05f, 1.8600792e-05f, 1.9809576e-05f, 2.1096914e-05f, 2.2467911e-05f, 2.3928002e-05f, 2.5482978e-05f, 2.7139006e-05f, 2.8902651e-05f, 3.0780908e-05f, 3.2781225e-05f, 3.4911534e-05f, 3.7180282e-05f, 3.9596466e-05f, 4.2169667e-05f,
+									  4.4910090e-05f, 4.7828601e-05f, 5.0936773e-05f, 5.4246931e-05f, 5.7772202e-05f, 6.1526565e-05f, 6.5524908e-05f, 6.9783085e-05f, 7.4317983e-05f, 7.9147585e-05f, 8.4291040e-05f, 8.9768747e-05f, 9.5602426e-05f, 0.00010181521f, 0.00010843174f, 0.00011547824f, 0.00012298267f, 0.00013097477f, 0.00013948625f, 0.00014855085f, 0.00015820453f, 0.00016848555f, 0.00017943469f, 0.00019109536f, 0.00020351382f, 0.00021673929f, 0.00023082423f, 0.00024582449f, 0.00026179955f, 0.00027881276f, 0.00029693158f, 0.00031622787f,
+									  0.00033677814f, 0.00035866388f, 0.00038197188f, 0.00040679456f, 0.00043323036f, 0.00046138411f, 0.00049136745f, 0.00052329927f, 0.00055730621f, 0.00059352311f, 0.00063209358f, 0.00067317058f, 0.00071691700f, 0.00076350630f, 0.00081312324f, 0.00086596457f, 0.00092223983f, 0.00098217216f, 0.0010459992f,  0.0011139742f,  0.0011863665f,  0.0012634633f,  0.0013455702f,  0.0014330129f,  0.0015261382f,  0.0016253153f,  0.0017309374f,  0.0018434235f,  0.0019632195f,  0.0020908006f,  0.0022266726f,  0.0023713743f,
+									  0.0025254795f,  0.0026895994f,  0.0028643847f,  0.0030505286f,  0.0032487691f,  0.0034598925f,  0.0036847358f,  0.0039241906f,  0.0041792066f,  0.0044507950f,  0.0047400328f,  0.0050480668f,  0.0053761186f,  0.0057254891f,  0.0060975636f,  0.0064938176f,  0.0069158225f,  0.0073652516f,  0.0078438871f,  0.0083536271f,  0.0088964928f,  0.009474637f,	  0.010090352f,	  0.010746080f,	  0.011444421f,	  0.012188144f,	  0.012980198f,	  0.013823725f,	  0.014722068f,	  0.015678791f,	  0.016697687f,	  0.017782797f,
+									  0.018938423f,	  0.020169149f,	  0.021479854f,	  0.022875735f,	  0.024362330f,	  0.025945531f,	  0.027631618f,	  0.029427276f,	  0.031339626f,	  0.033376252f,	  0.035545228f,	  0.037855157f,	  0.040315199f,	  0.042935108f,	  0.045725273f,	  0.048696758f,	  0.051861348f,	  0.055231591f,	  0.058820850f,	  0.062643361f,	  0.066714279f,	  0.071049749f,	  0.075666962f,	  0.080584227f,	  0.085821044f,	  0.091398179f,	  0.097337747f,	  0.10366330f,	  0.11039993f,	  0.11757434f,	  0.12521498f,	  0.13335215f,
+									  0.14201813f,	  0.15124727f,	  0.16107617f,	  0.17154380f,	  0.18269168f,	  0.19456402f,	  0.20720788f,	  0.22067342f,	  0.23501402f,	  0.25028656f,	  0.26655159f,	  0.28387361f,	  0.30232132f,	  0.32196786f,	  0.34289114f,	  0.36517414f,	  0.38890521f,	  0.41417847f,	  0.44109412f,	  0.46975890f,	  0.50028648f,	  0.53279791f,	  0.56742212f,	  0.60429640f,	  0.64356699f,	  0.68538959f,	  0.72993007f,	  0.77736504f,	  0.82788260f,	  0.88168307f,	  0.9389798f,	  1.0f};
 
 // @OPTIMIZE: if you want to replace this bresenham line-drawing routine,
 // note that you must produce bit-identical output to decode correctly;
@@ -3860,15 +3792,15 @@ static int start_decoder(vorb *f) {
 	// return between their allocation and their release has to hand them back
 	// -- vorbis_deinit walks the codebook and never sees them. (c->codewords
 	// is temporary too, but deinit does free that one.)
-#define SONIX_CODEBOOK_ERROR(code)                                          \
-	do {                                                                  \
-		if (c->sparse) {                                                  \
-			if (values)                                                   \
-				setup_temp_free(f, values, sizeof(*values) * c->sorted_entries); \
-			if (lengths)                                                  \
-				setup_temp_free(f, lengths, c->entries);                  \
-		}                                                                 \
-		return error(f, code);                                            \
+#define SONIX_CODEBOOK_ERROR(code)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     \
+	do {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \
+		if (c->sparse) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \
+			if (values)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \
+				setup_temp_free(f, values, sizeof(*values) * c->sorted_entries);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+			if (lengths)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \
+				setup_temp_free(f, lengths, c->entries);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \
+		}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \
+		return error(f, code);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \
 	} while (0)
 	for (i = 0; i < f->codebook_count; ++i) {
 		uint32 *values = NULL;
@@ -4252,12 +4184,10 @@ static int start_decoder(vorb *f) {
 		}
 		// precompute the classifications[] array to avoid inner-loop mod/divide
 		// call it 'classdata' since we already have r->classifications
-		r->classdata = (uint8 **)setup_malloc(
-			f, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
+		r->classdata = (uint8 **)setup_malloc(f, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
 		if (!r->classdata)
 			return error(f, VORBIS_outofmem);
-		memset(
-			r->classdata, 0, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
+		memset(r->classdata, 0, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
 		for (j = 0; j < f->codebooks[r->classbook].entries; ++j) {
 			int classwords = f->codebooks[r->classbook].dimensions;
 			int temp = j;
@@ -4642,10 +4572,10 @@ static int vorbis_search_for_page_pushdata(vorb *f, uint8 *data, int data_len) {
 			// does it match?
 			if (f->scan[i].crc_so_far == f->scan[i].goal_crc) {
 				// Houston, we have page
-				data_len = n + m; // consumption amount is wherever that scan ended
-				f->page_crc_tests = -1; // drop out of page scan mode
-				f->previous_length = 0; // decode-but-don't-output one frame
-				f->next_seg = -1;		// start a new page
+				data_len = n + m;						// consumption amount is wherever that scan ended
+				f->page_crc_tests = -1;					// drop out of page scan mode
+				f->previous_length = 0;					// decode-but-don't-output one frame
+				f->next_seg = -1;						// start a new page
 				f->current_loc = f->scan[i].sample_loc; // set the current sample location
 				// to the amount we'd have decoded had we decoded this page
 				f->current_loc_valid = f->current_loc != ~0U;
@@ -4662,13 +4592,12 @@ static int vorbis_search_for_page_pushdata(vorb *f, uint8 *data, int data_len) {
 }
 
 // return value: number of bytes we used
-int stb_vorbis_decode_frame_pushdata(
-	stb_vorbis *f, // the file we're decoding
-	const uint8 *data,
-	int data_len,	 // the memory available for decoding
-	int *channels,	 // place to write number of float * buffers
-	float ***output, // place to write float ** array of float * buffers
-	int *samples	 // place to write number of output samples
+int stb_vorbis_decode_frame_pushdata(stb_vorbis *f, // the file we're decoding
+									 const uint8 *data,
+									 int data_len,	  // the memory available for decoding
+									 int *channels,	  // place to write number of float * buffers
+									 float ***output, // place to write float ** array of float * buffers
+									 int *samples	  // place to write number of output samples
 ) {
 	int i;
 	int len, right, left;
@@ -4736,12 +4665,10 @@ int stb_vorbis_decode_frame_pushdata(
 	return (int)(f->stream - data);
 }
 
-stb_vorbis *stb_vorbis_open_pushdata(
-	const unsigned char *data,
-	int data_len,	// the memory available for decoding
-	int *data_used, // only defined if result is not NULL
-	int *error,
-	const stb_vorbis_alloc *alloc) {
+stb_vorbis *stb_vorbis_open_pushdata(const unsigned char *data,
+									 int data_len,	 // the memory available for decoding
+									 int *data_used, // only defined if result is not NULL
+									 int *error, const stb_vorbis_alloc *alloc) {
 	stb_vorbis *f, p;
 	vorbis_init(&p, alloc);
 	p.stream = (uint8 *)data;
@@ -5264,9 +5191,7 @@ void stb_vorbis_set_file_length(stb_vorbis *f, unsigned int length) {
 	memset(&f->p_last, 0, sizeof(f->p_last));
 }
 
-float stb_vorbis_stream_length_in_seconds(stb_vorbis *f) {
-	return stb_vorbis_stream_length_in_samples(f) / (float)f->sample_rate;
-}
+float stb_vorbis_stream_length_in_seconds(stb_vorbis *f) { return stb_vorbis_stream_length_in_samples(f) / (float)f->sample_rate; }
 
 int stb_vorbis_get_frame_float(stb_vorbis *f, int *channels, float ***output) {
 	int len, right, left, i;
@@ -5379,13 +5304,7 @@ stb_vorbis *stb_vorbis_open_memory(const unsigned char *data, int len, int *erro
 #define R (PLAYBACK_RIGHT | PLAYBACK_MONO)
 
 static int8 channel_position[7][6] = {
-	{0},
-	{C},
-	{L, R},
-	{L, C, R},
-	{L, R, L, R},
-	{L, C, R, L, R},
-	{L, C, R, L, R, C},
+	{0}, {C}, {L, R}, {L, C, R}, {L, R, L, R}, {L, C, R, L, R}, {L, C, R, L, R, C},
 };
 
 #ifndef STB_VORBIS_NO_FAST_SCALED_FLOAT
@@ -5398,8 +5317,7 @@ typedef char stb_vorbis_float_size_test[sizeof(float) == 4 && sizeof(int) == 4];
 // add (1<<23) to convert to int, then divide by 2^SHIFT, then add 0.5/2^SHIFT to round
 #define MAGIC(SHIFT) (1.5f * (1 << (23 - SHIFT)) + 0.5f / (1 << SHIFT))
 #define ADDEND(SHIFT) (((150 - SHIFT) << 23) + (1 << 22))
-#define FAST_SCALED_FLOAT_TO_INT(temp, x, s)                                   \
-	(temp.f = (x) + MAGIC(s), temp.i - ADDEND(s))
+#define FAST_SCALED_FLOAT_TO_INT(temp, x, s) (temp.f = (x) + MAGIC(s), temp.i - ADDEND(s))
 #define check_endianness()
 #else
 #define FAST_SCALED_FLOAT_TO_INT(temp, x, s) ((int)((x) * (1 << (s))))

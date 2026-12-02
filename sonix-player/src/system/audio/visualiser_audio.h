@@ -22,8 +22,7 @@ uint32_t visualiser_audio_now_ms(void);
 // A transport change can invalidate the write while it is in progress.
 unsigned visualiser_audio_epoch(void);
 bool visualiser_audio_can_capture(unsigned epoch);
-void visualiser_audio_capture(const void *pcm, size_t frames, int channels, int rate, int bits,
-							  unsigned epoch, uint32_t written_at, long queued_frames);
+void visualiser_audio_capture(const void *pcm, size_t frames, int channels, int rate, int bits, unsigned epoch, uint32_t written_at, long queued_frames);
 
 // The UI takes the newest frame whose estimated playback time has arrived.
 bool visualiser_audio_take(visualiser_audio_frame_t *frame, uint32_t now);

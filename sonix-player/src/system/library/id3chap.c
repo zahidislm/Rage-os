@@ -25,16 +25,11 @@
 #define MAX_TAG (4u * 1024u * 1024u)
 #define MAX_CHAPTERS 1024
 
-static uint32_t be32(const uint8_t *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
+static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 
 // Seven bits a byte, high bit always clear, so a tag can never contain a byte
 // that looks like the start of an MPEG frame.
-static uint32_t syncsafe32(const uint8_t *p) {
-	return ((uint32_t)(p[0] & 0x7F) << 21) | ((uint32_t)(p[1] & 0x7F) << 14) | ((uint32_t)(p[2] & 0x7F) << 7) |
-		   (uint32_t)(p[3] & 0x7F);
-}
+static uint32_t syncsafe32(const uint8_t *p) { return ((uint32_t)(p[0] & 0x7F) << 21) | ((uint32_t)(p[1] & 0x7F) << 14) | ((uint32_t)(p[2] & 0x7F) << 7) | (uint32_t)(p[3] & 0x7F); }
 
 // One text field out of a sub-frame: an encoding byte and then the text.
 // Encodings 1 and 2 are UTF-16 and are read as their low bytes, which is right
@@ -85,8 +80,7 @@ static void read_text(const uint8_t *data, uint32_t len, char *out, size_t out_s
 }
 
 // The TIT2 inside a CHAP's payload, after the fixed part.
-static void read_chapter_title(const uint8_t *payload, uint32_t len, bool syncsafe_frames, char *out,
-							   size_t out_size) {
+static void read_chapter_title(const uint8_t *payload, uint32_t len, bool syncsafe_frames, char *out, size_t out_size) {
 	out[0] = '\0';
 
 	// The element id, which is a NUL-terminated string nobody needs.

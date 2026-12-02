@@ -255,8 +255,7 @@ int opml_read(const char *path, opml_feed_t *out, int max) {
 		if (!open) {
 			break;
 		}
-		if (strncasecmp(open + 1, "outline", 7) != 0 ||
-			!(isspace((unsigned char)open[8]) || open[8] == '/' || open[8] == '>')) {
+		if (strncasecmp(open + 1, "outline", 7) != 0 || !(isspace((unsigned char)open[8]) || open[8] == '/' || open[8] == '>')) {
 			p = open + 1;
 			continue;
 		}

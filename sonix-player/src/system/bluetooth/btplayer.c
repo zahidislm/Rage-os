@@ -103,8 +103,7 @@ static void track_now(track_t *t) {
 	device_state_get(&state);
 
 	snprintf(t->title, sizeof(t->title), "%s", state.metadata.title);
-	snprintf(t->artist, sizeof(t->artist), "%s",
-			 state.metadata.artist[0] ? state.metadata.artist : state.metadata.album_artist);
+	snprintf(t->artist, sizeof(t->artist), "%s", state.metadata.artist[0] ? state.metadata.artist : state.metadata.album_artist);
 	snprintf(t->album, sizeof(t->album), "%s", state.metadata.album);
 
 	if (!t->title[0] && state.current_file[0]) {
@@ -204,8 +203,7 @@ static void run_command(const char *member) {
 			gui_notify_key(GUI_KEY_PLAY_PAUSE);
 		}
 	}
-	printf("btplayer: %s (was %s)\n", member,
-		   status == AUDIO_STATUS_PLAYING ? "playing" : (status == AUDIO_STATUS_PAUSED ? "paused" : "stopped"));
+	printf("btplayer: %s (was %s)\n", member, status == AUDIO_STATUS_PLAYING ? "playing" : (status == AUDIO_STATUS_PAUSED ? "paused" : "stopped"));
 }
 
 static void on_call(dbus_conn_t *c, const dbus_msg_t *m, void *user) {
@@ -242,8 +240,7 @@ static void on_call(dbus_conn_t *c, const dbus_msg_t *m, void *user) {
 			return;
 		}
 		if (strcmp(m->member, "Set") == 0) {
-			dbus_error(c, m, "org.freedesktop.DBus.Error.PropertyReadOnly",
-					   "this player does not accept writes");
+			dbus_error(c, m, "org.freedesktop.DBus.Error.PropertyReadOnly", "this player does not accept writes");
 			return;
 		}
 	}
@@ -293,9 +290,7 @@ static void update_metadata(void) {
 	track_now(&t);
 	// A lazy stream can gain tags and duration without changing its file.
 	// Compare the bounded snapshot, not the GUI-owned metadata revision.
-	if (have_sent_track && strcmp(t.id, sent_track.id) == 0 &&
-		strcmp(t.title, sent_track.title) == 0 && strcmp(t.artist, sent_track.artist) == 0 &&
-		strcmp(t.album, sent_track.album) == 0 && t.length_us == sent_track.length_us) {
+	if (have_sent_track && strcmp(t.id, sent_track.id) == 0 && strcmp(t.title, sent_track.title) == 0 && strcmp(t.artist, sent_track.artist) == 0 && strcmp(t.album, sent_track.album) == 0 && t.length_us == sent_track.length_us) {
 		return;
 	}
 	sent_track = t;
@@ -308,8 +303,7 @@ static void update_metadata(void) {
 // ---------------------------------------------------------------------------
 
 static bool register_with_bluez(void) {
-	dbus_writer_t *w =
-		dbus_call_begin(conn, BLUEZ_NAME, BLUEZ_ADAPTER, BLUEZ_MEDIA, "RegisterPlayer", "oa{sv}");
+	dbus_writer_t *w = dbus_call_begin(conn, BLUEZ_NAME, BLUEZ_ADAPTER, BLUEZ_MEDIA, "RegisterPlayer", "oa{sv}");
 	dbus_w_path(w, PLAYER_PATH);
 	write_all_properties(w);
 

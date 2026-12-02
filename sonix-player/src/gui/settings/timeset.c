@@ -42,7 +42,7 @@ static lv_obj_t *roller_minute;
 static lv_obj_t *roller_ampm; // only in the 12-hour format
 static lv_obj_t *confirm_btn;
 static lv_obj_t *h24_switch;
-static lv_obj_t *tz_value;	// the label at the right of the "Time zone" row
+static lv_obj_t *tz_value;	   // the label at the right of the "Time zone" row
 static lv_obj_t *dst_pills[2]; // 0 = standard time, 1 = daylight saving
 
 // Manual or automatic, the tabs at the top. Automatic leaves the date, the
@@ -119,7 +119,7 @@ static void dst_pick_cb(lv_event_t *e) {
 	// reread from the clock, exactly as for the zone itself.
 	seed_rollers_from_clock();
 }
-static lv_obj_t *tz_panel;	// the zone list, a panel laid over this one
+static lv_obj_t *tz_panel; // the zone list, a panel laid over this one
 static lv_obj_t *tz_list;
 
 // Built once and kept: LVGL keeps a pointer to the option string unless asked
@@ -282,46 +282,9 @@ typedef struct {
 	char season;
 } timezone_t;
 
-
 static const timezone_t TIMEZONES[] = {
-	{-12 * 60, "timeset_tz_baker_island"},
-	{-11 * 60, "timeset_tz_pago_pago"},
-	{-10 * 60, "timeset_tz_honolulu"},
-	{-9 * 60 - 30, "timeset_tz_marquesas"},
-	{-9 * 60, "timeset_tz_anchorage"},
-	{-8 * 60, "timeset_tz_los_angeles"},
-	{-7 * 60, "timeset_tz_denver"},
-	{-6 * 60, "timeset_tz_chicago"},
-	{-5 * 60, "timeset_tz_new_york"},
-	{-4 * 60, "timeset_tz_halifax"},
-	{-3 * 60 - 30, "timeset_tz_newfoundland"},
-	{-3 * 60, "timeset_tz_sao_paulo"},
-	{-2 * 60, "timeset_tz_noronha"},
-	{-1 * 60, "timeset_tz_azores"},
-	{0, "timeset_tz_london"},
-	{1 * 60, "timeset_tz_rome"},
-	{2 * 60, "timeset_tz_athens"},
-	{3 * 60, "timeset_tz_moscow"},
-	{3 * 60 + 30, "timeset_tz_tehran"},
-	{4 * 60, "timeset_tz_dubai"},
-	{4 * 60 + 30, "timeset_tz_kabul"},
-	{5 * 60, "timeset_tz_karachi"},
-	{5 * 60 + 30, "timeset_tz_new_delhi"},
-	{5 * 60 + 45, "timeset_tz_kathmandu"},
-	{6 * 60, "timeset_tz_dhaka"},
-	{6 * 60 + 30, "timeset_tz_yangon"},
-	{7 * 60, "timeset_tz_bangkok"},
-	{8 * 60, "timeset_tz_beijing"},
-	{8 * 60 + 45, "timeset_tz_eucla"},
-	{9 * 60, "timeset_tz_tokyo"},
-	{9 * 60 + 30, "timeset_tz_adelaide"},
-	{10 * 60, "timeset_tz_sydney"},
-	{10 * 60 + 30, "timeset_tz_lord_howe"},
-	{11 * 60, "timeset_tz_noumea"},
-	{12 * 60, "timeset_tz_auckland"},
-	{12 * 60 + 45, "timeset_tz_chatham"},
-	{13 * 60, "timeset_tz_samoa"},
-	{14 * 60, "timeset_tz_kiritimati"},
+	{-12 * 60, "timeset_tz_baker_island"}, {-11 * 60, "timeset_tz_pago_pago"}, {-10 * 60, "timeset_tz_honolulu"},	  {-9 * 60 - 30, "timeset_tz_marquesas"}, {-9 * 60, "timeset_tz_anchorage"}, {-8 * 60, "timeset_tz_los_angeles"}, {-7 * 60, "timeset_tz_denver"}, {-6 * 60, "timeset_tz_chicago"}, {-5 * 60, "timeset_tz_new_york"},  {-4 * 60, "timeset_tz_halifax"}, {-3 * 60 - 30, "timeset_tz_newfoundland"}, {-3 * 60, "timeset_tz_sao_paulo"}, {-2 * 60, "timeset_tz_noronha"},		 {-1 * 60, "timeset_tz_azores"}, {0, "timeset_tz_london"},		   {1 * 60, "timeset_tz_rome"},			 {2 * 60, "timeset_tz_athens"}, {3 * 60, "timeset_tz_moscow"},		{3 * 60 + 30, "timeset_tz_tehran"}, {4 * 60, "timeset_tz_dubai"},
+	{4 * 60 + 30, "timeset_tz_kabul"},	   {5 * 60, "timeset_tz_karachi"},	   {5 * 60 + 30, "timeset_tz_new_delhi"}, {5 * 60 + 45, "timeset_tz_kathmandu"},  {6 * 60, "timeset_tz_dhaka"},		 {6 * 60 + 30, "timeset_tz_yangon"},  {7 * 60, "timeset_tz_bangkok"}, {8 * 60, "timeset_tz_beijing"},  {8 * 60 + 45, "timeset_tz_eucla"}, {9 * 60, "timeset_tz_tokyo"},	   {9 * 60 + 30, "timeset_tz_adelaide"},	  {10 * 60, "timeset_tz_sydney"},	 {10 * 60 + 30, "timeset_tz_lord_howe"}, {11 * 60, "timeset_tz_noumea"}, {12 * 60, "timeset_tz_auckland"}, {12 * 60 + 45, "timeset_tz_chatham"}, {13 * 60, "timeset_tz_samoa"}, {14 * 60, "timeset_tz_kiritimati"},
 };
 
 #define TIMEZONE_COUNT ((int)(sizeof(TIMEZONES) / sizeof(TIMEZONES[0])))
@@ -815,8 +778,7 @@ static void show(bool setup) {
 	// chevron hidden LVGL skips it, and centring the row centres the title.
 	if (header_row) {
 		lv_obj_set_style_text_align(title_label, timeset_needed() ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_LEFT, 0);
-		lv_obj_set_flex_align(header_row, timeset_needed() ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START,
-							  LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+		lv_obj_set_flex_align(header_row, timeset_needed() ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	}
 
 	lv_obj_set_hidden(panel, false);

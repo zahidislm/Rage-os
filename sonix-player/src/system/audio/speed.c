@@ -35,7 +35,7 @@ struct speed {
 	double factor;
 	double skip_fraction; // the fractional part of the input step, carried over
 
-	short *input;	 // interleaved, `input_frames` valid
+	short *input; // interleaved, `input_frames` valid
 	int input_frames;
 	int input_capacity;
 
@@ -250,8 +250,7 @@ static int iterate(speed_t *s) {
 	}
 
 	// Keep the tail: it is what the next window has to line up with.
-	memcpy(s->mid, s->input + (size_t)(offset + s->sequence - s->overlap) * s->channels,
-		   (size_t)s->overlap * s->channels * sizeof(short));
+	memcpy(s->mid, s->input + (size_t)(offset + s->sequence - s->overlap) * s->channels, (size_t)s->overlap * s->channels * sizeof(short));
 
 	// And step the input along by the factor. The fractional part is carried
 	// rather than rounded away, or 1.5x would drift into 1.49x over an hour.
@@ -264,15 +263,13 @@ static int iterate(speed_t *s) {
 		skip = s->input_frames;
 	}
 	if (skip > 0) {
-		memmove(s->input, s->input + (size_t)skip * s->channels,
-				(size_t)(s->input_frames - skip) * s->channels * sizeof(short));
+		memmove(s->input, s->input + (size_t)skip * s->channels, (size_t)(s->input_frames - skip) * s->channels * sizeof(short));
 		s->input_frames -= skip;
 	}
 	return skip;
 }
 
-int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *dst, int frames), void *user,
-			   uint64_t *input_frames) {
+int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *dst, int frames), void *user, uint64_t *input_frames) {
 	if (input_frames) {
 		*input_frames = 0;
 	}
@@ -301,8 +298,7 @@ int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *
 			if (take > available) {
 				take = available;
 			}
-			memcpy(out + (size_t)written * s->channels, s->output + (size_t)s->output_read * s->channels,
-				   (size_t)take * s->channels * sizeof(short));
+			memcpy(out + (size_t)written * s->channels, s->output + (size_t)s->output_read * s->channels, (size_t)take * s->channels * sizeof(short));
 			// The unread output tail has not reached the caller yet. Attribute
 			// only this slice of the window's input advance, carrying integer
 			// rounding across partial pulls rather than charging a whole window.
@@ -357,8 +353,7 @@ int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *
 				memcpy(out + (size_t)written * s->channels, s->input, (size_t)take * s->channels * sizeof(short));
 				written += take;
 				consumed += (uint64_t)take;
-				memmove(s->input, s->input + (size_t)take * s->channels,
-						(size_t)(s->input_frames - take) * s->channels * sizeof(short));
+				memmove(s->input, s->input + (size_t)take * s->channels, (size_t)(s->input_frames - take) * s->channels * sizeof(short));
 				s->input_frames -= take;
 				continue;
 			}

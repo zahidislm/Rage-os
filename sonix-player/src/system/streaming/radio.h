@@ -223,7 +223,7 @@ typedef struct {
 	bool connecting; // ...and no audio has come out of it yet
 	bool playing;
 	char station[RADIO_NAME_MAX];
-	char title[256];	 // what the stream says is on air, or empty
+	char title[256];	  // what the stream says is on air, or empty
 	char cover_path[256]; // downloaded favicon on disk, or empty
 	char error[128];	  // why it is not playing, for the user to read
 	int bitrate;

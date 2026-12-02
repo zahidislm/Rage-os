@@ -240,8 +240,7 @@ void theme_register_refresh(theme_refresh_cb_t cb) {
 		if (!grown) {
 			// A device that cannot find a few dozen bytes has bigger problems,
 			// but a registration must never be lost unnoticed.
-			fprintf(stderr, "theme: out of memory for refresh callback number %d\n",
-					refresh_cb_count + 1);
+			fprintf(stderr, "theme: out of memory for refresh callback number %d\n", refresh_cb_count + 1);
 			return;
 		}
 		refresh_cbs = grown;

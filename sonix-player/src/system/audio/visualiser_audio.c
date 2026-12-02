@@ -20,9 +20,7 @@ static atomic_uint generation = 1;
 static atomic_uint head, tail;
 static queued_frame_t queue[FRAME_QUEUE];
 
-void visualiser_audio_reset(void) {
-	atomic_fetch_add_explicit(&generation, 1, memory_order_relaxed);
-}
+void visualiser_audio_reset(void) { atomic_fetch_add_explicit(&generation, 1, memory_order_relaxed); }
 
 void visualiser_audio_set_active(bool on) {
 	atomic_store_explicit(&active, on, memory_order_relaxed);
@@ -45,8 +43,7 @@ uint32_t visualiser_audio_now_ms(void) {
 }
 
 unsigned visualiser_audio_epoch(void) {
-	if (!atomic_load_explicit(&active, memory_order_relaxed) ||
-		!atomic_load_explicit(&screen_on, memory_order_relaxed)) {
+	if (!atomic_load_explicit(&active, memory_order_relaxed) || !atomic_load_explicit(&screen_on, memory_order_relaxed)) {
 		return 0;
 	}
 	return atomic_load_explicit(&generation, memory_order_relaxed);
@@ -60,8 +57,7 @@ bool visualiser_audio_can_capture(unsigned epoch) {
 	return (at + 1) % FRAME_QUEUE != atomic_load_explicit(&tail, memory_order_acquire);
 }
 
-void visualiser_audio_capture(const void *pcm, size_t frames, int channels, int rate, int bits,
-							  unsigned epoch, uint32_t written_at, long queued_frames) {
+void visualiser_audio_capture(const void *pcm, size_t frames, int channels, int rate, int bits, unsigned epoch, uint32_t written_at, long queued_frames) {
 	if (channels < 1 || rate < 1 || (bits != 16 && bits != 32) || !visualiser_audio_can_capture(epoch)) {
 		return;
 	}

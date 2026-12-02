@@ -236,8 +236,7 @@ static int fetch_list(const char *path, const char *array_key, void *out, int ma
 	// The directory answers 200 even when it found nothing: the truth is in
 	// "status", which is the string "true" or "false".
 	char status[16] = "";
-	if (json_obj_str(&doc, root, "status", status, sizeof(status)) && status[0] &&
-		(status[0] == 'f' || status[0] == 'F')) {
+	if (json_obj_str(&doc, root, "status", status, sizeof(status)) && status[0] && (status[0] == 'f' || status[0] == 'F')) {
 		char description[200] = "";
 		json_obj_str(&doc, root, "description", description, sizeof(description));
 		set_error(description[0] ? description : tr("podcast_the_podcast_directory_found_nothing"));
@@ -320,12 +319,10 @@ int podcast_trending(podcast_feed_t *out, int max) {
 	// filled up with American podcasts, which always trend, and the requested
 	// language disappeared among them. When that language yields nothing at
 	// all, fall back to English: a foreign chart beats an empty page.
-	snprintf(path, sizeof(path), "/podcasts/trending?max=%d&lang=%s",
-			 max > PODCAST_API_MAX ? PODCAST_API_MAX : max, interface_language_code());
+	snprintf(path, sizeof(path), "/podcasts/trending?max=%d&lang=%s", max > PODCAST_API_MAX ? PODCAST_API_MAX : max, interface_language_code());
 	int n = fetch_list(path, "feeds", out, max, false);
 	if (n == 0 && strcmp(interface_language_code(), "en") != 0) {
-		snprintf(path, sizeof(path), "/podcasts/trending?max=%d&lang=en",
-				 max > PODCAST_API_MAX ? PODCAST_API_MAX : max);
+		snprintf(path, sizeof(path), "/podcasts/trending?max=%d&lang=en", max > PODCAST_API_MAX ? PODCAST_API_MAX : max);
 		n = fetch_list(path, "feeds", out, max, false);
 	}
 	return n;
@@ -350,8 +347,7 @@ int podcast_episodes(long long feed_id, podcast_episode_t *out, int max) {
 		return podcastrss_episodes(feed_id, out, max, &last_raw_count);
 	}
 	char path[128];
-	snprintf(path, sizeof(path), "/episodes/byfeedid?id=%lld&max=%d", feed_id,
-			 max > PODCAST_API_MAX ? PODCAST_API_MAX : max);
+	snprintf(path, sizeof(path), "/episodes/byfeedid?id=%lld&max=%d", feed_id, max > PODCAST_API_MAX ? PODCAST_API_MAX : max);
 	return fetch_list(path, "items", out, max, true);
 }
 

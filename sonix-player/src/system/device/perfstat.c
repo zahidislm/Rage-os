@@ -27,7 +27,7 @@
 #define PERF_IGNORED_MAX 4
 
 static bool enabled;
-static bool log_areas; // SONIX_PERF_AREAS=1: every frame's areas in the log, to find who repaints
+static bool log_areas;	// SONIX_PERF_AREAS=1: every frame's areas in the log, to find who repaints
 static bool log_phases; // SONIX_PERF_PHASES=1: named GUI critical-path boundaries.
 static lv_display_t *display;
 static uint32_t report_ms;

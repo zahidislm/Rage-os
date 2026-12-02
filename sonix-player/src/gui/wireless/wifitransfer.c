@@ -6,21 +6,21 @@
 
 #include "lvgl/lvgl.h"
 
-#include "src/gui/shell/confirm.h"
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/confirm.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/icons.h"
-#include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/wireless/wifisettings.h"
 #include "src/system/audio/audio.h"
 #include "src/system/core/lang.h"
-#include "src/system/library/library.h"
-#include "src/system/net/wifi.h"
 #include "src/system/device/led.h"
 #include "src/system/device/system.h"
+#include "src/system/library/library.h"
+#include "src/system/net/wifi.h"
 #include "src/system/net/wifitransfer.h"
 #include "src/system/streaming/radio.h"
 #include "src/system/streaming/streamturn.h"
@@ -346,8 +346,7 @@ static bool back_guard(void) {
 		return false;
 	}
 
-	confirm_show("wifitransfer_leave_transfer", "wifitransfer_off_confirm_note", "wifitransfer_turn_off",
-				 confirm_leave_cb, NULL);
+	confirm_show("wifitransfer_leave_transfer", "wifitransfer_off_confirm_note", "wifitransfer_turn_off", confirm_leave_cb, NULL);
 	return true;
 }
 
@@ -370,8 +369,7 @@ static void poll_cb(lv_timer_t *timer) {
 	// serve and no address to print, so hand the port back.
 	if (!wifi_link_is_up()) {
 		if (was_up) {
-			printf("wifitransfer: %s; switching the server off\n",
-				   wifi_is_off() ? "the radio has been switched off" : "wlan0 has had no network for three seconds");
+			printf("wifitransfer: %s; switching the server off\n", wifi_is_off() ? "the radio has been switched off" : "wlan0 has had no network for three seconds");
 		}
 		lv_obj_remove_state(toggle, LV_STATE_CHECKED);
 		set_transfer(false);

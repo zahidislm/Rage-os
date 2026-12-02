@@ -51,8 +51,7 @@ unsigned btrate_follow(unsigned track_rate, bool dsd, const unsigned *rates, int
 // it. `codec` is bluealsa's name for the codec in force ("LDAC", "AAC", ...);
 // `track_rate` 0 when no track is concerned (a connection, a change of the
 // setting). "96 kHz" is an LDAC choice: on any other codec it is "Auto".
-unsigned btrate_wanted(bt_rate_mode_t mode, const char *codec, unsigned track_rate, bool dsd, const unsigned *rates,
-					   int count);
+unsigned btrate_wanted(bt_rate_mode_t mode, const char *codec, unsigned track_rate, bool dsd, const unsigned *rates, int count);
 
 // The configuration blob SelectCodec takes for LDAC ("Configuration", ay):
 // bluez-alsa's a2dp_ldac_t (shared/a2dp-codecs.h), which is the A2DP codec

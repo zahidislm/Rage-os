@@ -86,10 +86,10 @@ static char marked_station[RADIO_URL_MAX];
 
 // --- the hub ---
 static svclist_t *hub;
-static lv_obj_t *hub_top;	   // the cards above the starred stations, in the hub's scroller
+static lv_obj_t *hub_top;		// the cards above the starred stations, in the hub's scroller
 static lv_obj_t *hub_catalogue; // the ways into the directory
-static lv_obj_t *hub_offline;  // or, with no network, the notice and the way to the Wi-Fi
-static lv_obj_t *hub_empty;	   // "star a station and it is here"
+static lv_obj_t *hub_offline;	// or, with no network, the notice and the way to the Wi-Fi
+static lv_obj_t *hub_empty;		// "star a station and it is here"
 static lv_obj_t *hub_search_btn;
 static lv_obj_t *hub_title;
 static radio_station_t *favs; // the starred stations, read at each visit
@@ -121,8 +121,8 @@ static radio_browse_t list_browse;
 // page instead of returning to the genre list. Same arrangement as the Qobuz,
 // Tidal and podcast lists: a guard that consumes the step inside the page, plus
 // its peek for the swipe.
-static bool stations_from_terms;	 // the listed stations came from a category
-static char terms_title[96];		 // the category list's title, to return to it
+static bool stations_from_terms; // the listed stations came from a category
+static char terms_title[96];	 // the category list's title, to return to it
 static bool list_back_has_step(void);
 static bool list_back_guard(void);
 static unsigned last_job_serial;
@@ -139,12 +139,12 @@ static radio_station_t stations[RADIO_MAX_HELD];
 static int station_count;
 
 // What the current station list is, so the next page can be asked for.
-static char page_value[128];	  // the term, or the search text
+static char page_value[128]; // the term, or the search text
 static bool page_is_search;
-static int page_offset;			  // where the next page starts, in the server's terms
-static bool page_more;			  // the last page came back full: there may be more
-static bool page_loading;		  // a page is in flight
-static bool page_append;		  // ...and it is a continuation, not a fresh list
+static int page_offset;	  // where the next page starts, in the server's terms
+static bool page_more;	  // the last page came back full: there may be more
+static bool page_loading; // a page is in flight
+static bool page_append;  // ...and it is a continuation, not a fresh list
 
 static void list_reload_stored(void);
 static const char *stored_empty_message(void);
@@ -281,9 +281,7 @@ static void station_bind(lv_obj_t *row, const radio_station_t *s, bool with_code
 
 // Which of the three lists run Z-A, one bit per radio_browse_t, kept across
 // restarts like the track lists' direction.
-static bool terms_desc(radio_browse_t kind) {
-	return (config_get_int("radio", "sort_desc", 0) & (1L << kind)) != 0;
-}
+static bool terms_desc(radio_browse_t kind) { return (config_get_int("radio", "sort_desc", 0) & (1L << kind)) != 0; }
 
 static void terms_set_desc(radio_browse_t kind, bool desc) {
 	long mask = config_get_int("radio", "sort_desc", 0);
@@ -417,9 +415,7 @@ static void list_bind(lv_obj_t *row, int index) {
 }
 
 // radio.txt's headings, over the first station of each group.
-static bool list_heading(int index, char *out, size_t size) {
-	return list_mode == LIST_CUSTOM && radio_custom_heading(index, out, size);
-}
+static bool list_heading(int index, char *out, size_t size) { return list_mode == LIST_CUSTOM && radio_custom_heading(index, out, size); }
 
 // Asks for the next hundred. Called when the scroll comes within a screenful
 // of the bottom, and does nothing when there is nothing more to ask for.
@@ -549,9 +545,7 @@ static void station_sheet(const radio_station_t *s, bool from_hub) {
 	bool fav = radio_fav_contains(s->uuid);
 	sx_sheet_item_t items[] = {
 		{.label = tr("radio_listen"), .icon = &icon_play_status, .action = sheet_listen},
-		{.label = tr(fav ? "remove_from_favourites" : "medialist_add_to_favourites"),
-		 .icon = fav ? &icon_star_filled : &icon_star,
-		 .action = sheet_star},
+		{.label = tr(fav ? "remove_from_favourites" : "medialist_add_to_favourites"), .icon = fav ? &icon_star_filled : &icon_star, .action = sheet_star},
 	};
 	sx_sheet_menu(sheet_station.name, subtitle, items, 2);
 }
@@ -665,8 +659,7 @@ static void list_reload_stored(void) {
 // but it discovers it by reading the call sites, and what this function returns
 // is not something a call site can be read for. A tag only named here would end
 // up in no language file and be printed raw.
-static const char *const STORED_EMPTY[] = {"radio_no_favourite_stations", "radio_recent_empty", "radio_custom_empty",
-										   "radio_custom_no_file"};
+static const char *const STORED_EMPTY[] = {"radio_no_favourite_stations", "radio_recent_empty", "radio_custom_empty", "radio_custom_no_file"};
 
 static const char *stored_empty_message(void) {
 	if (list_mode == LIST_RECENT) {
@@ -757,8 +750,7 @@ static void list_poll_cb(lv_timer_t *timer) {
 			// Where the list would have been, with Retry: the same
 			// request again (streamerror.h).
 			lv_obj_set_hidden(list_spin, true);
-			streamerror_show(list_error, streamerr_online() ? STREAM_ERR_NO_RESPONSE : STREAM_ERR_NO_WIFI,
-							 tr("radio_directory_unreachable"), retry_list, NULL);
+			streamerror_show(list_error, streamerr_online() ? STREAM_ERR_NO_RESPONSE : STREAM_ERR_NO_WIFI, tr("radio_directory_unreachable"), retry_list, NULL);
 		}
 		page_more = false;
 		return;
@@ -1135,8 +1127,7 @@ static void build_hub(gui_config_t *cfg) {
 	hub_catalogue = sx_card_create(hub_top);
 	sx_card_title(hub_catalogue, tr("radio_catalogue"));
 	lv_obj_t *pills = sx_card_pills(hub_catalogue);
-	static const char *const GO_LABELS[] = {"genre", "radio_country", "language", "radio_recently_played",
-											"radio_custom"};
+	static const char *const GO_LABELS[] = {"genre", "radio_country", "language", "radio_recently_played", "radio_custom"};
 	for (int i = 0; i < 5; i++) {
 		sx_pill(pills, tr(GO_LABELS[i]), i, catalogue_cb);
 	}
@@ -1236,8 +1227,7 @@ static void build_search_page(gui_config_t *cfg) {
 
 	// 316 px is the other search page's keyboard height, and the two want to be
 	// the same keyboard in the same place.
-	search_keyboard = keyboard_create(radiosearch_screen, cfg->screen_width, 316, search_field, &icon_search, NULL,
-									  search_accept_cb, NULL);
+	search_keyboard = keyboard_create(radiosearch_screen, cfg->screen_width, 316, search_field, &icon_search, NULL, search_accept_cb, NULL);
 
 	lv_obj_add_event_cb(radiosearch_screen, search_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(radiosearch_screen);

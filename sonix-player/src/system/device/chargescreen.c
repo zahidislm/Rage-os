@@ -31,9 +31,9 @@ bool chargescreen_mark(int mark) {
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
+#include "src/gui/shell/sx_tokens.h"
 #include "src/system/core/config.h"
 #include "src/system/core/respath.h"
-#include "src/gui/shell/sx_tokens.h"
 #include "src/system/device/axpcharge.h"
 #include "src/system/device/power.h"
 

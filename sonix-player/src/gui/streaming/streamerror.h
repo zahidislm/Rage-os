@@ -41,8 +41,7 @@ void streamerror_set_offline(lv_obj_t *panel, void (*open)(void));
 // under the headline for `cls`. `retry` repeats the failed load; `sign_in`,
 // when given, replaces it for STREAM_ERR_SIGN_IN. Either may be NULL (no
 // button).
-void streamerror_show(lv_obj_t *panel, stream_err_t cls, const char *text, void (*retry)(void),
-					  void (*sign_in)(void));
+void streamerror_show(lv_obj_t *panel, stream_err_t cls, const char *text, void (*retry)(void), void (*sign_in)(void));
 
 // Hides it, and forgets the attempts: the next failure is a first one again.
 void streamerror_hide(lv_obj_t *panel);

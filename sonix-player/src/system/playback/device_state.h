@@ -71,15 +71,13 @@ void device_state_queue_changed(void);
 // each one sat, so they go back where they were. Sorted by slot, because each
 // insert shifts the ones after it. A slot of -1 marks a queue written down
 // before slots were, and that entry lands after the current track.
-void device_state_restore_index(library_index_t *ix, int start_index, const char *const *extra,
-								const int *extra_slots, int extra_count, const char *filepath, double position);
+void device_state_restore_index(library_index_t *ix, int start_index, const char *const *extra, const int *extra_slots, int extra_count, const char *filepath, double position);
 
 // The boot-time restore with the queue that was saved alongside the track: the
 // whole list comes back, so next and prev pick up where they were instead of
 // being stuck on the one remembered song. `filepath` is the track to come up on
 // (paused at `position`); if it is not in the list, `start_index` decides.
-void device_state_restore_list(const char *const *list, int count, int start_index, bool custom, const char *filepath,
-							   double position);
+void device_state_restore_list(const char *const *list, int count, int start_index, bool custom, const char *filepath, double position);
 
 // Starts a library list as the queue, handing the queue the same handle the
 // list is drawn from: the queue is then four bytes a track rather than a second

@@ -143,7 +143,6 @@ int storage_pin_card_if(const storage_card_token_t *expected);
 // Close on every exit; no network waits or mutations may use this read pin.
 int storage_pin_card_read_if(const storage_card_token_t *expected);
 
-
 // Before the machine is powered off or rebooted: playback stops, everything
 // kept open on the card is closed, and the card is unmounted, or remounted
 // read-only when something still holds it. From then on nothing mounts it

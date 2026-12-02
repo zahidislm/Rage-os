@@ -166,7 +166,7 @@ lv_obj_t *medialist_albums_screen;
 typedef struct {
 	char *name;
 	char *path; // the track's file; on album rows a representative track
-				// (cover source); NULL on the other name lists
+	// (cover source); NULL on the other name lists
 } entry_t;
 
 // One row of a query-backed list, as read back from the database. Fixed

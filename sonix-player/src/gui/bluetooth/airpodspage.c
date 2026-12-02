@@ -9,8 +9,8 @@
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
-#include "src/gui/shell/theme.h"
 #include "src/gui/shell/sx_tokens.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/bluetooth/airpods.h"
 #include "src/system/core/lang.h"
 
@@ -52,8 +52,7 @@ static lv_obj_t *waiting_label;
 static lv_obj_t *tabbar;
 static lv_obj_t *tabs[TAB_COUNT];
 static lv_obj_t *tab_icons[TAB_COUNT];
-static const airpods_noise_t TAB_MODES[TAB_COUNT] = {AIRPODS_NOISE_CANCELLATION, AIRPODS_NOISE_TRANSPARENCY,
-													 AIRPODS_NOISE_ADAPTIVE};
+static const airpods_noise_t TAB_MODES[TAB_COUNT] = {AIRPODS_NOISE_CANCELLATION, AIRPODS_NOISE_TRANSPARENCY, AIRPODS_NOISE_ADAPTIVE};
 
 // The press-and-hold page: which noise modes the long press steps through.
 // Apple's own screen is the same shape -- a list of the modes with a switch
@@ -66,11 +65,10 @@ static const airpods_noise_t TAB_MODES[TAB_COUNT] = {AIRPODS_NOISE_CANCELLATION,
 // airpods.c.
 #define HOLD_COUNT 3
 static lv_obj_t *hold_screen;
-static lv_obj_t *hold_row;	// the row on this page that opens it
+static lv_obj_t *hold_row; // the row on this page that opens it
 static lv_obj_t *hold_cards[HOLD_COUNT];
 static lv_obj_t *hold_switches[HOLD_COUNT];
-static const uint8_t HOLD_BITS[HOLD_COUNT] = {AIRPODS_CYCLE_CANCELLATION, AIRPODS_CYCLE_TRANSPARENCY,
-											  AIRPODS_CYCLE_ADAPTIVE};
+static const uint8_t HOLD_BITS[HOLD_COUNT] = {AIRPODS_CYCLE_CANCELLATION, AIRPODS_CYCLE_TRANSPARENCY, AIRPODS_CYCLE_ADAPTIVE};
 
 static lv_timer_t *poll_timer;
 static uint32_t drawn_serial = 0xFFFFFFFFu;
@@ -171,8 +169,7 @@ static void set_column(int index, const lv_image_dsc_t *art, const airpods_level
 
 	// On the charger the number goes to the accent colour. The ring keeps
 	// saying how full it is; this says which way it is going.
-	lv_obj_set_style_text_color(column_value[index],
-								level->charge == AIRPODS_CHARGE_CHARGING ? theme()->accent : theme()->text_primary, 0);
+	lv_obj_set_style_text_color(column_value[index], level->charge == AIRPODS_CHARGE_CHARGING ? theme()->accent : theme()->text_primary, 0);
 }
 
 static void hide_column(int index) { lv_obj_set_hidden(columns[index], true); }
@@ -181,9 +178,7 @@ static void hide_column(int index) { lv_obj_set_hidden(columns[index], true); }
 // The noise control
 // ---------------------------------------------------------------------------
 
-static void tab_clicked_cb(lv_event_t *e) {
-	airpods_set_noise((airpods_noise_t)(intptr_t)lv_event_get_user_data(e));
-}
+static void tab_clicked_cb(lv_event_t *e) { airpods_set_noise((airpods_noise_t)(intptr_t)lv_event_get_user_data(e)); }
 
 static void set_tab_active(int index, bool active) {
 	lv_obj_set_style_bg_color(tabs[index], active ? theme()->accent : theme()->surface_pressed, 0);
@@ -388,8 +383,7 @@ static void build_column(int index) {
 }
 
 static void build_tabbar(lv_obj_t *container) {
-	static const lv_image_dsc_t *const TAB_ICONS[TAB_COUNT] = {&icon_airpods_anc, &icon_airpods_transparency,
-															   &icon_airpods_adaptive};
+	static const lv_image_dsc_t *const TAB_ICONS[TAB_COUNT] = {&icon_airpods_anc, &icon_airpods_transparency, &icon_airpods_adaptive};
 
 	tabbar = lv_obj_create(container);
 	lv_obj_set_width(tabbar, lv_pct(100));

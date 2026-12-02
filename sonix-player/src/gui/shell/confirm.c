@@ -43,8 +43,7 @@ void confirm_init(gui_config_t *cfg) {
 
 void confirm_close(void) { sx_sheet_close(); }
 
-void confirm_show(const char *title, const char *message, const char *ok_text, void (*on_ok)(void *user),
-				  void *user) {
+void confirm_show(const char *title, const char *message, const char *ok_text, void (*on_ok)(void *user), void *user) {
 	const char *ok_tag = ok_text && ok_text[0] ? ok_text : "ok";
 	sx_sheet_t sheet = {
 		.title = title ? tr(title) : NULL,

@@ -145,8 +145,7 @@ static char *read_beside(const char *path, const char *name, size_t name_len, co
 	const char *slash = strrchr(path, '/');
 	size_t dir_len = slash ? (size_t)(slash - path) : 0;
 	char candidate[1024];
-	int n = snprintf(candidate, sizeof(candidate), "%.*s%s%.*s.%s", (int)dir_len, path, slash ? "/" : "", (int)name_len,
-					 name, ext);
+	int n = snprintf(candidate, sizeof(candidate), "%.*s%s%.*s.%s", (int)dir_len, path, slash ? "/" : "", (int)name_len, name, ext);
 	if (n <= 0 || (size_t)n >= sizeof(candidate)) {
 		return NULL;
 	}

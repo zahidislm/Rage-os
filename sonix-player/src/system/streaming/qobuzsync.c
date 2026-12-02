@@ -6,11 +6,11 @@
 #include <string.h>
 #include <time.h>
 
-#include "src/system/streaming/qobuzcache.h"
 #include "src/system/streaming/provider.h"
+#include "src/system/streaming/qobuzcache.h"
 
-#include "src/system/core/utils.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 
 // How many favourites are cached. Beyond this the oldest show an empty star
 // until touched again: the trade-off between always knowing the truth (one
@@ -395,8 +395,7 @@ void qobuzsync_favorite_toggle(long track_id, bool want, qobuzsync_done_cb done,
 }
 
 void qobuzsync_playlist_add(long playlist_id, long track_id, qobuzsync_done_cb done, void *user) {
-	job_t job = {
-		.kind = JOB_PLAYLIST_ADD, .playlist_id = playlist_id, .track_id = track_id, .done = done, .user = user};
+	job_t job = {.kind = JOB_PLAYLIST_ADD, .playlist_id = playlist_id, .track_id = track_id, .done = done, .user = user};
 	submit(&job);
 }
 
@@ -463,9 +462,7 @@ static bool provider_is_track(const char *path) { return qobuzcache_track_id(pat
 
 static bool provider_fav_get(const char *path) { return qobuzsync_is_favorite(qobuzcache_track_id(path)); }
 
-static void provider_fav_toggle(const char *path, bool want, stream_provider_done_cb done, void *user) {
-	qobuzsync_favorite_toggle(qobuzcache_track_id(path), want, done, user);
-}
+static void provider_fav_toggle(const char *path, bool want, stream_provider_done_cb done, void *user) { qobuzsync_favorite_toggle(qobuzcache_track_id(path), want, done, user); }
 
 static int provider_playlists(stream_provider_playlist_t *out, int max) {
 	if (!out || max <= 0) {
@@ -498,10 +495,7 @@ static void provider_playlist_add(const char *playlist_id, const char *path, str
 	qobuzsync_playlist_add(id, qobuzcache_track_id(path), done, user);
 }
 
-static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done,
-										  void *user) {
-	qobuzsync_playlist_create_with(name, qobuzcache_track_id(path), done, user);
-}
+static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done, void *user) { qobuzsync_playlist_create_with(name, qobuzcache_track_id(path), done, user); }
 
 static stream_provider_t provider = {
 	.id = "qobuz",

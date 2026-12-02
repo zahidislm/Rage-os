@@ -24,8 +24,8 @@
 #define DEFAULT_REPO "Jepl4r/sonix-player"
 
 // The API's own media type and version, as GitHub asks every client to send.
-#define API_HEADERS                                                                                                    \
-	"Accept: application/vnd.github+json\r\n"                                                                          \
+#define API_HEADERS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \
+	"Accept: application/vnd.github+json\r\n"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          \
 	"X-GitHub-Api-Version: 2022-11-28\r\n"
 
 // Twenty releases with their descriptions stay well under this.
@@ -423,8 +423,7 @@ static ota_result_t pick_release(const json_doc_t *doc) {
 		return OTA_CHECK_FAILED;
 	}
 	release_valid = true;
-	printf("ota: %s (%s) available, %ld bytes, sha256 %s\n", release.tag, release.name, release.size,
-		   release.sha256[0] ? release.sha256 : "not published");
+	printf("ota: %s (%s) available, %ld bytes, sha256 %s\n", release.tag, release.name, release.size, release.sha256[0] ? release.sha256 : "not published");
 	return OTA_OK;
 }
 

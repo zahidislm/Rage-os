@@ -77,8 +77,9 @@ const char *firmware_update_stem(char *buffer, size_t size) {
 	}
 	const sysinfo_model_t *model = sysinfo_model();
 	if (!model) {
-		fprintf(stderr, "firmware: device-name in system-info.json names no player this build knows"
-						" ('%s'); no update file will be looked for\n",
+		fprintf(stderr,
+				"firmware: device-name in system-info.json names no player this build knows"
+				" ('%s'); no update file will be looked for\n",
 				sysinfo_device_name());
 		return NULL;
 	}

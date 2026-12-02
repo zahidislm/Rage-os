@@ -222,9 +222,7 @@ static bool load_file(table_t *t, const char *path) {
 	return true;
 }
 
-static void path_for(char *out, size_t out_size, const char *name) {
-	snprintf(out, out_size, "%s/%s.ini", dir_path, name);
-}
+static void path_for(char *out, size_t out_size, const char *name) { snprintf(out, out_size, "%s/%s.ini", dir_path, name); }
 
 // ---------------------------------------------------------------------------
 // re-labelling what is already drawn
@@ -384,8 +382,7 @@ void lang_init(const char *dir) {
 		// deliberately ugly, because that is the unmistakable sign the .ini
 		// files were not installed, not a case to paper over. Italian is still
 		// tried as a fallback, being the file most likely to be present.
-		fprintf(stderr, "lang: no %s.ini in %s: THE TAGS WILL SHOW. Install the language files.\n", current,
-				dir_path);
+		fprintf(stderr, "lang: no %s.ini in %s: THE TAGS WILL SHOW. Install the language files.\n", current, dir_path);
 		if (strcmp(current, "Italiano") != 0) {
 			path_for(path, sizeof(path), "Italiano");
 			if (load_file(&live, path)) {
@@ -575,8 +572,7 @@ void lang_display_name(const char *name, char *out, size_t size) {
 	size_t w = 0;
 	for (const char *p = name; *p && w + 1 < size;) {
 		int d0, d1, d2, d3;
-		if (p[0] == '#' && (p[1] == 'U' || p[1] == 'u') && (d0 = hex_digit(p[2])) >= 0 &&
-			(d1 = hex_digit(p[3])) >= 0 && (d2 = hex_digit(p[4])) >= 0 && (d3 = hex_digit(p[5])) >= 0) {
+		if (p[0] == '#' && (p[1] == 'U' || p[1] == 'u') && (d0 = hex_digit(p[2])) >= 0 && (d1 = hex_digit(p[3])) >= 0 && (d2 = hex_digit(p[4])) >= 0 && (d3 = hex_digit(p[5])) >= 0) {
 			unsigned cp = (unsigned)((d0 << 12) | (d1 << 8) | (d2 << 4) | d3);
 
 			// Code point to UTF-8, and only if the whole sequence fits: half a
@@ -642,4 +638,3 @@ bool lang_set(const char *name) {
 	printf("lang: switched to %s (%d texts)\n", current, live.count);
 	return true;
 }
-

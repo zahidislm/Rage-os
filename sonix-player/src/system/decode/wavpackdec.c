@@ -56,8 +56,7 @@ wavpackdec_t *wavpackdec_open(const char *filepath) {
 	int rate = (int)WavpackGetSampleRate(wpc);
 	int bits = WavpackGetBitsPerSample(wpc);
 	if (channels < 1 || channels > 8 || rate <= 0 || bits < 1 || bits > 32) {
-		fprintf(stderr, "wavpack: %s declares %d channels, %d Hz, %d bit -- no good\n", filepath, channels, rate,
-				bits);
+		fprintf(stderr, "wavpack: %s declares %d channels, %d Hz, %d bit -- no good\n", filepath, channels, rate, bits);
 		WavpackCloseFile(wpc);
 		return NULL;
 	}
@@ -78,8 +77,7 @@ wavpackdec_t *wavpackdec_open(const char *filepath) {
 	int64_t total = WavpackGetNumSamples64(wpc);
 	w->frames = total > 0 ? (uint64_t)total : 0;
 
-	printf("wavpack: %s -- %d Hz, %d ch, %d bit%s, %llu frame\n", filepath, w->sample_rate, w->channels, w->bits,
-		   w->is_float ? " (float)" : "", (unsigned long long)w->frames);
+	printf("wavpack: %s -- %d Hz, %d ch, %d bit%s, %llu frame\n", filepath, w->sample_rate, w->channels, w->bits, w->is_float ? " (float)" : "", (unsigned long long)w->frames);
 	return w;
 }
 

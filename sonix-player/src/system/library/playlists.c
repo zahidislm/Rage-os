@@ -7,9 +7,9 @@
 #include "src/system/playback/playlist.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +24,7 @@
 // M3U side of it: reading one, writing one, and deciding what a line of text
 // points at.
 
-static char playlist_data_path[512];  // path used by the original firmware. used here for importing playlists into the new location
+static char playlist_data_path[512]; // path used by the original firmware. used here for importing playlists into the new location
 static char dir_path[512];
 static char card_root[512];
 
@@ -258,8 +258,9 @@ static void migrate_folder_once(void) {
 	if (failed)
 		fprintf(stderr, "playlists: migration incomplete; original files remain for retry after remount\n");
 	if (moved > 0) {
-		fprintf(stderr, "playlists: %d playlist%s (%d tracks) moved from the card into the index; the files stay as "
-						"backups\n",
+		fprintf(stderr,
+				"playlists: %d playlist%s (%d tracks) moved from the card into the index; the files stay as "
+				"backups\n",
 				moved, moved == 1 ? "" : "s", tracks);
 	}
 }
@@ -323,8 +324,7 @@ static long track_seconds(const char *track_path) {
 	return (long)((frames + (uint64_t)rate / 2) / (uint64_t)rate);
 }
 
-void playlists_track_names(const char *track_path, char *title, size_t title_size, char *artist,
-						   size_t artist_size) {
+void playlists_track_names(const char *track_path, char *title, size_t title_size, char *artist, size_t artist_size) {
 	title[0] = '\0';
 	artist[0] = '\0';
 	if (!track_path || !track_path[0]) {
@@ -380,9 +380,7 @@ bool playlists_remove_track(const char *name, const char *track_path) {
 	return library_playlist_remove_path(name, track_path);
 }
 
-bool playlists_has_track(const char *name, const char *track_path) {
-	return name_is_usable(name) && track_path && track_path[0] && library_playlist_contains(name, track_path);
-}
+bool playlists_has_track(const char *name, const char *track_path) { return name_is_usable(name) && track_path && track_path[0] && library_playlist_contains(name, track_path); }
 
 int playlists_remove_positions(const char *name, const int *positions, int count) {
 	if (!name_is_usable(name)) {
@@ -503,8 +501,7 @@ static void resolve_entry(const char *line, const char *base, char *out, size_t 
 	}
 
 	const char *rest = line;
-	bool drive_letter = ((line[0] >= 'a' && line[0] <= 'z') || (line[0] >= 'A' && line[0] <= 'Z')) && line[1] == ':' &&
-						(line[2] == '\\' || line[2] == '/');
+	bool drive_letter = ((line[0] >= 'a' && line[0] <= 'z') || (line[0] >= 'A' && line[0] <= 'Z')) && line[1] == ':' && (line[2] == '\\' || line[2] == '/');
 
 	if (drive_letter) {
 		rest = line + 2; // keep the separator: it starts the path under the card
@@ -573,8 +570,7 @@ static uint32_t elapsed_ms(void) {
 // The library is asked before the file: the scan already put both fields in the
 // row, so a 400-entry playlist costs 400 indexed lookups instead of 400 files
 // opened off the card. Tracks the scan has never seen fall back to their tags.
-static void name_entry(const char *path, const char *extinf, char *title_out, size_t title_size, char *artist_out,
-					   size_t artist_size, uint32_t *tags_started_ms, bool *tags_budget_spent) {
+static void name_entry(const char *path, const char *extinf, char *title_out, size_t title_size, char *artist_out, size_t artist_size, uint32_t *tags_started_ms, bool *tags_budget_spent) {
 	title_out[0] = '\0';
 	artist_out[0] = '\0';
 
@@ -711,8 +707,7 @@ static int rows_from_file(const char *name, const char *file_path) {
 		resolve_entry(text, NULL, row.path, sizeof(row.path));
 		row.seconds = pending_seconds;
 		row.present = entry_is_present(row.path);
-		name_entry(row.path, pending_title, row.title, sizeof(row.title), row.artist, sizeof(row.artist),
-				   &tags_started_ms, &tags_budget_spent);
+		name_entry(row.path, pending_title, row.title, sizeof(row.title), row.artist, sizeof(row.artist), &tags_started_ms, &tags_budget_spent);
 		pending_title[0] = '\0';
 		pending_seconds = -1;
 
@@ -839,9 +834,7 @@ void playlists_free_list(char **list, int count) {
 // Both counters are the same question asked of the same column, and the answer
 // is a COUNT over one small table: no card, no file, nothing to correct
 // afterwards.
-int playlists_count_tracks(const char *name) {
-	return name_is_usable(name) ? library_playlist_count(name) : 0;
-}
+int playlists_count_tracks(const char *name) { return name_is_usable(name) ? library_playlist_count(name) : 0; }
 
 int playlists_count_lines(const char *name) { return playlists_count_tracks(name); }
 
@@ -892,8 +885,7 @@ static int candidate_cmp(const void *a, const void *b) {
 	return strcasecmp(x->name, y->name);
 }
 
-static void consider_candidate(const char *folder, const char *file_name, enum PlaylistLocation playlist_location, playlists_candidate_t *out,
-							   int max, int *count) {
+static void consider_candidate(const char *folder, const char *file_name, enum PlaylistLocation playlist_location, playlists_candidate_t *out, int max, int *count) {
 	if (*count >= max || !has_playlist_extension(file_name)) {
 		return;
 	}
@@ -1101,8 +1093,7 @@ bool playlists_import(const char *source_path, bool overwrite, playlists_import_
 		// A list copied into the Playlist folder often keeps paths written from
 		// the card's root ("Music/..."); one more look there before the entry
 		// goes to the by-name search, which cannot tell two 01.flac apart.
-		if (!found && text[0] != '/' && text[0] != '\\' && card_root[0] && strcmp(source_dir, card_root) != 0 &&
-			!(text[1] == ':' && (text[2] == '\\' || text[2] == '/'))) {
+		if (!found && text[0] != '/' && text[0] != '\\' && card_root[0] && strcmp(source_dir, card_root) != 0 && !(text[1] == ':' && (text[2] == '\\' || text[2] == '/'))) {
 			char from_root[1024];
 			resolve_entry(text, card_root, from_root, sizeof(from_root));
 			if (entry_is_present(from_root)) {
@@ -1192,8 +1183,7 @@ bool playlists_import(const char *source_path, bool overwrite, playlists_import_
 			out->missing++;
 			if (out->missing_listed < PLAYLISTS_IMPORT_MISSING_MAX) {
 				const char *slash = strrchr(entries[i].path, '/');
-				copy_capped(out->missing_names[out->missing_listed], sizeof(out->missing_names[0]),
-							slash ? slash + 1 : entries[i].path);
+				copy_capped(out->missing_names[out->missing_listed], sizeof(out->missing_names[0]), slash ? slash + 1 : entries[i].path);
 				out->missing_listed++;
 			}
 		}

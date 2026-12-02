@@ -143,7 +143,8 @@ void sx_mini_update_visibility(void) {
 }
 
 void sx_mini_set_page_bottom(bool at_bottom) {
-	if (page_bottom == at_bottom) return;
+	if (page_bottom == at_bottom)
+		return;
 	page_bottom = at_bottom;
 	sx_mini_update_visibility();
 }

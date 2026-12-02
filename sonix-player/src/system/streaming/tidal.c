@@ -8,12 +8,12 @@
 
 #include "src/system/core/base64.h"
 #include "src/system/core/config.h"
+#include "src/system/core/json.h"
+#include "src/system/core/lang.h"
 #include "src/system/net/http.h"
 #include "src/system/streaming/streamerr.h"
-#include "src/system/core/json.h"
-#include "src/system/streaming/tidalsync.h"
 #include "src/system/streaming/streamkeys.h"
-#include "src/system/core/lang.h"
+#include "src/system/streaming/tidalsync.h"
 
 // The scopes asked for at sign-in: r_usr to read, w_usr to write favourites
 // and playlists. Not w_sub.
@@ -170,9 +170,7 @@ void tidal_set_quality(int wanted) {
 // first track downloads possible. If the real type turns out different,
 // tidalcache writes it under that type and the extension-based lookup
 // (tidalcache_find) still finds it.
-const char *tidal_expected_mime(void) {
-	return (quality == TIDAL_QUALITY_LOW || quality == TIDAL_QUALITY_HIGH) ? "audio/mp4" : "audio/flac";
-}
+const char *tidal_expected_mime(void) { return (quality == TIDAL_QUALITY_LOW || quality == TIDAL_QUALITY_HIGH) ? "audio/mp4" : "audio/flac"; }
 
 // ---------------------------------------------------------------------------
 // session
@@ -214,9 +212,7 @@ static void session_path(char *out, size_t size) {
 	}
 }
 
-static void session_put(FILE *f, const char *key, const char *value) {
-	fprintf(f, "%s=%s\n", key, value ? value : "");
-}
+static void session_put(FILE *f, const char *key, const char *value) { fprintf(f, "%s=%s\n", key, value ? value : ""); }
 
 static void save_session(void) {
 	char path[600];
@@ -319,8 +315,7 @@ void tidal_init(void) {
 		ok = ok || cover_px == VALID[i];
 	}
 	if (!ok) {
-		printf("tidal: cover_size %d is not a size Tidal serves, using %d\n", cover_px,
-			   TIDAL_COVER_PX_DEFAULT);
+		printf("tidal: cover_size %d is not a size Tidal serves, using %d\n", cover_px, TIDAL_COVER_PX_DEFAULT);
 		cover_px = TIDAL_COVER_PX_DEFAULT;
 	}
 
@@ -355,8 +350,7 @@ void tidal_init(void) {
 		quality = TIDAL_QUALITY_LOSSLESS;
 	}
 
-	printf("tidal: %s, %s\n", tidal_configured() ? "configured" : "no application keys",
-		   tidal_logged_in() ? "saved session" : "no session");
+	printf("tidal: %s, %s\n", tidal_configured() ? "configured" : "no application keys", tidal_logged_in() ? "saved session" : "no session");
 }
 
 bool tidal_configured(void) { return client_id[0] && client_secret[0]; }
@@ -400,8 +394,7 @@ static const char *country(void) { return country_code[0] ? country_code : "US";
 static void build_headers(char *out, size_t size) {
 	// The token type is always "Bearer": Tidal returns it in the sign-in
 	// response and it has never been anything else, so it is written literally.
-	snprintf(out, size, "Authorization: Bearer %s\r\nx-tidal-client-version: " TIDAL_CLIENT_VERSION "\r\n",
-			 access_token);
+	snprintf(out, size, "Authorization: Bearer %s\r\nx-tidal-client-version: " TIDAL_CLIENT_VERSION "\r\n", access_token);
 }
 
 // Tidal reports errors as {"status":401,"subStatus":11003,
@@ -484,8 +477,7 @@ static bool token_refresh(void) {
 	// a JWT -- was truncated into it and the refresh always failed, breaking the
 	// one path that has to work by itself so nobody signs in again every week.
 	char form[TIDAL_TOKEN_MAX + 512];
-	snprintf(form, sizeof(form), "grant_type=refresh_token&refresh_token=%s&client_id=%s&client_secret=%s",
-			 refresh_token, client_id, client_secret);
+	snprintf(form, sizeof(form), "grant_type=refresh_token&refresh_token=%s&client_id=%s&client_secret=%s", refresh_token, client_id, client_secret);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -908,13 +900,9 @@ static void image_url(const char *uuid, int size_px, char *out, size_t out_size)
 // TIDAL_COVER_PX_DEFAULT for why 640 is not the default anyway.
 int tidal_cover_px(void) { return cover_px; }
 
-void tidal_cover_url(const char *uuid, int size_px, char *out, size_t out_size) {
-	image_url(uuid, size_px > 0 ? size_px : cover_px, out, out_size);
-}
+void tidal_cover_url(const char *uuid, int size_px, char *out, size_t out_size) { image_url(uuid, size_px > 0 ? size_px : cover_px, out, out_size); }
 
-void tidal_artist_image_url(const char *uuid, int size_px, char *out, size_t out_size) {
-	image_url(uuid, size_px > 0 ? size_px : 320, out, out_size);
-}
+void tidal_artist_image_url(const char *uuid, int size_px, char *out, size_t out_size) { image_url(uuid, size_px > 0 ? size_px : 320, out, out_size); }
 
 // ---------------------------------------------------------------------------
 // JSON into structures
@@ -1097,18 +1085,10 @@ static int read_items(const json_doc_t *doc, int container, reader_fn read, void
 	return count;
 }
 
-static void track_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_track(doc, obj, NULL, &((tidal_track_t *)out)[index]);
-}
-static void album_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_album(doc, obj, &((tidal_album_t *)out)[index]);
-}
-static void artist_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_artist(doc, obj, &((tidal_artist_t *)out)[index]);
-}
-static void playlist_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_playlist(doc, obj, &((tidal_playlist_t *)out)[index]);
-}
+static void track_reader(const json_doc_t *doc, int obj, void *out, int index) { read_track(doc, obj, NULL, &((tidal_track_t *)out)[index]); }
+static void album_reader(const json_doc_t *doc, int obj, void *out, int index) { read_album(doc, obj, &((tidal_album_t *)out)[index]); }
+static void artist_reader(const json_doc_t *doc, int obj, void *out, int index) { read_artist(doc, obj, &((tidal_artist_t *)out)[index]); }
+static void playlist_reader(const json_doc_t *doc, int obj, void *out, int index) { read_playlist(doc, obj, &((tidal_playlist_t *)out)[index]); }
 
 // Any list: request, walk, release. Nearly every public function below is one
 // URL line plus a call to this.
@@ -1153,8 +1133,7 @@ static int search(const char *kind, const char *query, int offset, reader_fn rea
 	http_url_encode(query, encoded, sizeof(encoded));
 
 	char url[1024];
-	snprintf(url, sizeof(url), "%s/search/%s?countryCode=%s&query=%s&limit=%d&offset=%d", api_url, kind, country(),
-			 encoded, max, offset);
+	snprintf(url, sizeof(url), "%s/search/%s?countryCode=%s&query=%s&limit=%d&offset=%d", api_url, kind, country(), encoded, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -1169,25 +1148,18 @@ static int search(const char *kind, const char *query, int offset, reader_fn rea
 	// Zero results can mean "nothing matched" or "the response was not the shape
 	// expected". From outside they look identical; in the log they do not.
 	if (count == 0) {
-		fprintf(stderr, "tidal: search %s '%s' -> no results (bucket '%s' %s)\n", kind, query, kind,
-				bucket >= 0 ? "found" : "missing, read the root");
+		fprintf(stderr, "tidal: search %s '%s' -> no results (bucket '%s' %s)\n", kind, query, kind, bucket >= 0 ? "found" : "missing, read the root");
 	}
 
 	api_done(body, &doc);
 	return count;
 }
 
-int tidal_search_tracks(const char *query, int offset, tidal_track_t *out, int max) {
-	return search("tracks", query, offset, track_reader, out, max);
-}
+int tidal_search_tracks(const char *query, int offset, tidal_track_t *out, int max) { return search("tracks", query, offset, track_reader, out, max); }
 
-int tidal_search_albums(const char *query, int offset, tidal_album_t *out, int max) {
-	return search("albums", query, offset, album_reader, out, max);
-}
+int tidal_search_albums(const char *query, int offset, tidal_album_t *out, int max) { return search("albums", query, offset, album_reader, out, max); }
 
-int tidal_search_artists(const char *query, int offset, tidal_artist_t *out, int max) {
-	return search("artists", query, offset, artist_reader, out, max);
-}
+int tidal_search_artists(const char *query, int offset, tidal_artist_t *out, int max) { return search("artists", query, offset, artist_reader, out, max); }
 
 // ---------------------------------------------------------------------------
 // catalogue contents
@@ -1219,8 +1191,7 @@ int tidal_album_tracks(const char *album_id, int offset, tidal_track_t *out, int
 	// If the album record does not arrive, carry on anyway: the tracks matter
 	// more than the cover, and most of them carry one themselves.
 
-	snprintf(url, sizeof(url), "%s/albums/%s/tracks?countryCode=%s&limit=%d&offset=%d", api_url, encoded, country(),
-			 max, offset);
+	snprintf(url, sizeof(url), "%s/albums/%s/tracks?countryCode=%s&limit=%d&offset=%d", api_url, encoded, country(), max, offset);
 
 	body = NULL;
 	if (!api_call(url, &body, &doc)) {
@@ -1247,8 +1218,7 @@ int tidal_artist_albums(long artist_id, int offset, tidal_album_t *out, int max)
 		return 0;
 	}
 	char url[768];
-	snprintf(url, sizeof(url), "%s/artists/%ld/albums?countryCode=%s&limit=%d&offset=%d", api_url, artist_id,
-			 country(), max, offset);
+	snprintf(url, sizeof(url), "%s/artists/%ld/albums?countryCode=%s&limit=%d&offset=%d", api_url, artist_id, country(), max, offset);
 	return fetch_list(url, album_reader, out, max);
 }
 
@@ -1266,8 +1236,7 @@ int tidal_playlist_tracks(const char *playlist_id, int offset, tidal_track_t *ou
 	int limit = max > 100 ? 100 : max;
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/playlists/%s/tracks?countryCode=%s&limit=%d&offset=%d", api_url, encoded, country(),
-			 limit, offset);
+	snprintf(url, sizeof(url), "%s/playlists/%s/tracks?countryCode=%s&limit=%d&offset=%d", api_url, encoded, country(), limit, offset);
 	return fetch_list(url, track_reader, out, limit);
 }
 
@@ -1288,22 +1257,15 @@ static int favorites(const char *kind, int offset, reader_fn read, void *out, in
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/users/%s/favorites/%s?countryCode=%s&limit=%d&offset=%d&order=DATE&orderDirection=DESC",
-			 api_url, user_id, kind, country(), max, offset);
+	snprintf(url, sizeof(url), "%s/users/%s/favorites/%s?countryCode=%s&limit=%d&offset=%d&order=DATE&orderDirection=DESC", api_url, user_id, kind, country(), max, offset);
 	return fetch_list(url, read, out, max);
 }
 
-int tidal_favorite_tracks(int offset, tidal_track_t *out, int max) {
-	return favorites("tracks", offset, track_reader, out, max);
-}
+int tidal_favorite_tracks(int offset, tidal_track_t *out, int max) { return favorites("tracks", offset, track_reader, out, max); }
 
-int tidal_favorite_albums(int offset, tidal_album_t *out, int max) {
-	return favorites("albums", offset, album_reader, out, max);
-}
+int tidal_favorite_albums(int offset, tidal_album_t *out, int max) { return favorites("albums", offset, album_reader, out, max); }
 
-int tidal_favorite_artists(int offset, tidal_artist_t *out, int max) {
-	return favorites("artists", offset, artist_reader, out, max);
-}
+int tidal_favorite_artists(int offset, tidal_artist_t *out, int max) { return favorites("artists", offset, artist_reader, out, max); }
 
 int tidal_user_playlists(int offset, tidal_playlist_t *out, int max) {
 	if (max <= 0) {
@@ -1316,8 +1278,7 @@ int tidal_user_playlists(int offset, tidal_playlist_t *out, int max) {
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/users/%s/playlists?countryCode=%s&limit=%d&offset=%d", api_url, user_id, country(),
-			 max, offset);
+	snprintf(url, sizeof(url), "%s/users/%s/playlists?countryCode=%s&limit=%d&offset=%d", api_url, user_id, country(), max, offset);
 	return fetch_list(url, playlist_reader, out, max);
 }
 
@@ -1346,8 +1307,7 @@ int tidal_featured_albums(const char *type, int offset, tidal_album_t *out, int 
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/featured/%s/albums?countryCode=%s&limit=%d&offset=%d", api_url, group, country(),
-			 max, offset);
+	snprintf(url, sizeof(url), "%s/featured/%s/albums?countryCode=%s&limit=%d&offset=%d", api_url, group, country(), max, offset);
 	return fetch_list(url, album_reader, out, max);
 }
 
@@ -1678,8 +1638,7 @@ static bool favorite_remove(const char *kind, const char *id) {
 	http_url_encode(id, encoded, sizeof(encoded));
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/users/%s/favorites/%s/%s?countryCode=%s", api_url, user_id, kind, encoded,
-			 country());
+	snprintf(url, sizeof(url), "%s/users/%s/favorites/%s/%s?countryCode=%s", api_url, user_id, kind, encoded, country());
 
 	return api_write("DELETE", url, NULL);
 }
@@ -1717,8 +1676,7 @@ int tidal_favorite_track_ids(long *out, int max) {
 	int count = 0;
 	for (int offset = 0; count < max; offset += TIDAL_FAVORITES_PAGE) {
 		char url[768];
-		snprintf(url, sizeof(url), "%s/users/%s/favorites/tracks?countryCode=%s&limit=%d&offset=%d", api_url,
-				 user_id, country(), TIDAL_FAVORITES_PAGE, offset);
+		snprintf(url, sizeof(url), "%s/users/%s/favorites/tracks?countryCode=%s&limit=%d&offset=%d", api_url, user_id, country(), TIDAL_FAVORITES_PAGE, offset);
 
 		char *body = NULL;
 		json_doc_t doc;

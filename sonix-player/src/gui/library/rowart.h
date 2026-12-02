@@ -35,11 +35,11 @@ typedef struct {
 	lv_color_t tone;
 	float identity_hue;
 	uint32_t display_generation;
-	bool tone_known;	// stable identity colour has been bound
-	bool has_picture;	// `dsc` shows this album's thumbnail
-	bool asked;			// covertone_request() made for it
-	bool settled;		// nothing more to try until covertone says something landed
-	uint32_t revision;	// covertone_revision() when it last tried
+	bool tone_known;   // stable identity colour has been bound
+	bool has_picture;  // `dsc` shows this album's thumbnail
+	bool asked;		   // covertone_request() made for it
+	bool settled;	   // nothing more to try until covertone says something landed
+	uint32_t revision; // covertone_revision() when it last tried
 	lv_image_dsc_t dsc;
 	uint8_t *buf;
 } rowart_t;

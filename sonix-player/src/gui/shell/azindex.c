@@ -3,12 +3,12 @@
 #include <stdlib.h>
 
 #include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/sx_frame.h"
-#include "src/gui/shell/sx_styles.h"
-#include "src/gui/shell/sx_tokens.h"
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
+#include "src/gui/shell/sx_frame.h"
+#include "src/gui/shell/sx_styles.h"
+#include "src/gui/shell/sx_tokens.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/device/power.h"
 
@@ -19,9 +19,7 @@
 #define HINT_MS 450	 // the big letter outstays the finger by a moment
 #define ENGAGE_PX 6	 // upward or downward movement that claims the press
 
-static const char *const TEXT[BUCKETS] = {"#", "A", "B", "C", "D", "E", "F", "G", "H", "I",
-										  "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
-										  "T", "U", "V", "W", "X", "Y", "Z", "\xE2\x80\xA6"};
+static const char *const TEXT[BUCKETS] = {"#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "\xE2\x80\xA6"};
 
 struct azindex {
 	lv_obj_t *list;
@@ -254,8 +252,7 @@ static void fit_slot(void) {
 	}
 }
 
-azindex_t *azindex_create(lv_obj_t *screen, gui_config_t *cfg, lv_obj_t *list, int row_pitch,
-						  void (*jumped)(void)) {
+azindex_t *azindex_create(lv_obj_t *screen, gui_config_t *cfg, lv_obj_t *list, int row_pitch, void (*jumped)(void)) {
 	if (strip_count >= MAX_STRIPS) {
 		return NULL;
 	}

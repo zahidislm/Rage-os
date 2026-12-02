@@ -4,9 +4,6 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <sys/statvfs.h>
-#include <sys/vfs.h>
-#include <unistd.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -14,6 +11,9 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <sys/vfs.h>
+#include <unistd.h>
 
 #include "src/gui/audio/peqpage.h"
 #include "src/gui/fonts/fonts.h"
@@ -22,15 +22,15 @@
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
+#include "src/gui/shell/sx_styles.h"
+#include "src/gui/shell/sx_tokens.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
-#include "src/gui/shell/sx_tokens.h"
-#include "src/gui/shell/sx_styles.h"
 #include "src/system/audio/eq.h"
 #include "src/system/core/lang.h"
 #include "src/system/core/utils.h"
-#include "src/system/net/http.h"
 #include "src/system/device/system.h"
+#include "src/system/net/http.h"
 #include "src/system/net/wifi.h"
 
 #define RESULT_MAX 20
@@ -110,8 +110,6 @@ static bool begin_job(void) {
 	pthread_mutex_unlock(&job_lock);
 	return ok;
 }
-
-
 
 static bool is_busy(void) {
 	pthread_mutex_lock(&job_lock);
@@ -367,14 +365,6 @@ static void cache_path(const profile_t *item, char *out, size_t size) {
 	uint32_t hash = hash_text(item->name) ^ hash_text(item->path);
 	snprintf(out, size, "%08x.txt", hash);
 }
-
-
-
-
-
-
-
-
 
 // No mount reference is retained during HTTP or while a result waits for GUI.
 #ifndef AUTOEQ_INTERNAL_ROOT
@@ -674,11 +664,12 @@ static int internal_stage(void) {
 		ok = space.f_frsize && space.f_bavail >= ((uint64_t)INDEX_MAX + AUTOEQ_STAGE_RESERVE) / space.f_frsize + (((uint64_t)INDEX_MAX + AUTOEQ_STAGE_RESERVE) % space.f_frsize != 0);
 	int directory = ok ? directory_at(root,
 #ifdef HOST_BUILD
-		"autoeq",
+									  "autoeq",
 #else
-		"sonix-autoeq",
+									  "sonix-autoeq",
 #endif
-		true) : -1;
+									  true)
+					   : -1;
 	if (directory >= 0)
 		ok = stage_filesystem(directory);
 	else
@@ -921,7 +912,6 @@ static bool download_profile(job_t *job) {
 	}
 	return true;
 }
-
 
 static void free_job(job_t *job) {
 	if (!job)

@@ -5,8 +5,8 @@
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
-#include "src/gui/shell/theme.h"
 #include "src/gui/shell/sx_tokens.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/core/utils.h"
 
@@ -30,8 +30,8 @@ typedef struct {
 	char name[24];
 } proc_row_t;
 
-#define PROC_MAX 200	 // how many are collected
-#define PROC_SHOWN 60	 // how many are shown (the largest)
+#define PROC_MAX 200  // how many are collected
+#define PROC_SHOWN 60 // how many are shown (the largest)
 
 // One line of /proc/meminfo, in kB. -1 when absent.
 static long meminfo_kb(const char *key) {
@@ -167,8 +167,7 @@ static void rebuild(void) {
 			heap_usage(&heap_used, NULL);
 			char heap_s[24];
 			format_kb((long)(heap_used / 1024), heap_s, sizeof(heap_s));
-			lv_label_set_text_fmt(ram_label, "%s: %s / %s (%d%%)\n%s: %s\n%s: %s", tr("processes_ram_used"), used_s, total_s,
-								  pct, tr("processes_ram_free"), avail_s, tr("processes_player_heap"), heap_s);
+			lv_label_set_text_fmt(ram_label, "%s: %s / %s (%d%%)\n%s: %s\n%s: %s", tr("processes_ram_used"), used_s, total_s, pct, tr("processes_ram_free"), avail_s, tr("processes_player_heap"), heap_s);
 		} else {
 			lv_label_set_text(ram_label, "/proc/meminfo?");
 		}

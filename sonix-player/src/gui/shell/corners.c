@@ -85,8 +85,7 @@ static void create_corners(void) {
 	}
 	build_masks();
 
-	static const lv_align_t align[4] = {LV_ALIGN_TOP_LEFT, LV_ALIGN_TOP_RIGHT, LV_ALIGN_BOTTOM_LEFT,
-										LV_ALIGN_BOTTOM_RIGHT};
+	static const lv_align_t align[4] = {LV_ALIGN_TOP_LEFT, LV_ALIGN_TOP_RIGHT, LV_ALIGN_BOTTOM_LEFT, LV_ALIGN_BOTTOM_RIGHT};
 	lv_obj_t *layer = lv_layer_sys();
 	for (int i = 0; i < 4; i++) {
 		corner[i] = lv_image_create(layer);

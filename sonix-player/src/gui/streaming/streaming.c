@@ -31,12 +31,12 @@
 #include "src/gui/streaming/subsonicpage.h"
 #include "src/gui/streaming/svcui.h"
 #include "src/gui/streaming/tidalpage.h"
-#include "src/system/streaming/spotify.h"
 #include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 #include "src/system/streaming/cardimport.h"
 #include "src/system/streaming/podcast.h"
 #include "src/system/streaming/qobuz.h"
+#include "src/system/streaming/spotify.h"
 #include "src/system/streaming/subsonic.h"
 #include "src/system/streaming/tidal.h"
 

@@ -1,8 +1,8 @@
 #include "libraryscan.h"
 
 #include <dirent.h>
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -20,14 +20,14 @@
 #include "src/gui/shell/sx_styles.h"
 #include "src/gui/shell/sx_toast.h"
 #include "src/gui/shell/theme.h"
-#include "src/gui/shell/topbar.h"
 #include "src/gui/shell/toast.h"
+#include "src/gui/shell/topbar.h"
+#include "src/system/core/lang.h"
+#include "src/system/device/power.h"
 #include "src/system/library/audiobookdb.h"
+#include "src/system/library/library.h"
 #include "src/system/playback/playlist.h"
 #include "src/system/streaming/podcastdl.h"
-#include "src/system/core/lang.h"
-#include "src/system/library/library.h"
-#include "src/system/device/power.h"
 
 // ---------------------------------------------------------------------------
 // The scan page
@@ -238,8 +238,7 @@ static void pick_read_folders(void) {
 	audiobookdb_folder(audiobooks, sizeof(audiobooks));
 	struct dirent *de;
 	while ((de = readdir(dir)) != NULL) {
-		if (de->d_name[0] == '.' || playlist_is_junk_name(de->d_name) ||
-			audiobookdb_folder_matches(audiobooks, de->d_name) || strcasecmp(de->d_name, PODCASTDL_FOLDER) == 0) {
+		if (de->d_name[0] == '.' || playlist_is_junk_name(de->d_name) || audiobookdb_folder_matches(audiobooks, de->d_name) || strcasecmp(de->d_name, PODCASTDL_FOLDER) == 0) {
 			continue;
 		}
 		char path[768];
@@ -406,8 +405,8 @@ typedef struct {
 	int updated;
 } update_note_t;
 
-static bool checking;	   // a Detect changes run is under way
-static bool reorganizing;  // library_reorganize() put its notice up
+static bool checking;	  // a Detect changes run is under way
+static bool reorganizing; // library_reorganize() put its notice up
 
 static void update_note_cb(void *user) {
 	update_note_t *note = user;

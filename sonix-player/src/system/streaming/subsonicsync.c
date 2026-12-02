@@ -171,7 +171,7 @@ static void finish(const job_t *job, bool ok) {
 static void run_job(const job_t *job) {
 	switch (job->kind) {
 	case JOB_FAV_LOAD: {
-		char(*got)[SUBSONIC_ID_MAX] = malloc((size_t)FAVORITES_MAX * SUBSONIC_ID_MAX);
+		char (*got)[SUBSONIC_ID_MAX] = malloc((size_t)FAVORITES_MAX * SUBSONIC_ID_MAX);
 		int n = got ? subsonic_starred_ids(got, FAVORITES_MAX) : -1;
 		if (n >= 0) {
 			pthread_mutex_lock(&lock);
@@ -197,8 +197,7 @@ static void run_job(const job_t *job) {
 				job->changed();
 			}
 		} else {
-			fprintf(stderr, "subsonicsync: the starred songs did not load (%s); next try in %d s\n",
-					subsonic_last_error(), LOAD_RETRY_SECS);
+			fprintf(stderr, "subsonicsync: the starred songs did not load (%s); next try in %d s\n", subsonic_last_error(), LOAD_RETRY_SECS);
 			pthread_mutex_lock(&lock);
 			load_retry_after = monotonic_secs() + LOAD_RETRY_SECS;
 			pthread_mutex_unlock(&lock);
@@ -456,8 +455,7 @@ static void provider_playlist_add(const char *playlist_id, const char *path, str
 	}
 }
 
-static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done,
-										  void *user) {
+static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done, void *user) {
 	char id[SUBSONIC_ID_MAX];
 	if (song_id_for(path, id, sizeof(id))) {
 		subsonicsync_playlist_create_with(name, id, done, user);

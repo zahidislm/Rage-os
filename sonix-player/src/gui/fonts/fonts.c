@@ -37,9 +37,7 @@
 // FreeType reads both. Each face is therefore a list of candidate names, tried
 // in order, and the first one present wins. A default face that is not found
 // means an interface with no text in it at all.
-#define FACE_FILES(base)                                                                                               \
-	{FONT_DIR "/" base ".ttf", FONT_DIR "/" base ".otf", FONT_DIR_FALLBACK "/" base ".ttf",                          \
-	 FONT_DIR_FALLBACK "/" base ".otf", NULL}
+#define FACE_FILES(base) {FONT_DIR "/" base ".ttf", FONT_DIR "/" base ".otf", FONT_DIR_FALLBACK "/" base ".ttf", FONT_DIR_FALLBACK "/" base ".otf", NULL}
 
 static const char *const FONT_DEFAULT_FILES[] = FACE_FILES("default");
 static const char *const FONT_BOLD_FILES[] = FACE_FILES("bold");
@@ -71,8 +69,7 @@ typedef struct {
 
 // Rodin, for Japanese. Chained right behind the main face and silent unless
 // the interface is in Japanese; see japanese_ui below.
-static script_face_t japanese = {"Japanese", FACE_FILES("japanese"), FACE_FILES("japanese-bold"), 0, NULL, NULL,
-								 false};
+static script_face_t japanese = {"Japanese", FACE_FILES("japanese"), FACE_FILES("japanese-bold"), 0, NULL, NULL, false};
 
 static script_face_t scripts[] = {
 	{"Korean", FACE_FILES("korean"), FACE_FILES("korean-bold"), 0, NULL, NULL, false},
@@ -205,16 +202,14 @@ static lv_font_t *open_face(const char *path, int size) {
 	if (access(path, R_OK) != 0) {
 		return NULL;
 	}
-	return lv_freetype_font_create(path, LV_FREETYPE_FONT_RENDER_MODE_BITMAP, (uint32_t)size,
-								   LV_FREETYPE_FONT_STYLE_NORMAL);
+	return lv_freetype_font_create(path, LV_FREETYPE_FONT_RENDER_MODE_BITMAP, (uint32_t)size, LV_FREETYPE_FONT_STYLE_NORMAL);
 }
 
 // LVGL's FreeType lookup, which every face starts with. A raised face goes
 // through it and then moves the glyph up by the pixels kept in its user_data.
 static bool (*freetype_glyph_dsc)(const lv_font_t *, lv_font_glyph_dsc_t *, uint32_t, uint32_t);
 
-static bool raised_glyph_dsc(const lv_font_t *font, lv_font_glyph_dsc_t *dsc, uint32_t letter,
-							 uint32_t letter_next) {
+static bool raised_glyph_dsc(const lv_font_t *font, lv_font_glyph_dsc_t *dsc, uint32_t letter, uint32_t letter_next) {
 	if (!freetype_glyph_dsc(font, dsc, letter, letter_next)) {
 		return false;
 	}
@@ -245,8 +240,7 @@ static bool main_glyph_dsc(const lv_font_t *font, lv_font_glyph_dsc_t *dsc, uint
 	return freetype_glyph_dsc(font, dsc, letter, letter_next);
 }
 
-static bool japanese_glyph_dsc(const lv_font_t *font, lv_font_glyph_dsc_t *dsc, uint32_t letter,
-							   uint32_t letter_next) {
+static bool japanese_glyph_dsc(const lv_font_t *font, lv_font_glyph_dsc_t *dsc, uint32_t letter, uint32_t letter_next) {
 	if (!japanese_ui) {
 		return false;
 	}
@@ -393,8 +387,7 @@ bool fonts_init(void) {
 
 	// Records the actual file names, so the log shows which container this
 	// firmware ships.
-	int len = snprintf(summary, sizeof(summary), "%s%s%s", basename_of(regular_file), bold_file ? ", " : "",
-					   bold_file ? basename_of(bold_file) : "");
+	int len = snprintf(summary, sizeof(summary), "%s%s%s", basename_of(regular_file), bold_file ? ", " : "", bold_file ? basename_of(bold_file) : "");
 	if (ui_regular_file) {
 		len = snprintf(summary, sizeof(summary), "%s, %s + MiSans", basename_of(ui_regular_file), ui_semibold_file ? basename_of(ui_semibold_file) : basename_of(ui_regular_file));
 	}
@@ -412,8 +405,7 @@ bool fonts_init(void) {
 
 	char from[256];
 	snprintf(from, sizeof(from), "%.*s", (int)(basename_of(regular_file) - regular_file - 1), regular_file);
-	fprintf(stderr, "fonts: %d sizes from %s (%s)%s\n", (int)UI_FONT_COUNT, from, summary,
-			large_text ? ", large text" : "");
+	fprintf(stderr, "fonts: %d sizes from %s (%s)%s\n", (int)UI_FONT_COUNT, from, summary, large_text ? ", large text" : "");
 	return true;
 }
 

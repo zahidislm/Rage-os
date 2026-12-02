@@ -146,8 +146,7 @@ static void jpeg_planes_shrink(const stbi_uc *src, int stride, int cx, int cy, s
 
 static stbi_uc clamp_byte(int v) { return (stbi_uc)(v < 0 ? 0 : (v > 255 ? 255 : v)); }
 
-uint8_t *jpeg_planes_decode(const uint8_t *data, size_t size, int box, size_t budget_bytes, int *out_w, int *out_h,
-							size_t *peak_bytes) {
+uint8_t *jpeg_planes_decode(const uint8_t *data, size_t size, int box, size_t budget_bytes, int *out_w, int *out_h, size_t *peak_bytes) {
 	if (peak_bytes) {
 		*peak_bytes = 0;
 	}

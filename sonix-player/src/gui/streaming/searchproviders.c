@@ -17,7 +17,6 @@
 static bool tidal_ready(void) { return tidal_configured() && tidal_logged_in(); }
 static bool qobuz_ready(void) { return qobuz_configured() && qobuz_logged_in(); }
 
-
 static void tidal_fetch(const char *query, search_result_t *out, bool (*current)(unsigned)) {
 	if (current(out->serial)) {
 		tidal_track_t *data = calloc(SEARCH_PREVIEW, sizeof(*data));

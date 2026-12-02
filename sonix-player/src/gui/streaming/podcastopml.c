@@ -125,8 +125,7 @@ static int count_checked(void) {
 }
 
 static void paint_feed(feed_t *f) {
-	static const char *const STATUS[] = {"podcast_opml_looking", "podcast_opml_found", "podcast_opml_already",
-										 "podcast_opml_missing", "podcast_opml_failed"};
+	static const char *const STATUS[] = {"podcast_opml_looking", "podcast_opml_found", "podcast_opml_already", "podcast_opml_missing", "podcast_opml_failed"};
 	bool from_feed = f->state == FEED_FOUND && f->from_feed;
 	lv_label_set_text(f->status, from_feed ? tr("podcast_opml_from_feed") : tr(STATUS[f->state]));
 	lv_color_t color = theme()->text_secondary;
@@ -392,10 +391,7 @@ static void feeds_fill(void) {
 
 	bool online = podcast_configured() && network_up();
 	if (n < 0 || feed_count == 0 || !online) {
-		const char *why = n < 0 ? "podcast_opml_unreadable"
-					   : feed_count == 0 ? "podcast_opml_no_feeds"
-					   : !podcast_configured() ? "api_keys_unavailable"
-											: "enable_wi_fi_first";
+		const char *why = n < 0 ? "podcast_opml_unreadable" : feed_count == 0 ? "podcast_opml_no_feeds" : !podcast_configured() ? "api_keys_unavailable" : "enable_wi_fi_first";
 		lv_label_set_text(feeds_note, tr(why));
 		lv_obj_set_hidden(feeds_note, false);
 		lv_obj_set_hidden(feeds_status, true);
@@ -728,8 +724,7 @@ static void export_write(void) {
 	} else if (n == total) {
 		snprintf(message, sizeof(message), tr("podcast_opml_exported"), n, PODCASTDL_FOLDER "/" EXPORT_NAME);
 	} else {
-		snprintf(message, sizeof(message), tr("podcast_opml_exported_some"), n, PODCASTDL_FOLDER "/" EXPORT_NAME,
-				 total - n);
+		snprintf(message, sizeof(message), tr("podcast_opml_exported_some"), n, PODCASTDL_FOLDER "/" EXPORT_NAME, total - n);
 	}
 	confirm_notice("podcast_opml_export", message);
 }

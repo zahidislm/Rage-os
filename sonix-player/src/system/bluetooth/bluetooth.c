@@ -175,7 +175,7 @@ static bool worker_running;
 
 static job_t queue[JOB_QUEUE_LEN];
 static int queue_head, queue_count;
-static bool bus_rebind_pending; // under lock; cannot be lost to a full ring
+static bool bus_rebind_pending;		// under lock; cannot be lost to a full ring
 static bool bus_bluez_lost_pending; // survives an in-job reopen while the reader retires
 
 static bool g_enabled;
@@ -3858,9 +3858,7 @@ static bool enqueue_job_locked(const job_t *job) {
 	return true;
 }
 
-static void rejected_job(const job_t *job) {
-	fprintf(stderr, "bluetooth: job queue full (%d); refusing job type %d\n", JOB_QUEUE_LEN, (int)job->type);
-}
+static void rejected_job(const job_t *job) { fprintf(stderr, "bluetooth: job queue full (%d); refusing job type %d\n", JOB_QUEUE_LEN, (int)job->type); }
 
 static void post_job(const job_t *job) {
 	pthread_mutex_lock(&lock);

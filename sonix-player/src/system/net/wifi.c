@@ -1,28 +1,28 @@
 #include "wifi.h"
 
+#include <arpa/inet.h>
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <net/if.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
-#include <arpa/inet.h>
-#include <net/if.h>
-#include <sys/ioctl.h>
-#include <sys/socket.h>
 
-#include "src/system/device/clock.h"
 #include "src/system/core/config.h"
 #include "src/system/core/logging.h"
+#include "src/system/core/utils.h"
+#include "src/system/device/clock.h"
 #include "src/system/device/power.h"
 #include "src/system/device/sysserver.h"
-#include "src/system/core/utils.h"
 
 // The interface. Both the stock scripts and sys_server hard-code it, so there
 // is nothing to discover.
@@ -105,11 +105,11 @@ void wifi_set_status_poll_slow(bool slow) { g_poll_slow = slow; }
 
 typedef enum {
 	JOB_NONE = 0,
-	JOB_POWER,	   // arg_int: 1 on, 0 off
+	JOB_POWER, // arg_int: 1 on, 0 off
 	JOB_SCAN,
-	JOB_CONNECT,   // arg_a: ssid, arg_b: psk ("" = open)
+	JOB_CONNECT, // arg_a: ssid, arg_b: psk ("" = open)
 	JOB_DISCONNECT,
-	JOB_FORGET,	   // arg_a: ssid
+	JOB_FORGET, // arg_a: ssid
 } job_type_t;
 
 typedef struct {
@@ -137,9 +137,9 @@ static job_t deferred[2];
 static int deferred_count;
 static bool power_active, scan_active;
 
-static bool g_enabled;			 // the switch, as the user left it
-static bool g_saved_enabled;	 // transient parking never changes this preference
-static bool g_power_busy;		 // a power job is in flight
+static bool g_enabled;		 // the switch, as the user left it
+static bool g_saved_enabled; // transient parking never changes this preference
+static bool g_power_busy;	 // a power job is in flight
 static bool g_scanning;
 static wifi_status_t g_status;
 static wifi_network_t g_networks[WIFI_MAX_NETWORKS];
@@ -292,9 +292,7 @@ static uint32_t now_ms(void) {
 // is on: wifi_on.sh powers the chip and loads the driver.
 #define WIFI_RADIO_POWER "/sys/devices/platform/bcm_wlbt_power/wifi_power"
 
-bool wifi_available(void) {
-	return access("/sys/class/net/" WIFI_IFACE, F_OK) == 0 || access(WIFI_RADIO_POWER, F_OK) == 0;
-}
+bool wifi_available(void) { return access("/sys/class/net/" WIFI_IFACE, F_OK) == 0 || access(WIFI_RADIO_POWER, F_OK) == 0; }
 
 // ---------------------------------------------------------------------------
 // parsing what wpa_supplicant says
@@ -590,8 +588,7 @@ static void refresh_networks(void) {
 
 	// The scan first: it is the only source of signal strength.
 	char *save_line = NULL;
-	for (char *line = strtok_r(scan_buf, "\n", &save_line); line && count < WIFI_MAX_NETWORKS;
-		 line = strtok_r(NULL, "\n", &save_line)) {
+	for (char *line = strtok_r(scan_buf, "\n", &save_line); line && count < WIFI_MAX_NETWORKS; line = strtok_r(NULL, "\n", &save_line)) {
 		wifi_network_t net;
 		if (!parse_scan_line(line, &net)) {
 			continue;
@@ -653,8 +650,7 @@ static void refresh_networks(void) {
 	for (int i = 1; i < count; i++) {
 		wifi_network_t key = found[i];
 		int j = i - 1;
-		while (j >= 0 && ((key.current && !found[j].current) ||
-						  (key.current == found[j].current && key.signal > found[j].signal))) {
+		while (j >= 0 && ((key.current && !found[j].current) || (key.current == found[j].current && key.signal > found[j].signal))) {
 			found[j + 1] = found[j];
 			j--;
 		}
@@ -982,9 +978,7 @@ static void request_dhcp(void) {
 // would be a command, run as root. The direct route does not go near a shell
 // (see run_argv), which is why it is tried first and this test only guards the
 // fallback.
-static bool text_is_shell_safe(const char *text) {
-	return text[0] && strpbrk(text, ":;&|<>()$`\\\"'*?[]#~!\n\t") == NULL;
-}
+static bool text_is_shell_safe(const char *text) { return text[0] && strpbrk(text, ":;&|<>()$`\\\"'*?[]#~!\n\t") == NULL; }
 
 static void do_connect(const char *ssid, const char *psk) {
 	bool sent = false;
@@ -1007,8 +1001,7 @@ static void do_connect(const char *ssid, const char *psk) {
 
 	// The length is worth having in the log next to the name: a name that came
 	// out short is the whole story, and quotes alone do not show it.
-	printf("wifi: joining \"%s\" (%d characters, %s)\n", ssid, (int)strlen(ssid),
-		   has_psk ? "with a passphrase" : "open");
+	printf("wifi: joining \"%s\" (%d characters, %s)\n", ssid, (int)strlen(ssid), has_psk ? "with a passphrase" : "open");
 
 	// wpa_cli first, sys_server second, which is the other way round from every
 	// other request in this file -- and deliberately.
@@ -1036,8 +1029,7 @@ static void do_connect(const char *ssid, const char *psk) {
 			if (id >= 0 && !has_psk) {
 				snprintf(command, sizeof(command), "WIFI:CONNECT:%s %d", WIFI_IFACE, id);
 			} else {
-				snprintf(command, sizeof(command), "WIFI:SSID_CONNECT:%s:%s:%s", WIFI_IFACE, ssid,
-						 has_psk ? psk : "");
+				snprintf(command, sizeof(command), "WIFI:SSID_CONNECT:%s:%s:%s", WIFI_IFACE, ssid, has_psk ? psk : "");
 			}
 			sent = sysserver_request(command, reply, sizeof(reply)) == 0;
 			printf("wifi: joining \"%s\" through sys_server -> %s\n", ssid, sent ? "accepted" : "refused");
@@ -1076,8 +1068,7 @@ static void do_connect(const char *ssid, const char *psk) {
 		// where the supplicant is still retrying when the wait runs out and has
 		// not given up on the network yet.
 		set_fail(has_psk && (handshake || network_rejected(ssid)) ? WIFI_FAIL_WRONG_KEY : WIFI_FAIL_OTHER);
-		printf("wifi: \"%s\" did not join (%s)\n", ssid,
-			   wifi_last_failure() == WIFI_FAIL_WRONG_KEY ? "wrong passphrase" : "no answer");
+		printf("wifi: \"%s\" did not join (%s)\n", ssid, wifi_last_failure() == WIFI_FAIL_WRONG_KEY ? "wrong passphrase" : "no answer");
 	}
 	set_op(associated ? WIFI_OP_OK : WIFI_OP_FAILED, ssid);
 	refresh_networks();
@@ -1203,8 +1194,7 @@ static void poll_status(void) {
 		status.state = WIFI_STATE_ON; // radio up, but the supplicant is not answering
 	} else if (strcmp(state, "COMPLETED") == 0) {
 		status.state = WIFI_STATE_CONNECTED;
-	} else if (strcmp(state, "INACTIVE") == 0 || strcmp(state, "DISCONNECTED") == 0 ||
-			   strcmp(state, "INTERFACE_DISABLED") == 0 || strcmp(state, "SCANNING") == 0) {
+	} else if (strcmp(state, "INACTIVE") == 0 || strcmp(state, "DISCONNECTED") == 0 || strcmp(state, "INTERFACE_DISABLED") == 0 || strcmp(state, "SCANNING") == 0) {
 		status.state = WIFI_STATE_ON;
 	} else {
 		status.state = WIFI_STATE_CONNECTING;
@@ -1222,8 +1212,7 @@ static void poll_status(void) {
 	if (status.state == WIFI_STATE_CONNECTED) {
 		char signal_buf[512];
 		char rssi[16];
-		if (wpa1("signal_poll", signal_buf, sizeof(signal_buf)) == 0 &&
-			status_field(signal_buf, "RSSI", rssi, sizeof(rssi))) {
+		if (wpa1("signal_poll", signal_buf, sizeof(signal_buf)) == 0 && status_field(signal_buf, "RSSI", rssi, sizeof(rssi))) {
 			status.signal = atoi(rssi);
 			char field[16];
 			if (status_field(signal_buf, "FREQUENCY", field, sizeof(field))) {
@@ -1318,8 +1307,7 @@ static bool post_job_locked(const job_t *job) {
 	if (job->type == JOB_POWER && !job->arg_int)
 		drop_pending_scans();
 	flush_deferred();
-	job_t *tail = deferred_count ? &deferred[deferred_count - 1] :
-		queue_count ? &queue[(queue_head + queue_count - 1) % JOB_QUEUE_LEN] : NULL;
+	job_t *tail = deferred_count ? &deferred[deferred_count - 1] : queue_count ? &queue[(queue_head + queue_count - 1) % JOB_QUEUE_LEN] : NULL;
 	if (job->type == JOB_POWER && tail && tail->type == JOB_POWER) {
 		*tail = *job;
 	} else if (queue_count < JOB_QUEUE_LEN) {
@@ -1444,8 +1432,7 @@ static void *wifi_worker(void *arg) {
 			// tv_sec: a two-second poll is 2,000,000,000 ns, and adding that
 			// straight to tv_nsec overflows a 32-bit long.
 			struct timespec deadline;
-			deadline_in_ms(&deadline, !g_enabled ? IDLE_WAIT_MS
-												 : (power_screen_is_on() ? STATUS_POLL_MS : STATUS_POLL_STANDBY_MS));
+			deadline_in_ms(&deadline, !g_enabled ? IDLE_WAIT_MS : (power_screen_is_on() ? STATUS_POLL_MS : STATUS_POLL_STANDBY_MS));
 			pthread_cond_timedwait(&wake, &lock, &deadline);
 			have_job = take_job(&job);
 		}
@@ -1457,8 +1444,7 @@ static void *wifi_worker(void *arg) {
 			continue;
 		}
 
-		uint32_t poll_period =
-			(power_screen_is_on() && !g_poll_slow) ? STATUS_POLL_MS : STATUS_POLL_STANDBY_MS;
+		uint32_t poll_period = (power_screen_is_on() && !g_poll_slow) ? STATUS_POLL_MS : STATUS_POLL_STANDBY_MS;
 		if (enabled && (uint32_t)(now_ms() - last_poll) >= poll_period) {
 			last_poll = now_ms();
 			poll_status();

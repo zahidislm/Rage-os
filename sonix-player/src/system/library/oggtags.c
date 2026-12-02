@@ -25,18 +25,16 @@ struct oggtags_value {
 	FILE *f;
 	uint32_t serial;
 	uint8_t lacing[255];
-	int segments; // on the current page
-	int segment;  // the one being read
+	int segments;		 // on the current page
+	int segment;		 // the one being read
 	uint32_t in_segment; // bytes of it still unread
 	bool packet_over;
 	bool broken;
-	off_t skip; // bytes passed over but not yet seeked past: one seek per page
+	off_t skip;	   // bytes passed over but not yet seeked past: one seek per page
 	uint32_t left; // bytes of the value handed to `large` still unread
 };
 
-static uint32_t le32(const uint8_t *b) {
-	return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
-}
+static uint32_t le32(const uint8_t *b) { return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24); }
 
 static bool skip_flush(oggtags_value_t *r) {
 	if (r->skip && fseeko(r->f, r->skip, SEEK_CUR) != 0) {
@@ -134,8 +132,7 @@ size_t oggtags_value_read(oggtags_value_t *value, void *buf, size_t n) {
 static bool stream_find(oggtags_value_t *r, bool *opus) {
 	for (int n = 0; n < OGG_MAX_BOS_PAGES; n++) {
 		uint8_t h[OGG_HEADER_BYTES];
-		if (fread(h, 1, sizeof(h), r->f) != sizeof(h) || memcmp(h, "OggS", 4) != 0 ||
-			!(h[5] & OGG_HEADER_TYPE_BOS)) {
+		if (fread(h, 1, sizeof(h), r->f) != sizeof(h) || memcmp(h, "OggS", 4) != 0 || !(h[5] & OGG_HEADER_TYPE_BOS)) {
 			return false;
 		}
 		int segments = h[26];
@@ -172,8 +169,7 @@ static void skip_id3(FILE *f) {
 			fseeko(f, at, SEEK_SET);
 			return;
 		}
-		uint32_t size = ((uint32_t)(h[6] & 0x7F) << 21) | ((uint32_t)(h[7] & 0x7F) << 14) |
-						((uint32_t)(h[8] & 0x7F) << 7) | (uint32_t)(h[9] & 0x7F);
+		uint32_t size = ((uint32_t)(h[6] & 0x7F) << 21) | ((uint32_t)(h[7] & 0x7F) << 14) | ((uint32_t)(h[8] & 0x7F) << 7) | (uint32_t)(h[9] & 0x7F);
 		off_t footer = (h[3] >= 4 && (h[5] & 0x10)) ? 10 : 0;
 		if (fseeko(f, (off_t)size + footer, SEEK_CUR) != 0) {
 			return;
@@ -181,10 +177,7 @@ static void skip_id3(FILE *f) {
 	}
 }
 
-bool oggtags_key_is_picture(const char *key, size_t key_len) {
-	return (key_len == 22 && strncasecmp(key, "METADATA_BLOCK_PICTURE", 22) == 0) ||
-		   (key_len == 8 && strncasecmp(key, "COVERART", 8) == 0);
-}
+bool oggtags_key_is_picture(const char *key, size_t key_len) { return (key_len == 22 && strncasecmp(key, "METADATA_BLOCK_PICTURE", 22) == 0) || (key_len == 8 && strncasecmp(key, "COVERART", 8) == 0); }
 
 static bool read_le32(oggtags_value_t *r, uint32_t *out) {
 	uint8_t b[4];
@@ -195,10 +188,7 @@ static bool read_le32(oggtags_value_t *r, uint32_t *out) {
 	return true;
 }
 
-bool oggtags_walk(const char *path, size_t max_text, bool (*small)(void *user, const char *comment, size_t len),
-				  bool (*large)(void *user, const char *key, size_t key_len, uint32_t value_len,
-								oggtags_value_t *value),
-				  void *user) {
+bool oggtags_walk(const char *path, size_t max_text, bool (*small)(void *user, const char *comment, size_t len), bool (*large)(void *user, const char *key, size_t key_len, uint32_t value_len, oggtags_value_t *value), void *user) {
 	FILE *f = path ? fopen(path, "rb") : NULL;
 	if (!f) {
 		return false;
@@ -215,9 +205,7 @@ bool oggtags_walk(const char *path, size_t max_text, bool (*small)(void *user, c
 	uint8_t magic[8];
 	size_t magic_len = opus ? 8 : 7;
 	uint32_t vendor = 0, count = 0;
-	ok = ok && packet_read(&r, magic, magic_len) == magic_len &&
-		 memcmp(magic, opus ? "OpusTags" : "\x03vorbis", magic_len) == 0 && read_le32(&r, &vendor) &&
-		 packet_read(&r, NULL, vendor) == vendor && read_le32(&r, &count) && count <= OGG_MAX_COMMENTS;
+	ok = ok && packet_read(&r, magic, magic_len) == magic_len && memcmp(magic, opus ? "OpusTags" : "\x03vorbis", magic_len) == 0 && read_le32(&r, &vendor) && packet_read(&r, NULL, vendor) == vendor && read_le32(&r, &count) && count <= OGG_MAX_COMMENTS;
 
 	for (uint32_t i = 0; ok && i < count; i++) {
 		uint32_t len = 0;

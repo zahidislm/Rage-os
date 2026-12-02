@@ -18,11 +18,11 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#include "src/system/decode/growfile.h"
-#include "src/system/net/http.h"
-#include "src/system/device/sysserver.h"
-#include "src/system/core/utils.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
+#include "src/system/decode/growfile.h"
+#include "src/system/device/sysserver.h"
+#include "src/system/net/http.h"
 
 // The two sockets, and which side listens on each. See dlna.h.
 #define STREAMER_SOCKET "/data/dmr_streamer"

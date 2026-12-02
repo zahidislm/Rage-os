@@ -64,15 +64,12 @@ bool listacts_shuffle_all(void);
 // album's own page (`here_album`, an album value, or NULL) and show artist on
 // that artist's (`here_artist`). `subtitle` is shown under the title (NULL:
 // the artist). The strings are copied.
-void listacts_track_sheet(const char *path, const char *title, const char *artist, const char *subtitle,
-						  const char *here_album, const char *here_artist, const sx_sheet_item_t *extra,
-						  int extra_count);
+void listacts_track_sheet(const char *path, const char *title, const char *artist, const char *subtitle, const char *here_album, const char *here_artist, const sx_sheet_item_t *extra, int extra_count);
 
 // A record's sheet: play, shuffle, play next, add to the end, add to a
 // playlist, add to favourites, show artist -- then `extra`. `album_value` is
 // the album's value; `artist` its artist (shown and opened), or NULL.
-void listacts_album_sheet(const char *album_value, const char *artist, const char *subtitle,
-						  const sx_sheet_item_t *extra, int extra_count);
+void listacts_album_sheet(const char *album_value, const char *artist, const char *subtitle, const sx_sheet_item_t *extra, int extra_count);
 
 // Plays one record from its first track (`shuffled`: in a random order).
 void listacts_play_album(const char *album_value, bool shuffled);

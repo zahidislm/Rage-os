@@ -15,13 +15,13 @@
 // written there (see cover_load_player_images, cover_load_shared), so the page
 // that shows the picture does not work it out again every time it opens.
 typedef struct {
-	lv_image_dsc_t dsc;	 // hand this straight to lv_image_set_src()
+	lv_image_dsc_t dsc;			 // hand this straight to lv_image_set_src()
 	uint32_t display_generation; // nonzero after a complete pixel replacement
 	uint8_t *pixels;			 // pixel buffer referenced by dsc.data
-	bool has_tone;		 // the three below are filled in
-	uint32_t tone;		 // cover_page_tone() at COVER_PAGE_LIGHT_FROM: the sleeve's colour,
-	int16_t tone_luma;	 // its brightness as a whole,
-	bool tone_light;	 // and whether a page in it is a light one
+	bool has_tone;				 // the three below are filled in
+	uint32_t tone;				 // cover_page_tone() at COVER_PAGE_LIGHT_FROM: the sleeve's colour,
+	int16_t tone_luma;			 // its brightness as a whole,
+	bool tone_light;			 // and whether a page in it is a light one
 } cover_image_t;
 
 // Worker-safe. Call only after replacement pixels are fully ready.
@@ -63,8 +63,7 @@ bool cover_load_image_file(const char *path, int box_w, int box_h, cover_fit_t f
 
 // The same from encoded image bytes already in memory, for artwork that has
 // no file path of its own on disk.
-bool cover_load_image_memory(const void *data, size_t size, int box_w, int box_h, cover_fit_t fit,
-							 cover_image_t *out);
+bool cover_load_image_memory(const void *data, size_t size, int box_w, int box_h, cover_fit_t fit, cover_image_t *out);
 
 // What the artwork for this file IS, as one number, without decoding it.
 //
@@ -99,8 +98,7 @@ bool cover_picture_known(const char *filepath);
 // artwork is decoded once for both and the cover stored. Either output may be
 // skipped by passing NULL for its size. Returns false if the track has no
 // artwork at all, leaving both outputs zeroed.
-bool cover_load_player_images(const char *filepath, int cover_w, int cover_h, cover_image_t *cover_out,
-							  int backdrop_w, int backdrop_h, cover_image_t *backdrop_out);
+bool cover_load_player_images(const char *filepath, int cover_w, int cover_h, cover_image_t *cover_out, int backdrop_w, int backdrop_h, cover_image_t *backdrop_out);
 
 // Makes the player's cover of `filepath` at cover_w x cover_h and keeps it in
 // the thumbnail database, as cover_load_player_images() does, so that the
@@ -120,8 +118,7 @@ void cover_prefetch_player(const char *filepath, int cover_w, int cover_h);
 //
 // One decode feeds both. False when the file cannot be read or decoded, with
 // both outputs zeroed.
-bool cover_load_screensaver_images(const char *path, int w, int h, cover_image_t *image_out, int strip_w,
-								   int strip_h, cover_image_t *strip_out);
+bool cover_load_screensaver_images(const char *path, int w, int h, cover_image_t *image_out, int strip_w, int strip_h, cover_image_t *strip_out);
 
 // A blurred, dimmed copy of a picture already scaled and packed, the same size
 // as the original. What the sleeve turns into when the VU meters are opened

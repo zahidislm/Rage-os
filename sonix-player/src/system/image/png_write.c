@@ -183,8 +183,7 @@ static void stored_put(png_stream_t *st, const uint8_t *data, size_t len, size_t
 			size_t total = len + remaining;
 			size_t block = total < 65535 ? total : 65535;
 			bool final = block == total;
-			uint8_t head[5] = {(uint8_t)(final ? 1 : 0), (uint8_t)(block & 0xFF), (uint8_t)((block >> 8) & 0xFF),
-							   (uint8_t)(~block & 0xFF), (uint8_t)((~block >> 8) & 0xFF)};
+			uint8_t head[5] = {(uint8_t)(final ? 1 : 0), (uint8_t)(block & 0xFF), (uint8_t)((block >> 8) & 0xFF), (uint8_t)(~block & 0xFF), (uint8_t)((~block >> 8) & 0xFF)};
 			stream_put(st, head, 5);
 			st->stored_left = block;
 		}
@@ -233,7 +232,6 @@ static bool write_chunk(FILE *f, const char type[4], const uint8_t *data, size_t
 	put_be32(tail, crc);
 	return fwrite(tail, 1, 4, f) == 4;
 }
-
 
 bool png_write_rgb565(const char *path, const uint16_t *pixels, int width, int height) {
 	if (!path || !pixels || width <= 0 || height <= 0) {

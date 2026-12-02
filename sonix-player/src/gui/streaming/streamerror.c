@@ -25,8 +25,8 @@ typedef struct error_panel {
 	lv_obj_t *body;
 	lv_obj_t *actions;
 	struct error_panel *next;
-	lv_obj_t *mark;	 // "!" on the plaque
-	lv_obj_t *wifi;	 // or the Wi-Fi glyph, for "no network"
+	lv_obj_t *mark; // "!" on the plaque
+	lv_obj_t *wifi; // or the Wi-Fi glyph, for "no network"
 	lv_obj_t *title;
 	lv_obj_t *text;
 	lv_obj_t *button;
@@ -232,8 +232,7 @@ void streamerror_set_offline(lv_obj_t *panel, void (*open)(void)) {
 // The headline of each kind of trouble. In an array for the string extractor
 // (see radiopage.c STORED_EMPTY): the keys reach tr() through a variable.
 static const char *const HEADLINES[] = {
-	"stream_head_other",	  "stream_head_no_wifi", "stream_head_no_response", "stream_head_sign_in",
-	"stream_head_no_subscription", "stream_head_keys",	 "stream_head_server",		"stream_head_not_found",
+	"stream_head_other", "stream_head_no_wifi", "stream_head_no_response", "stream_head_sign_in", "stream_head_no_subscription", "stream_head_keys", "stream_head_server", "stream_head_not_found",
 };
 
 static const char *headline(stream_err_t cls) {
@@ -257,8 +256,7 @@ static const char *headline(stream_err_t cls) {
 	}
 }
 
-void streamerror_show(lv_obj_t *panel, stream_err_t cls, const char *text, void (*retry)(void),
-					  void (*sign_in)(void)) {
+void streamerror_show(lv_obj_t *panel, stream_err_t cls, const char *text, void (*retry)(void), void (*sign_in)(void)) {
 	panel_t *p = panel_of(panel);
 	if (!p) {
 		return;
@@ -277,8 +275,7 @@ void streamerror_show(lv_obj_t *panel, stream_err_t cls, const char *text, void 
 	// the trouble is at the other end, not in the player.
 	char reason[400];
 	if (cls == STREAM_ERR_NO_RESPONSE && p->service[0]) {
-		lv_snprintf(reason, sizeof(reason), tr(streamerr_online() ? "stream_why_no_response_online" : "stream_why_no_response"),
-					p->service, STREAM_UI_TIMEOUT_SECS);
+		lv_snprintf(reason, sizeof(reason), tr(streamerr_online() ? "stream_why_no_response_online" : "stream_why_no_response"), p->service, STREAM_UI_TIMEOUT_SECS);
 	} else {
 		snprintf(reason, sizeof(reason), "%s", text && text[0] ? text : tr(streamerr_key(cls)));
 	}

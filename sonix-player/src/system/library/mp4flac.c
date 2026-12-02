@@ -40,9 +40,7 @@
 // not a file worth opening. Same idea as JSON_MAX_DEPTH.
 #define MAX_DEPTH 16
 
-static uint32_t be32(const uint8_t *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
-}
+static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3]; }
 
 static uint64_t be64(const uint8_t *p) { return ((uint64_t)be32(p) << 32) | (uint64_t)be32(p + 4); }
 
@@ -136,8 +134,7 @@ static bool find_in_stsd(const uint8_t *data, size_t size, const char *name, box
 	size_t body_size;
 	while (walk_next(&w, &entry_name, &body, &body_size)) {
 		(void)entry_name;
-		if (body_size > AUDIO_ENTRY_HEADER &&
-			find_box(body + AUDIO_ENTRY_HEADER, body_size - AUDIO_ENTRY_HEADER, name, out, depth + 1)) {
+		if (body_size > AUDIO_ENTRY_HEADER && find_box(body + AUDIO_ENTRY_HEADER, body_size - AUDIO_ENTRY_HEADER, name, out, depth + 1)) {
 			return true;
 		}
 	}
@@ -173,7 +170,6 @@ static bool find_box(const uint8_t *data, size_t size, const char *name, box_t *
 	}
 	return false;
 }
-
 
 const char *mp4flac_extension_for(const char *codecs) {
 	// Plain "flac", but also "fLaC" and the dotted forms: the manifest field is

@@ -24,7 +24,6 @@
 // `src_w` and `src_h` report the picture's own size, before any reduction, and
 // may be NULL. They exist for the log: the output size alone cannot say whether
 // anything was reduced.
-uint8_t *jpeg_scaled_decode(const uint8_t *data, size_t size, int min_box, int *out_w, int *out_h,
-							int *src_w, int *src_h);
+uint8_t *jpeg_scaled_decode(const uint8_t *data, size_t size, int min_box, int *out_w, int *out_h, int *src_w, int *src_h);
 
 #endif /* JPEG_SCALED_H */

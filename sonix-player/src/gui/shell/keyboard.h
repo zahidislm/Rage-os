@@ -20,9 +20,7 @@ typedef struct keyboard_s keyboard_t;
 // overhang the top row). `field` is the textarea the keys type into.
 // `accept_icon` OR `accept_text` decides what the accent key shows: pass one
 // and leave the other NULL. `on_accept` is called when it is pressed.
-keyboard_t *keyboard_create(lv_obj_t *parent, int width, int height, lv_obj_t *field,
-							const lv_image_dsc_t *accept_icon, const char *accept_text, lv_event_cb_t on_accept,
-							void *user);
+keyboard_t *keyboard_create(lv_obj_t *parent, int width, int height, lv_obj_t *field, const lv_image_dsc_t *accept_icon, const char *accept_text, lv_event_cb_t on_accept, void *user);
 
 // The tray object itself (for aligning, moving to the foreground...).
 lv_obj_t *keyboard_obj(keyboard_t *kb);

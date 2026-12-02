@@ -130,8 +130,7 @@ const char *qobuzcache_dir(void);
 // FLAC because it is reversible, does not touch the audio, and is read
 // unaided by both metadata.c and the cover loader (which already finds an image
 // named after the track).
-void qobuzcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist,
-							   const char *album, const char *album_id, int track_number, const char *cover_url);
+void qobuzcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist, const char *album, const char *album_id, int track_number, const char *cover_url);
 
 // The Qobuz album id the track belongs to, read back from the sidecar. False if
 // the path is not from this cache or the sidecar does not say. Used by "Show

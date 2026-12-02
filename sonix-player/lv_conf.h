@@ -10,7 +10,7 @@
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565
 
 /* malloc, string and sprintf from the C library rather than LVGL's own. */
-#define LV_USE_STDLIB_MALLOC  LV_STDLIB_CLIB
+#define LV_USE_STDLIB_MALLOC LV_STDLIB_CLIB
 
 /* LVGL's assertions, off by default: its internal checks, and NULL pointers and
  * failed allocations caught where they happen, rather than running on with
@@ -27,7 +27,7 @@
 /* The player's log puts the time on every line (src/system/core/logging.c);
  * LVGL's own "(373.404, +373404)" would only repeat it. */
 #define LV_LOG_USE_TIMESTAMP 0
-#define LV_USE_STDLIB_STRING  LV_STDLIB_CLIB
+#define LV_USE_STDLIB_STRING LV_STDLIB_CLIB
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_CLIB
 
 /* LVGL's public functions check their arguments -- NULL pointers, indexes,
@@ -46,16 +46,16 @@
 /* Declared by hand rather than through LV_FONT_DECLARE, which would add
  * `const`: the objects are filled in at startup by fonts_init(). Keep this
  * list in step with src/gui/fonts/fonts.h: same symbols, same types. */
-#define LV_FONT_CUSTOM_DECLARE                                                                                         \
-	extern lv_font_t font_ui_14;                                                                                       \
-	extern lv_font_t font_ui_16;                                                                                       \
-	extern lv_font_t font_ui_18;                                                                                       \
-	extern lv_font_t font_ui_20;                                                                                       \
-	extern lv_font_t font_ui_22;                                                                                       \
-	extern lv_font_t font_ui_24;                                                                                       \
-	extern lv_font_t font_ui_24_bold;                                                                                  \
-	extern lv_font_t font_ui_26;                                                                                       \
-	extern lv_font_t font_ui_28;                                                                                       \
+#define LV_FONT_CUSTOM_DECLARE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \
+	extern lv_font_t font_ui_14;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_16;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_18;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_20;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_22;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_24;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_24_bold;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  \
+	extern lv_font_t font_ui_26;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
+	extern lv_font_t font_ui_28;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
 	extern lv_font_t font_ui_32;
 
 /* Used by every widget that does not ask for a specific font. */
@@ -173,14 +173,14 @@
 /* The display and input drivers: SDL in the simulator, framebuffer and evdev
  * on the device. */
 #ifdef HOST_BUILD
-  #define LV_USE_SDL 1
-  #define LV_SDL_INCLUDE_PATH <SDL2/SDL.h>
-  #define LV_USE_LINUX_FBDEV 0
-  #define LV_USE_EVDEV 0
+#define LV_USE_SDL 1
+#define LV_SDL_INCLUDE_PATH <SDL2/SDL.h>
+#define LV_USE_LINUX_FBDEV 0
+#define LV_USE_EVDEV 0
 #else
-  #define LV_USE_SDL 0
-  #define LV_USE_LINUX_FBDEV 1
-  #define LV_USE_EVDEV 1
+#define LV_USE_SDL 0
+#define LV_USE_LINUX_FBDEV 1
+#define LV_USE_EVDEV 1
 #endif
 
 #endif /* LV_CONF_H */

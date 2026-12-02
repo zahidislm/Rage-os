@@ -121,9 +121,7 @@ static void work_set(work_t *w, size_t i, const char *album, int disc, int track
 	w->track[i] = clamp16(track);
 }
 
-static void place_cb(size_t index, const char *album, int disc, int track, void *user) {
-	work_set(user, index, album, disc, track);
-}
+static void place_cb(size_t index, const char *album, int disc, int track, void *user) { work_set(user, index, album, disc, track); }
 
 // ---------------------------------------------------------------------------
 // the album ranks
@@ -140,8 +138,7 @@ static int rank_cmp(const void *a, const void *b) {
 
 // ---------------------------------------------------------------------------
 
-void folderorder_places(const char *folder, const char *const *names, size_t count, bool read_tags,
-						folder_place_t *out) {
+void folderorder_places(const char *folder, const char *const *names, size_t count, bool read_tags, folder_place_t *out) {
 	if (!out || count == 0) {
 		return;
 	}

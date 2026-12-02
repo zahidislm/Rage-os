@@ -29,11 +29,7 @@ static long sys3(long n, long a, long b, long c) {
 	register long r6 __asm__("$6") = c;
 	register long r7 __asm__("$7");
 	register long r2 __asm__("$2");
-	__asm__ __volatile__("addu $2, $0, %2\n\tsyscall"
-						 : "=&r"(r2), "=r"(r7)
-						 : "ir"(n), "r"(r4), "r"(r5), "r"(r6)
-						 : "$1", "$3", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "hi",
-						   "lo", "memory");
+	__asm__ __volatile__("addu $2, $0, %2\n\tsyscall" : "=&r"(r2), "=r"(r7) : "ir"(n), "r"(r4), "r"(r5), "r"(r6) : "$1", "$3", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "hi", "lo", "memory");
 	return r7 && r2 > 0 ? -r2 : r2;
 }
 
@@ -43,11 +39,7 @@ static long sys4(long n, long a, long b, long c, long d) {
 	register long r6 __asm__("$6") = c;
 	register long r7 __asm__("$7") = d;
 	register long r2 __asm__("$2");
-	__asm__ __volatile__("addu $2, $0, %2\n\tsyscall"
-						 : "=&r"(r2), "+r"(r7)
-						 : "ir"(n), "r"(r4), "r"(r5), "r"(r6)
-						 : "$1", "$3", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "hi",
-						   "lo", "memory");
+	__asm__ __volatile__("addu $2, $0, %2\n\tsyscall" : "=&r"(r2), "+r"(r7) : "ir"(n), "r"(r4), "r"(r5), "r"(r6) : "$1", "$3", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "$25", "hi", "lo", "memory");
 	return r7 && r2 > 0 ? -r2 : r2;
 }
 
@@ -70,9 +62,7 @@ static void say_num(unsigned v) {
 	say(buf + i);
 }
 
-static void run(const char *path, char **argv, char **envp) {
-	sys3(__NR_execve, (long)path, (long)argv, (long)envp);
-}
+static void run(const char *path, char **argv, char **envp) { sys3(__NR_execve, (long)path, (long)argv, (long)envp); }
 
 __attribute__((noreturn, used)) void launch_main(long *sp) {
 	int argc = (int)sp[0];

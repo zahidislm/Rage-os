@@ -29,8 +29,7 @@ typedef struct {
 // name) inside `folder`. `read_tags` allows opening files the index does not
 // hold; without it they are looked up in what an earlier call read and are
 // otherwise left unknown. Every out[i] is written.
-void folderorder_places(const char *folder, const char *const *names, size_t count, bool read_tags,
-						folder_place_t *out);
+void folderorder_places(const char *folder, const char *const *names, size_t count, bool read_tags, folder_place_t *out);
 
 // Two places in record order: by album, disc, then track, and every known
 // place before every unknown one. 0 when the places do not decide -- two

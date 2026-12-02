@@ -47,9 +47,7 @@ lv_obj_t *filespage_screen;
 // finger was on when it lifted, and for a swipe-back that is the row the swipe
 // began on, so a tap handler has to ignore a click that closed a drag. Same
 // guard the browser, the media lists and the grid pages use.
-static bool gesture_not_tap(void) {
-	return player_sheet_drag_active() || switcher_back_drag_active() || coverflow_drag_active();
-}
+static bool gesture_not_tap(void) { return player_sheet_drag_active() || switcher_back_drag_active() || coverflow_drag_active(); }
 
 // How deep the page will follow a path, and how many entries it will list from
 // one folder. Both are limits against a pathological card rather than against
@@ -86,17 +84,17 @@ static void entry_art(lv_obj_t *parent, const lv_image_dsc_t *source, const char
 }
 
 typedef struct {
-	char *name;	 // in the pool
+	char *name; // in the pool
 	bool dir;
 } entry_t;
 
-static char root_path[PATH_MAX_LEN];  // the card, which is as far up as this goes
-static char path[PATH_MAX_LEN];		  // the folder on screen
+static char root_path[PATH_MAX_LEN]; // the card, which is as far up as this goes
+static char path[PATH_MAX_LEN];		 // the folder on screen
 
 static entry_t *entries;
 static int entry_count;
-static int entries_built;  // how many rows are on the list
-static int skipped;		   // entries the cap left out
+static int entries_built; // how many rows are on the list
+static int skipped;		  // entries the cap left out
 
 // Set while rebuild() is pulling the list apart and putting it back.
 //
@@ -110,7 +108,6 @@ static bool rebuilding;
 static lv_obj_t *file_list;
 static lv_obj_t *empty_label;
 static lv_obj_t *title_label;
-
 
 // The name dialog, in the shape the playlist page uses: a full-screen layer
 // with the field at the top and the shared keyboard at the bottom.
@@ -149,8 +146,8 @@ typedef enum {
 } op_t;
 
 static op_t pending_op;
-static char op_source[PATH_MAX_LEN + NAME_MAX + 2];	 // what is being moved or copied
-static char op_target[PATH_MAX_LEN + NAME_MAX + 2];	 // where it is going, name and all
+static char op_source[PATH_MAX_LEN + NAME_MAX + 2]; // what is being moved or copied
+static char op_target[PATH_MAX_LEN + NAME_MAX + 2]; // where it is going, name and all
 static bool op_ok;
 static int op_error;
 static fileop_request_t op_request;
@@ -200,9 +197,7 @@ static bool ext_in(const char *ext, const char *const *list) {
 	return false;
 }
 
-static const char *const EXT_AUDIO[] = {"iso", "dff", "dsf", "dts", "ape", "flac", "aif", "aiff", "wav",
-										"m4a", "aac", "mp2", "mp3", "ogg", "oga", "wma", "opus", "dsd",
-										"wv",  "mpc", "tak", "tta", NULL};
+static const char *const EXT_AUDIO[] = {"iso", "dff", "dsf", "dts", "ape", "flac", "aif", "aiff", "wav", "m4a", "aac", "mp2", "mp3", "ogg", "oga", "wma", "opus", "dsd", "wv", "mpc", "tak", "tta", NULL};
 static const char *const EXT_AUDIOBOOK[] = {"m4b", "aa", "aax", NULL};
 static const char *const EXT_PLAYLIST[] = {"m3u", "m3u8", "cue", NULL};
 static const char *const EXT_IMAGE[] = {"bmp", "png", "jpg", "jpeg", "gif", "webp", NULL};
@@ -241,8 +236,7 @@ static const lv_image_dsc_t *glyph_for(const entry_t *entry) {
 // folder of eight hundred tracks from being eight hundred stats.
 static bool ext_is_known(const char *name) {
 	const char *ext = ext_of(name);
-	return ext[0] && (ext_in(ext, EXT_AUDIO) || ext_in(ext, EXT_AUDIOBOOK) || ext_in(ext, EXT_PLAYLIST) ||
-					  ext_in(ext, EXT_IMAGE) || ext_in(ext, EXT_TEXT) || ext_in(ext, EXT_FIRMWARE));
+	return ext[0] && (ext_in(ext, EXT_AUDIO) || ext_in(ext, EXT_AUDIOBOOK) || ext_in(ext, EXT_PLAYLIST) || ext_in(ext, EXT_IMAGE) || ext_in(ext, EXT_TEXT) || ext_in(ext, EXT_FIRMWARE));
 }
 
 // The player's own way of putting a size on screen, the same one the transfer
@@ -297,10 +291,7 @@ static int entry_cmp(const void *a, const void *b) {
 }
 
 // Visibility only: recursive copy/move/delete must still include hidden children.
-static bool service_hidden(const char *name) {
-	return !config_get_int("files", "show_service", 0) &&
-		(name[0] == '.' || playlist_is_junk_name(name));
-}
+static bool service_hidden(const char *name) { return !config_get_int("files", "show_service", 0) && (name[0] == '.' || playlist_is_junk_name(name)); }
 
 static void read_folder(void) {
 	entries_free();
@@ -843,9 +834,7 @@ static void newdir_btn_cb(lv_event_t *e) {
 // A name that would step outside the folder on screen, or overwrite the parent,
 // is not a name: everything here joins `path` with a slash, and a '/' in the
 // middle of that is a path and not a file name.
-static bool name_is_usable(const char *name) {
-	return name[0] && strcmp(name, ".") != 0 && strcmp(name, "..") != 0 && strchr(name, '/') == NULL;
-}
+static bool name_is_usable(const char *name) { return name[0] && strcmp(name, ".") != 0 && strcmp(name, "..") != 0 && strchr(name, '/') == NULL; }
 
 static void name_accept_cb(lv_event_t *e) {
 	(void)e;
@@ -1100,10 +1089,7 @@ static bool back_guard(void) {
 	return true;
 }
 
-static bool back_guard_peek(void) {
-	return (name_layer && !lv_obj_is_hidden(name_layer)) ||
-		   (pick_layer && !lv_obj_is_hidden(pick_layer)) || strcmp(path, root_path) != 0;
-}
+static bool back_guard_peek(void) { return (name_layer && !lv_obj_is_hidden(name_layer)) || (pick_layer && !lv_obj_is_hidden(pick_layer)) || strcmp(path, root_path) != 0; }
 
 static void service_toggle(void *unused) {
 	(void)unused;
@@ -1112,10 +1098,10 @@ static void service_toggle(void *unused) {
 	rebuild();
 }
 static void view_menu_cb(lv_event_t *e) {
-	if (gesture_not_tap()) return;
+	if (gesture_not_tap())
+		return;
 	(void)e;
-	sx_sheet_item_t item = {.label = tr("files_show_service"), .icon = &icon_menu_settings,
-		.checked = config_get_int("files", "show_service", 0) != 0, .action = service_toggle};
+	sx_sheet_item_t item = {.label = tr("files_show_service"), .icon = &icon_menu_settings, .checked = config_get_int("files", "show_service", 0) != 0, .action = service_toggle};
 	sx_sheet_menu(tr("file_explorer"), NULL, &item, 1);
 }
 

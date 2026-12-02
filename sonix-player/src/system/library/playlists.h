@@ -1,9 +1,9 @@
 #ifndef PLAYLISTS_H
 #define PLAYLISTS_H
 
+#include "src/system/library/library.h"
 #include <stdbool.h>
 #include <stddef.h>
-#include "src/system/library/library.h"
 
 // User playlists.
 //
@@ -58,8 +58,7 @@ bool playlists_track_row(const char *track_path, library_playlist_row_t *row);
 // The name and artist a track is listed under: the index's, else the file's
 // tags, else the file name for the title. The artist may come back empty, the
 // title does not. Reads the card, so not on the GUI thread for many tracks.
-void playlists_track_names(const char *track_path, char *title, size_t title_size, char *artist,
-						   size_t artist_size);
+void playlists_track_names(const char *track_path, char *title, size_t title_size, char *artist, size_t artist_size);
 
 // Reads a playlist. `paths_out` receives the resolved paths; `titles_out` and
 // `artists_out` (either may be NULL) receive the name each row should show,
@@ -130,10 +129,10 @@ enum PlaylistLocation {
 };
 
 typedef struct {
-	char name[201]; // what it would be called: the file name, without extension
-	char path[512]; // the file itself
+	char name[201];							 // what it would be called: the file name, without extension
+	char path[512];							 // the file itself
 	enum PlaylistLocation playlist_location; // a backup, rather than a loose file at the root
-	bool exists; // a playlist already answers to `name`: importing replaces it
+	bool exists;							 // a playlist already answers to `name`: importing replaces it
 } playlists_candidate_t;
 
 // Fills `out` with at most `max` importable playlists, by name. Returns how

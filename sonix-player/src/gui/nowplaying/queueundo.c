@@ -5,8 +5,8 @@
 
 #include "src/gui/nowplaying/player.h"
 #include "src/gui/nowplaying/trackmenu.h"
-#include "src/gui/shell/sx_toast.h"
 #include "src/gui/shell/gui.h"
+#include "src/gui/shell/sx_toast.h"
 #include "src/system/core/lang.h"
 #include "src/system/playback/device_state.h"
 #include "src/system/playback/playlist.h"
@@ -98,8 +98,7 @@ int queue_undo_add_paths(const char *const *paths, int count, playlist_queue_whe
 	queue_undo_begin();
 	int queued = 0;
 	if (paths && count > 0) {
-		queued = snap ? playlist_queue_paths(paths, count, where)
-					  : playlist_queue_paths_undoable(paths, count, where, &added);
+		queued = snap ? playlist_queue_paths(paths, count, where) : playlist_queue_paths_undoable(paths, count, where, &added);
 	}
 	if (queued <= 0) {
 		queue_undo_cancel();
@@ -107,8 +106,7 @@ int queue_undo_add_paths(const char *const *paths, int count, playlist_queue_whe
 		// reason worth more than "could not": it is already where it would go.
 		char playing[512];
 		int at = playlist_current_index();
-		if (where == PLAYLIST_QUEUE_NEXT && count == 1 && paths && paths[0] && at >= 0 &&
-			playlist_path_at(at, playing, sizeof(playing)) && strcmp(playing, paths[0]) == 0) {
+		if (where == PLAYLIST_QUEUE_NEXT && count == 1 && paths && paths[0] && at >= 0 && playlist_path_at(at, playing, sizeof(playing)) && strcmp(playing, paths[0]) == 0) {
 			sx_toast(tr("queue_already_playing"));
 		} else {
 			gui_notify_popup("playlist_cannot_add_the_tracks");

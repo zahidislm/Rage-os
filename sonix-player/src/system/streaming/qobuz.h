@@ -35,9 +35,9 @@
 // ---------------------------------------------------------------------------
 
 typedef enum {
-	QOBUZ_FORMAT_MP3 = 5,	  // MP3 320 kbps
-	QOBUZ_FORMAT_CD = 6,	  // FLAC 16 bit / 44.1 kHz
-	QOBUZ_FORMAT_HIRES96 = 7, // FLAC up to 24/96
+	QOBUZ_FORMAT_MP3 = 5,		// MP3 320 kbps
+	QOBUZ_FORMAT_CD = 6,		// FLAC 16 bit / 44.1 kHz
+	QOBUZ_FORMAT_HIRES96 = 7,	// FLAC up to 24/96
 	QOBUZ_FORMAT_HIRES192 = 27, // FLAC up to 24/192
 } qobuz_format_t;
 
@@ -71,7 +71,7 @@ typedef struct {
 	char album[QOBUZ_TITLE_MAX];
 	char album_id[40]; // to reopen the album the track comes from
 	char cover[QOBUZ_URL_MAX];
-	int duration;			   // seconds
+	int duration; // seconds
 	int track_number;
 	bool hires;
 	bool streamable; // false = present but not playable on this subscription

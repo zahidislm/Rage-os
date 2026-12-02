@@ -114,7 +114,8 @@ static void follow(lv_obj_t *obj, follow_kind_t kind) {
 void sx_frame_reserve_bottom(lv_obj_t *scroller) {
 	bool fresh = scroller && !find_follower(scroller);
 	follow(scroller, FOLLOW_RESERVE);
-	if (fresh && find_follower(scroller)) lv_obj_add_event_cb(scroller, scroller_scroll_cb, LV_EVENT_SCROLL, NULL);
+	if (fresh && find_follower(scroller))
+		lv_obj_add_event_cb(scroller, scroller_scroll_cb, LV_EVENT_SCROLL, NULL);
 }
 
 void sx_frame_lift(lv_obj_t *obj) { follow(obj, FOLLOW_LIFT); }
@@ -190,8 +191,7 @@ static bool reaches_bottom(lv_obj_t *obj, int32_t parent_h) {
 	if (align == LV_ALIGN_BOTTOM_MID || align == LV_ALIGN_BOTTOM_LEFT || align == LV_ALIGN_BOTTOM_RIGHT) {
 		return y >= -2;
 	}
-	if (align == LV_ALIGN_DEFAULT || align == LV_ALIGN_TOP_LEFT || align == LV_ALIGN_TOP_MID ||
-		align == LV_ALIGN_TOP_RIGHT) {
+	if (align == LV_ALIGN_DEFAULT || align == LV_ALIGN_TOP_LEFT || align == LV_ALIGN_TOP_MID || align == LV_ALIGN_TOP_RIGHT) {
 		return y + h >= parent_h - 2;
 	}
 	return false;
@@ -205,10 +205,8 @@ static void treat(lv_obj_t *parent, int32_t parent_h, int depth) {
 			continue;
 		}
 		lv_align_t align = lv_obj_get_style_align(child, LV_PART_MAIN);
-		bool bottom_aligned =
-			align == LV_ALIGN_BOTTOM_MID || align == LV_ALIGN_BOTTOM_LEFT || align == LV_ALIGN_BOTTOM_RIGHT;
-		if (lv_obj_is_scrollable(child) && (lv_obj_get_scroll_dir(child) & LV_DIR_VER) &&
-			reaches_bottom(child, parent_h)) {
+		bool bottom_aligned = align == LV_ALIGN_BOTTOM_MID || align == LV_ALIGN_BOTTOM_LEFT || align == LV_ALIGN_BOTTOM_RIGHT;
+		if (lv_obj_is_scrollable(child) && (lv_obj_get_scroll_dir(child) & LV_DIR_VER) && reaches_bottom(child, parent_h)) {
 			sx_frame_reserve_bottom(child);
 			continue;
 		}

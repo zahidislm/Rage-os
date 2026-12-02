@@ -33,9 +33,9 @@ dsd_file_t *dsd_open(const char *path);
 void dsd_close(dsd_file_t *d);
 
 int dsd_channels(const dsd_file_t *d);
-uint32_t dsd_rate(const dsd_file_t *d);	   // the DSD rate itself (2822400, ...)
-int dsd_multiple(const dsd_file_t *d);	   // 64, 128 or 256
-int dsd_output_rate(const dsd_file_t *d);  // what comes out of dsd_read(): the DSD rate over 16
+uint32_t dsd_rate(const dsd_file_t *d);			// the DSD rate itself (2822400, ...)
+int dsd_multiple(const dsd_file_t *d);			// 64, 128 or 256
+int dsd_output_rate(const dsd_file_t *d);		// what comes out of dsd_read(): the DSD rate over 16
 uint64_t dsd_total_frames(const dsd_file_t *d); // in output frames
 
 // From the next read on, PCM at 176.4 kHz instead of DoP: dsd_output_rate()

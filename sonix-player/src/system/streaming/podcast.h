@@ -52,7 +52,7 @@ typedef struct {
 	char author[PODCAST_AUTHOR_MAX];
 	char image[PODCAST_URL_MAX];
 	char url[PODCAST_FEED_URL_MAX]; // the RSS feed; "" when not known
-	int episode_count;				 // 0 when the catalogue does not say
+	int episode_count;				// 0 when the catalogue does not say
 } podcast_feed_t;
 
 typedef struct {

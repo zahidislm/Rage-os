@@ -25,9 +25,7 @@ void toast_error(const char *text) { sx_toast_glyph(&icon_circle_alert_small, TO
 
 void toast_plain(const char *text) { sx_toast(text ? tr(text) : ""); }
 
-void toast_glyph(const lv_image_dsc_t *glyph, const char *text) {
-	sx_toast_glyph(glyph, TOAST_GREEN, text ? tr(text) : "");
-}
+void toast_glyph(const lv_image_dsc_t *glyph, const char *text) { sx_toast_glyph(glyph, TOAST_GREEN, text ? tr(text) : ""); }
 
 void toast_busy(const char *text) { sx_toast_busy(text ? tr(text) : "", false); }
 

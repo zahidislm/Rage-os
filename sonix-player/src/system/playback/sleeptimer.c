@@ -1,8 +1,8 @@
 #include "sleeptimer.h"
 
-#include <time.h>
-#include <stdatomic.h>
 #include "src/system/core/config.h"
+#include <stdatomic.h>
+#include <time.h>
 
 #define SLEEP_MAX_MINUTES (23 * 60 + 59)
 
@@ -40,7 +40,8 @@ void sleeptimer_init(void) {
 		const char *sections[] = {"player", "audiobook", "podcast"};
 		for (int i = 0; i < 3; i++) {
 			int value = clamp(config_get_int(sections[i], "sleep_minutes", 0));
-			if (!minutes) minutes = value;
+			if (!minutes)
+				minutes = value;
 			if (value && config_get_int(sections[i], "sleep_timer", 0)) {
 				minutes = value;
 				enabled = true;
@@ -55,15 +56,18 @@ void sleeptimer_init(void) {
 bool sleeptimer_enabled(sleeptimer_kind_t kind) { return valid(kind) && enabled; }
 int sleeptimer_minutes(sleeptimer_kind_t kind) { return valid(kind) ? minutes : 0; }
 void sleeptimer_set_enabled(sleeptimer_kind_t kind, bool on) {
-	if (!valid(kind) || enabled == on) return;
+	if (!valid(kind) || enabled == on)
+		return;
 	enabled = on;
 	restart();
 	save();
 }
 void sleeptimer_set_minutes(sleeptimer_kind_t kind, int value) {
-	if (!valid(kind)) return;
+	if (!valid(kind))
+		return;
 	value = clamp(value);
-	if (value == minutes) return;
+	if (value == minutes)
+		return;
 	minutes = value;
 	restart();
 	save();
@@ -74,18 +78,21 @@ void sleeptimer_start(int value) {
 	minutes = value;
 	enabled = value > 0;
 	restart();
-	if (changed) save();
+	if (changed)
+		save();
 }
 void sleeptimer_note_playing(sleeptimer_kind_t kind) {
 	playing = valid(kind);
 	// Pause, track and source changes preserve the deadline. Only an explicit
 	// new duration restarts it; an armed timer starts at the next playback.
-	if (playing && !counting && enabled && minutes > 0) restart();
+	if (playing && !counting && enabled && minutes > 0)
+		restart();
 }
 bool sleeptimer_running(sleeptimer_kind_t kind) { return valid(kind) && counting; }
 bool sleeptimer_any_running(void) { return counting; }
 bool sleeptimer_expired(sleeptimer_kind_t kind) {
-	if (!valid(kind) || !counting || now_ms() < deadline_ms) return false;
+	if (!valid(kind) || !counting || now_ms() < deadline_ms)
+		return false;
 	atomic_fetch_add_explicit(&expiration_serial, 1, memory_order_relaxed);
 	counting = enabled = false;
 	deadline_ms = 0;
@@ -93,7 +100,8 @@ bool sleeptimer_expired(sleeptimer_kind_t kind) {
 	return true;
 }
 int sleeptimer_remaining(sleeptimer_kind_t kind) {
-	if (!valid(kind) || !counting) return 0;
+	if (!valid(kind) || !counting)
+		return 0;
 	long long left = deadline_ms - now_ms();
 	return left > 0 ? (int)((left + 999) / 1000) : 0;
 }

@@ -21,8 +21,7 @@ static void sha1_block(sha1_ctx *c, const unsigned char *p) {
 	// The first sixteen are the block's bytes, big-endian as the standard
 	// requires; the other sixty-four are derived from those.
 	for (int i = 0; i < 16; i++) {
-		w[i] = ((uint32_t)p[i * 4] << 24) | ((uint32_t)p[i * 4 + 1] << 16) | ((uint32_t)p[i * 4 + 2] << 8) |
-			   (uint32_t)p[i * 4 + 3];
+		w[i] = ((uint32_t)p[i * 4] << 24) | ((uint32_t)p[i * 4 + 1] << 16) | ((uint32_t)p[i * 4 + 2] << 8) | (uint32_t)p[i * 4 + 3];
 	}
 	for (int i = 16; i < 80; i++) {
 		w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);

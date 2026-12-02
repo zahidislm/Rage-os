@@ -338,9 +338,7 @@ int podcastcard_shows(podcastcard_show_t *out, int max) {
 	return count;
 }
 
-const char *podcastcard_show_name(const podcastcard_show_t *show) {
-	return show->name[0] ? show->name : tr("podcast_other_episodes");
-}
+const char *podcastcard_show_name(const podcastcard_show_t *show) { return show->name[0] ? show->name : tr("podcast_other_episodes"); }
 
 int podcastcard_count_for_title(const char *title) {
 	char root[512];
@@ -425,10 +423,10 @@ static void show_player(void) {
 // ---------------------------------------------------------------------------
 
 typedef struct {
-	char *path;		  // on the card: the file. NULL for an episode of the catalogue
-	char *title;	  // on the card: the title shown, which the titles thread fills in
-	int item;		  // of the catalogue: its place in podcastpage_feed_episode(); -1 on the card
-	long long id;	  // of the catalogue: the episode's id
+	char *path;	  // on the card: the file. NULL for an episode of the catalogue
+	char *title;  // on the card: the title shown, which the titles thread fills in
+	int item;	  // of the catalogue: its place in podcastpage_feed_episode(); -1 on the card
+	long long id; // of the catalogue: the episode's id
 	time_t when;
 	double position;
 	double duration;
@@ -461,7 +459,7 @@ typedef struct {
 	lv_obj_t *menu_btn;
 	lv_obj_t *mark; // while choosing, in the status's place: the tick on a chosen row,
 	lv_obj_t *ring; // and an empty ring on the others
-	int index; // into shown[]; -1 for none, -2 to force a rebind
+	int index;		// into shown[]; -1 for none, -2 to force a rebind
 } ep_row_t;
 
 // One of the two pages: the same widgets and the same rules, filled from the
@@ -474,7 +472,7 @@ typedef struct {
 	lv_obj_t *hero_cover;
 	lv_obj_t *hero_author; // the catalogue's: who makes it
 	lv_obj_t *hero_counts; // how many episodes
-	lv_obj_t *hero_left; // the card's: how many, or how long, still to hear
+	lv_obj_t *hero_left;   // the card's: how many, or how long, still to hear
 	lv_obj_t *resume_btn;
 	lv_obj_t *online_row; // the card's: the same podcast in the catalogue
 	lv_obj_t *filter_pills[3];
@@ -518,10 +516,8 @@ static episode_t feed_episodes[FEED_MAX_EPISODES];
 static int feed_shown[FEED_MAX_EPISODES];
 static uint8_t feed_chosen[FEED_MAX_EPISODES];
 
-static page_t card_page = {
-	.feed = false, .episodes = card_episodes, .capacity = CARD_MAX_EPISODES, .shown = card_shown, .chosen = card_chosen};
-static page_t feed_page = {
-	.feed = true, .episodes = feed_episodes, .capacity = FEED_MAX_EPISODES, .shown = feed_shown, .chosen = feed_chosen};
+static page_t card_page = {.feed = false, .episodes = card_episodes, .capacity = CARD_MAX_EPISODES, .shown = card_shown, .chosen = card_chosen};
+static page_t feed_page = {.feed = true, .episodes = feed_episodes, .capacity = FEED_MAX_EPISODES, .shown = feed_shown, .chosen = feed_chosen};
 
 // The podcast each page is showing.
 static podcastcard_show_t open_show;
@@ -683,8 +679,7 @@ static void feed_state_cb(const podcaststate_t *state, void *user) {
 	if (state->episode_id <= 0) {
 		return;
 	}
-	if (!state->played && state->position > RESUME_MIN_SECONDS &&
-		(!p->has_resume || state->touched > p->resume.touched)) {
+	if (!state->played && state->position > RESUME_MIN_SECONDS && (!p->has_resume || state->touched > p->resume.touched)) {
 		p->resume = *state;
 		p->has_resume = true;
 	}
@@ -864,10 +859,7 @@ static void titles_start(void) {
 // ---------------------------------------------------------------------------
 
 static void format_date(time_t when, char *out, size_t size) {
-	static const char *const MONTHS[12] = {"podcast_january", "podcast_february", "podcast_march",
-										   "podcast_april",	  "podcast_may",	  "podcast_june",
-										   "podcast_july",	  "podcast_august",	  "podcast_september",
-										   "podcast_october", "podcast_november", "podcast_december"};
+	static const char *const MONTHS[12] = {"podcast_january", "podcast_february", "podcast_march", "podcast_april", "podcast_may", "podcast_june", "podcast_july", "podcast_august", "podcast_september", "podcast_october", "podcast_november", "podcast_december"};
 	struct tm tm_when;
 	if (when <= 0 || !localtime_r(&when, &tm_when)) {
 		out[0] = '\0';
@@ -1440,8 +1432,7 @@ static void play_next_cb(void *user) {
 	// a copy further down moves up rather than playing twice -- written down
 	// once, and said in a toast with "Undo" like every other change to it.
 	char path[512] = "";
-	bool ok = menu_page->feed ? podcastpage_feed_path(e->item, path, sizeof(path))
-							  : (e->path && snprintf(path, sizeof(path), "%s", e->path) > 0);
+	bool ok = menu_page->feed ? podcastpage_feed_path(e->item, path, sizeof(path)) : (e->path && snprintf(path, sizeof(path), "%s", e->path) > 0);
 	if (!ok) {
 		toast_error(tr("playlist_cannot_add_the_tracks"));
 		return;
@@ -2019,7 +2010,6 @@ static void build_rows(page_t *p, int width) {
 		lv_obj_add_style(dots, &sx_style_icon2, 0);
 		lv_obj_set_style_image_recolor_opa(dots, LV_OPA_COVER, 0);
 		lv_obj_center(dots);
-
 
 		row->index = -1;
 	}

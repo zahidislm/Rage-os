@@ -547,11 +547,12 @@ podcastpair_result_t podcastpair_publish(const podcastpair_io_t *io, const char 
 		mutation_end();
 	}
 	goto done;
-rollback: {
-	bool published = false;
-	podcastpair_result_t recovered = recover_one(io, marker, &published, true);
-	result = recovered == PODCASTPAIR_OK ? (published ? PODCASTPAIR_OK : PODCASTPAIR_FAILED) : recovered;
-}
+rollback:
+	{
+		bool published = false;
+		podcastpair_result_t recovered = recover_one(io, marker, &published, true);
+		result = recovered == PODCASTPAIR_OK ? (published ? PODCASTPAIR_OK : PODCASTPAIR_FAILED) : recovered;
+	}
 done:
 	if (!reserved)
 		podcastpair_release(io->user);

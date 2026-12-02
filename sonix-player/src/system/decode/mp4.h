@@ -2,8 +2,8 @@
 #define MP4_H
 
 #include <stdbool.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 // An MP4/M4A/M4B reader: the container an audiobook comes in.
 //

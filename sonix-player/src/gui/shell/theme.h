@@ -8,16 +8,16 @@
 // The handful of colours the whole UI is built from. Two presets (dark and
 // light) live in theme.c; everything on screen pulls from the active one.
 typedef struct {
-	lv_color_t screen_bg;	   // page background
-	lv_color_t surface;		   // list rows, cards
+	lv_color_t screen_bg;		// page background
+	lv_color_t surface;			// list rows, cards
 	lv_color_t surface_pressed; // the same, while a finger is on it
-	lv_color_t panel;		   // status bar and the player's control block
-	lv_color_t cover_bg;	   // behind the artwork, when a track has none
+	lv_color_t panel;			// status bar and the player's control block
+	lv_color_t cover_bg;		// behind the artwork, when a track has none
 	lv_color_t text_primary;
 	lv_color_t text_secondary;
-	lv_color_t accent;		   // the colour of active things: the cover's, or a preset
-	lv_color_t accent_text;	   // readable foreground, distinct from the action fill
-	lv_color_t on_accent;	   // text and glyphs on an accent fill (white, except on a pale accent)
+	lv_color_t accent;		// the colour of active things: the cover's, or a preset
+	lv_color_t accent_text; // readable foreground, distinct from the action fill
+	lv_color_t on_accent;	// text and glyphs on an accent fill (white, except on a pale accent)
 	bool dark;
 } theme_palette_t;
 

@@ -1333,7 +1333,7 @@ struct playlist_snapshot {
 	char **paths;	// the appended entries' paths, `appended` of them
 	uint8_t *flags; // their "play next" marks
 	uint8_t *indexed_flags;
-	size_t *order;	// entry_count of them
+	size_t *order; // entry_count of them
 	size_t entry_count;
 	size_t pos;
 	bool custom;

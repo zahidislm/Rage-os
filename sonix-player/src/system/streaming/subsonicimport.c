@@ -47,8 +47,7 @@ static const char *key_value(const char *line, char *key, size_t size) {
 	return eq;
 }
 
-static cardimport_result_t validate(const char lines[][CARDIMPORT_LINE_MAX], int count, char *message,
-									size_t message_size) {
+static cardimport_result_t validate(const char lines[][CARDIMPORT_LINE_MAX], int count, char *message, size_t message_size) {
 	const char *server = NULL, *user = NULL, *password = NULL;
 	int pairs = 0;
 	for (int i = 0; i < count; i++) {

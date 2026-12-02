@@ -16,8 +16,8 @@
 #include "wavpackdec.h"
 
 #include <fcntl.h>
-#include <math.h>
 #include <limits.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2021,8 +2021,7 @@ decoder_t *decoder_open_info(const char *filepath, decode_format_t format) {
 // Calculate its average once at open, never from a still-growing cache or on
 // the UI poll path. CUE opens reach this before narrowing the track duration.
 static int complete_file_bitrate(const char *filepath, int rate, uint64_t frames, bool growing) {
-	if (growing || rate <= 0 || frames == UINT64_MAX || frames <= (unsigned)rate / 2 ||
-		growfile_is_growing(filepath))
+	if (growing || rate <= 0 || frames == UINT64_MAX || frames <= (unsigned)rate / 2 || growfile_is_growing(filepath))
 		return 0;
 	struct stat info;
 	if (stat(filepath, &info) != 0 || !S_ISREG(info.st_mode) || info.st_size <= 0)

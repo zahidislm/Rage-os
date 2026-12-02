@@ -2,8 +2,8 @@
 
 #include "http.h"
 
-#include "src/system/net/tls.h"
 #include "src/system/core/lang.h"
+#include "src/system/net/tls.h"
 
 #include <stdarg.h>
 
@@ -62,9 +62,7 @@ static bool carries_header(const char *headers, const char *name) {
 	return false;
 }
 
-static void clear_last_error(void) {
-	last_error[0] = '\0';
-}
+static void clear_last_error(void) { last_error[0] = '\0'; }
 
 static void set_last_error(const char *fmt, ...) {
 	va_list ap;
@@ -73,9 +71,7 @@ static void set_last_error(const char *fmt, ...) {
 	va_end(ap);
 }
 
-const char *http_last_error(void) {
-	return last_error[0] ? last_error : NULL;
-}
+const char *http_last_error(void) { return last_error[0] ? last_error : NULL; }
 
 // ---------------------------------------------------------------------------
 // What became of the last request, for the caller to classify
@@ -104,9 +100,7 @@ static void outcome_begin(const char *host, const char *path) {
 	outcome.path[len] = '\0';
 }
 
-static void outcome_fail(http_fail_t fail) {
-	outcome.fail = fail;
-}
+static void outcome_fail(http_fail_t fail) { outcome.fail = fail; }
 
 void http_last_outcome(http_outcome_t *out) {
 	if (out) {
@@ -114,9 +108,7 @@ void http_last_outcome(http_outcome_t *out) {
 	}
 }
 
-void http_forget_outcome(void) {
-	memset(&outcome, 0, sizeof(outcome));
-}
+void http_forget_outcome(void) { memset(&outcome, 0, sizeof(outcome)); }
 
 // The ceiling on this thread's API timeouts; see http_set_thread_timeout_cap().
 static __thread int timeout_cap;
@@ -124,15 +116,11 @@ static __thread size_t body_cap;
 
 void http_set_thread_body_cap(size_t bytes) { body_cap = bytes; }
 
-void http_set_thread_timeout_cap(int secs) {
-	timeout_cap = secs > 0 ? secs : 0;
-}
+void http_set_thread_timeout_cap(int secs) { timeout_cap = secs > 0 ? secs : 0; }
 
 // The length of `path` up to its query, for the log lines below: the query is
 // where tokens travel.
-static int path_shown(const char *path) {
-	return (int)strcspn(path, "?");
-}
+static int path_shown(const char *path) { return (int)strcspn(path, "?"); }
 
 // ---------------------------------------------------------------------------
 // URL handling
@@ -206,8 +194,7 @@ char *http_url_encode(const char *in, char *out, size_t out_size) {
 	size_t o = 0;
 	for (size_t i = 0; in && in[i] && o + 4 < out_size; i++) {
 		unsigned char c = (unsigned char)in[i];
-		bool safe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' ||
-					c == '_' || c == '.' || c == '~';
+		bool safe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '~';
 		if (safe) {
 			out[o++] = (char)c;
 		} else {
@@ -382,8 +369,7 @@ static bool conn_open(conn_t *c, const url_t *u, int timeout_secs, char *err, si
 
 	c->fd = connect_to(u->host, u->port, timeout_secs);
 	if (c->fd < 0) {
-		fprintf(stderr, "http: cannot reach %s:%d (%s)\n", u->host, u->port,
-				http_last_error() ? http_last_error() : "?");
+		fprintf(stderr, "http: cannot reach %s:%d (%s)\n", u->host, u->port, http_last_error() ? http_last_error() : "?");
 		return false;
 	}
 
@@ -414,8 +400,7 @@ static bool conn_open(conn_t *c, const url_t *u, int timeout_secs, char *err, si
 // way to put it back on the socket.
 //
 // Returns the status code, or -1.
-static int read_headers(conn_t *c, char *headers, size_t headers_size, char *body, size_t body_size,
-						int *body_len) {
+static int read_headers(conn_t *c, char *headers, size_t headers_size, char *body, size_t body_size, int *body_len) {
 	size_t used = 0;
 	*body_len = 0;
 
@@ -734,9 +719,7 @@ static void host_header_value(const url_t *u, char *out, size_t size) {
 
 // One request/response, no redirect handling. `location` is filled when the
 // status is a redirect.
-static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *out_len, size_t limit,
-					 int timeout_secs, int *status_out, char *location, size_t location_size, char *err,
-					 size_t err_size) {
+static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *out_len, size_t limit, int timeout_secs, int *status_out, char *location, size_t location_size, char *err, size_t err_size) {
 	const char *method = req->method && req->method[0] ? req->method : "GET";
 	const char *extra_headers = req->extra_headers;
 	bool want_error_body = req->want_error_body;
@@ -767,10 +750,7 @@ static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *
 	char body_headers[128];
 	body_headers[0] = '\0';
 	if (req->body) {
-		snprintf(body_headers, sizeof(body_headers), "Content-Type: %s\r\nContent-Length: %zu\r\n",
-				 req->content_type && req->content_type[0] ? req->content_type
-														   : "application/x-www-form-urlencoded",
-				 body_len);
+		snprintf(body_headers, sizeof(body_headers), "Content-Type: %s\r\nContent-Length: %zu\r\n", req->content_type && req->content_type[0] ? req->content_type : "application/x-www-form-urlencoded", body_len);
 	}
 
 	char request[4096];
@@ -784,10 +764,7 @@ static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *
 					 "%s"
 					 "%s"
 					 "\r\n",
-					 method, u->path, host_header,
-					 carries_header(extra_headers, "User-Agent") ? "" : "User-Agent: " HTTP_USER_AGENT "\r\n",
-					 carries_header(extra_headers, "Accept") ? "" : "Accept: */*\r\n", body_headers,
-					 extra_headers ? extra_headers : "");
+					 method, u->path, host_header, carries_header(extra_headers, "User-Agent") ? "" : "User-Agent: " HTTP_USER_AGENT "\r\n", carries_header(extra_headers, "Accept") ? "" : "Accept: */*\r\n", body_headers, extra_headers ? extra_headers : "");
 	// Compare the length against the buffer, not just against zero: snprintf
 	// truncates but returns what it would have written, so an over-long
 	// request would put bytes from past the end of the stack on the wire. It
@@ -842,8 +819,7 @@ static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *
 	body_t body = {.limit = limit};
 
 	char encoding[64];
-	bool chunked = header_value(headers, "Transfer-Encoding", encoding, sizeof(encoding)) &&
-				   strcasestr(encoding, "chunked") != NULL;
+	bool chunked = header_value(headers, "Transfer-Encoding", encoding, sizeof(encoding)) && strcasestr(encoding, "chunked") != NULL;
 
 	if (chunked) {
 		source_t src = {.conn = &conn, .lead = lead, .lead_len = (size_t)lead_len, .lead_pos = 0};
@@ -907,18 +883,14 @@ static bool get_once(const url_t *u, const http_req_t *req, char **out, size_t *
 	return true;
 }
 
-bool http_get(const char *url, char **out, size_t *out_len, size_t limit, int timeout_secs) {
-	return http_get_ex(url, NULL, false, out, out_len, limit, timeout_secs, NULL);
-}
+bool http_get(const char *url, char **out, size_t *out_len, size_t limit, int timeout_secs) { return http_get_ex(url, NULL, false, out, out_len, limit, timeout_secs, NULL); }
 
-bool http_get_ex(const char *url, const char *extra_headers, bool want_error_body, char **out, size_t *out_len,
-				 size_t limit, int timeout_secs, int *status_out) {
+bool http_get_ex(const char *url, const char *extra_headers, bool want_error_body, char **out, size_t *out_len, size_t limit, int timeout_secs, int *status_out) {
 	http_req_t req = {.extra_headers = extra_headers, .want_error_body = want_error_body};
 	return http_request(url, &req, out, out_len, limit, timeout_secs, status_out);
 }
 
-bool http_request(const char *url, const http_req_t *req, char **out, size_t *out_len, size_t limit, int timeout_secs,
-				  int *status_out) {
+bool http_request(const char *url, const http_req_t *req, char **out, size_t *out_len, size_t limit, int timeout_secs, int *status_out) {
 	static const http_req_t plain_get;
 	if (!req) {
 		req = &plain_get;
@@ -956,8 +928,7 @@ bool http_request(const char *url, const http_req_t *req, char **out, size_t *ou
 		int status = 0;
 		char location[2048] = "";
 		char err[192] = "";
-		bool ok = get_once(&u, &hop_req, out, out_len, limit, timeout_secs, &status, location, sizeof(location), err,
-						   sizeof(err));
+		bool ok = get_once(&u, &hop_req, out, out_len, limit, timeout_secs, &status, location, sizeof(location), err, sizeof(err));
 		if (status_out) {
 			*status_out = status;
 		}
@@ -978,8 +949,7 @@ bool http_request(const char *url, const http_req_t *req, char **out, size_t *ou
 		// POST with its body to an address that just said "look elsewhere"
 		// can, at worst, write it twice. 307 and 308 exist to mean "repeat it
 		// as-is", so they change nothing here.
-		if (status == 303 || ((status == 301 || status == 302) && hop_req.method &&
-							  strcmp(hop_req.method, "GET") != 0 && strcmp(hop_req.method, "HEAD") != 0)) {
+		if (status == 303 || ((status == 301 || status == 302) && hop_req.method && strcmp(hop_req.method, "GET") != 0 && strcmp(hop_req.method, "HEAD") != 0)) {
 			hop_req.method = "GET";
 			hop_req.body = NULL;
 			hop_req.body_len = 0;
@@ -1094,8 +1064,7 @@ static bool stream_open_once(http_stream_t *st, const char *url, long range_from
 			}
 		}
 		if (first != range_from) {
-			fprintf(stderr, "http: %s%.*s -> 206 for \"%s\", wanted %ld-\n", u.host, path_shown(u.path), u.path, cr,
-					range_from);
+			fprintf(stderr, "http: %s%.*s -> 206 for \"%s\", wanted %ld-\n", u.host, path_shown(u.path), u.path, cr, range_from);
 			conn_close(&conn);
 			return false;
 		}
@@ -1115,13 +1084,9 @@ static bool stream_open_once(http_stream_t *st, const char *url, long range_from
 	// does not end), a downloaded file does: this is what turns an endless
 	// spinner into a progress bar.
 	char length_text[32];
-	st->content_length = header_value(headers, "Content-Length", length_text, sizeof(length_text))
-							 ? strtol(length_text, NULL, 10)
-							 : 0;
+	st->content_length = header_value(headers, "Content-Length", length_text, sizeof(length_text)) ? strtol(length_text, NULL, 10) : 0;
 	st->range_start = range_start;
-	st->total_length = range_total > 0 ? range_total
-					   : st->content_length > 0 ? range_start + st->content_length
-												: 0;
+	st->total_length = range_total > 0 ? range_total : st->content_length > 0 ? range_start + st->content_length : 0;
 
 	header_value(headers, "icy-name", st->icy_name, sizeof(st->icy_name));
 	header_value(headers, "icy-genre", st->icy_genre, sizeof(st->icy_genre));

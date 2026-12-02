@@ -111,10 +111,10 @@ typedef struct {
 
 // The five orders the player understands, in the order the phone cycles them.
 typedef enum {
-	SONIXLINK_MODE_NORMAL = 0,	 // play through the queue and stop
-	SONIXLINK_MODE_REPEAT_ALL,	 // loop the queue
-	SONIXLINK_MODE_REPEAT_ONE,	 // loop this track
-	SONIXLINK_MODE_SHUFFLE,		 // random, once through
+	SONIXLINK_MODE_NORMAL = 0,	   // play through the queue and stop
+	SONIXLINK_MODE_REPEAT_ALL,	   // loop the queue
+	SONIXLINK_MODE_REPEAT_ONE,	   // loop this track
+	SONIXLINK_MODE_SHUFFLE,		   // random, once through
 	SONIXLINK_MODE_SHUFFLE_REPEAT, // the same random order, over and over
 } sonixlink_mode_t;
 
@@ -126,12 +126,12 @@ typedef enum {
 	SONIXLINK_CMD_STOP,
 	SONIXLINK_CMD_NEXT,
 	SONIXLINK_CMD_PREV,
-	SONIXLINK_CMD_SEEK,		// arg: seconds from the start
-	SONIXLINK_CMD_VOLUME,	// arg: 0..100
-	SONIXLINK_CMD_MODE,		// arg: sonixlink_mode_t
+	SONIXLINK_CMD_SEEK,		 // arg: seconds from the start
+	SONIXLINK_CMD_VOLUME,	 // arg: 0..100
+	SONIXLINK_CMD_MODE,		 // arg: sonixlink_mode_t
 	SONIXLINK_CMD_PLAY_PATH, // the track in the command's own `path`
 	SONIXLINK_CMD_SCAN,
-	SONIXLINK_CMD_FAVOURITE, // arg: 1 star, 0 unstar, -1 toggle; `path` says which
+	SONIXLINK_CMD_FAVOURITE,   // arg: 1 star, 0 unstar, -1 toggle; `path` says which
 	SONIXLINK_CMD_QUEUE_INDEX, // arg: entry of the current queue to jump to
 
 	// The circle-play menu on a list: `list` and `value` say which, `arg` how
@@ -231,8 +231,7 @@ void sonixlink_set_thumbs_path(const char *path);
 // `paths` holds `count` entries starting at queue position `first`. `total` is
 // how long the queue really is, `position` where playback sits in it and
 // `revision` playlist_revision() when the window was read.
-void sonixlink_publish_queue(int total, int position, int first, const char *const *paths, int count,
-							 unsigned revision);
+void sonixlink_publish_queue(int total, int position, int first, const char *const *paths, int count, unsigned revision);
 
 // The start of the stretch the phone asked for last, or -1 when it has asked
 // for none since the queue last changed.

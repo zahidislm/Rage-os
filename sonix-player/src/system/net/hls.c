@@ -8,8 +8,8 @@
 #include <strings.h>
 #include <unistd.h>
 
-#include "src/system/net/http.h"
 #include "src/system/core/lang.h"
+#include "src/system/net/http.h"
 
 // Manifest size cap. A live playlist lists five or six segments, so a few
 // hundred bytes; 256 KB is a ceiling no honest manifest comes near and one
@@ -134,8 +134,7 @@ bool hls_text_looks_like(const char *text, size_t len) {
 	}
 	// A leading byte order mark happens, and a manifest that starts with one is
 	// still a manifest.
-	if (len >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB &&
-		(unsigned char)text[2] == 0xBF) {
+	if (len >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) {
 		text += 3;
 		len -= 3;
 	}
@@ -273,7 +272,7 @@ bool hls_pick_variant(const char *text, const char *base, int max_kbps, char *ou
 // Which stream types yield something this player can decode.
 static bool ts_type_supported(int stream_type) {
 	return stream_type == 0x03 || stream_type == 0x04 || // MP3 (MPEG-1/2 audio)
-		   stream_type == 0x0F || stream_type == 0x11;	// AAC in ADTS / LATM
+		   stream_type == 0x0F || stream_type == 0x11;	 // AAC in ADTS / LATM
 }
 
 // Program association table: gives the PID the program map sits on.
@@ -335,8 +334,7 @@ static bool parse_pmt(const unsigned char *payload, int len, int *pid_out, int *
 	return false;
 }
 
-int hls_ts_extract(const unsigned char *seg, int seg_len, unsigned char *out, int out_size, int *pid,
-				   int *stream_type) {
+int hls_ts_extract(const unsigned char *seg, int seg_len, unsigned char *out, int out_size, int *pid, int *stream_type) {
 	if (!seg || seg_len < TS_PACKET || !out || out_size <= 0 || !pid || !stream_type) {
 		return -1;
 	}
@@ -439,8 +437,7 @@ static int skip_id3(const unsigned char *data, int len) {
 	int off = 0;
 	while (off + 10 <= len && data[off] == 'I' && data[off + 1] == 'D' && data[off + 2] == '3') {
 		// The size is syncsafe: seven bits per byte.
-		int size = ((data[off + 6] & 0x7F) << 21) | ((data[off + 7] & 0x7F) << 14) | ((data[off + 8] & 0x7F) << 7) |
-				   (data[off + 9] & 0x7F);
+		int size = ((data[off + 6] & 0x7F) << 21) | ((data[off + 7] & 0x7F) << 14) | ((data[off + 8] & 0x7F) << 7) | (data[off + 9] & 0x7F);
 		int step = 10 + size;
 		if (step <= 0 || off + step > len) {
 			break;
@@ -559,8 +556,7 @@ static int fetch_new_segments(hls_t *h, int max_segments) {
 		int elementary_len = raw_len;
 		unsigned char *scratch = NULL;
 
-		if (raw_len >= 8 && (memcmp(raw + 4, "ftyp", 4) == 0 || memcmp(raw + 4, "styp", 4) == 0 ||
-							 memcmp(raw + 4, "moof", 4) == 0)) {
+		if (raw_len >= 8 && (memcmp(raw + 4, "ftyp", 4) == 0 || memcmp(raw + 4, "styp", 4) == 0 || memcmp(raw + 4, "moof", 4) == 0)) {
 			fprintf(stderr, "hls: this segment is fMP4, which we cannot unwrap\n");
 			free(body);
 			return taken > 0 ? taken : -2;
@@ -698,8 +694,7 @@ hls_t *hls_open(const char *url, char *why, size_t why_size) {
 	int got = fetch_new_segments(h, PREFETCH_SEGMENTS);
 	if (got == -2) {
 		if (why && why_size) {
-			snprintf(why, why_size, "%s",
-					 tr("hls_mp4_unsupported"));
+			snprintf(why, why_size, "%s", tr("hls_mp4_unsupported"));
 		}
 		hls_close(h);
 		return NULL;

@@ -51,8 +51,7 @@ bool podcastdl_exists(const podcast_episode_t *episode, const char *feed_title);
 // starting nothing, when a download is already running, there is no admitted
 // card, the path is invalid or the worker cannot start. Directory/network/write
 // failures after start are reported by podcastdl_state().
-bool podcastdl_start(const podcast_episode_t *episode, const char *feed_title, const char *feed_author,
-					 const char *feed_image);
+bool podcastdl_start(const podcast_episode_t *episode, const char *feed_title, const char *feed_author, const char *feed_image);
 
 // True when `path` is inside the Podcast folder.
 bool podcastdl_owns(const char *path);

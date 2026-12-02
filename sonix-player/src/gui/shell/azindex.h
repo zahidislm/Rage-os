@@ -24,8 +24,7 @@ typedef struct azindex azindex_t;
 // Builds the strip and the big letter on `screen`, both hidden. `jumped` is
 // called after every jump, for a windowed list that has to bind its rows
 // again; NULL when the list needs nothing.
-azindex_t *azindex_create(lv_obj_t *screen, gui_config_t *cfg, lv_obj_t *list, int row_pitch,
-						  void (*jumped)(void));
+azindex_t *azindex_create(lv_obj_t *screen, gui_config_t *cfg, lv_obj_t *list, int row_pitch, void (*jumped)(void));
 
 // Where each bucket's rows start, -1 for a bucket with none, in the order the
 // buckets run from '#' to past Z. `descending` turns the strip round to match a

@@ -4,9 +4,9 @@
 
 #include "src/gui/shell/gui.h"
 #include "src/system/core/config.h"
-#include "src/system/image/png_write.h"
 #include "src/system/device/power.h"
 #include "src/system/device/system.h"
+#include "src/system/image/png_write.h"
 
 #include <errno.h>
 #include <pthread.h>
@@ -150,9 +150,7 @@ done:
 
 #define FLASH_FADE_MS 240
 
-static void flash_opa_cb(void *var, int32_t value) {
-	lv_obj_set_style_bg_opa((lv_obj_t *)var, (lv_opa_t)value, 0);
-}
+static void flash_opa_cb(void *var, int32_t value) { lv_obj_set_style_bg_opa((lv_obj_t *)var, (lv_opa_t)value, 0); }
 
 static void flash_done_cb(lv_anim_t *a) { lv_obj_delete((lv_obj_t *)a->var); }
 

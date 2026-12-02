@@ -64,9 +64,7 @@ static const char *next_keyword(const char *s, char *out, size_t size) {
 // known keyword is dropped, so a file genuinely called "my album WAVE.flac"
 // loses its last word but "song.wav" does not lose its name.
 static bool is_file_type_word(const char *word) {
-	static const char *types[] = {"WAVE", "MP3", "AIFF", "BINARY", "MOTOROLA",
-								  "FLAC", "APE", "WV", "OGG", "VORBIS", "AAC",
-								  "MP4", "M4A", "OPUS"};
+	static const char *types[] = {"WAVE", "MP3", "AIFF", "BINARY", "MOTOROLA", "FLAC", "APE", "WV", "OGG", "VORBIS", "AAC", "MP4", "M4A", "OPUS"};
 	for (size_t i = 0; i < sizeof(types) / sizeof(types[0]); i++) {
 		if (strcasecmp(word, types[i]) == 0) {
 			return true;
@@ -203,8 +201,7 @@ static bool match_in_dir(const char *dir, const char *name, char *out, size_t si
 // `dir` for a file with the same name before the dot, ignoring case, and one
 // of the extensions below, the earlier ones first.
 static bool match_other_extension(const char *dir, const char *name, char *out, size_t size) {
-	static const char *const EXTS[] = {".flac", ".wav", ".wv", ".ape", ".m4a", ".alac", ".aif", ".aiff",
-									   ".mp3", ".ogg", ".opus", ".dsf", ".dff"};
+	static const char *const EXTS[] = {".flac", ".wav", ".wv", ".ape", ".m4a", ".alac", ".aif", ".aiff", ".mp3", ".ogg", ".opus", ".dsf", ".dff"};
 	const char *dot = strrchr(name, '.');
 	size_t stem = dot ? (size_t)(dot - name) : strlen(name);
 	if (stem == 0) {
@@ -222,8 +219,7 @@ static bool match_other_extension(const char *dir, const char *name, char *out, 
 			continue;
 		}
 		for (int i = 0; i < (int)(sizeof(EXTS) / sizeof(EXTS[0])); i++) {
-			if (strcasecmp(de->d_name + stem, EXTS[i]) == 0 && (best < 0 || i < best) &&
-				strlen(de->d_name) < sizeof(found)) {
+			if (strcasecmp(de->d_name + stem, EXTS[i]) == 0 && (best < 0 || i < best) && strlen(de->d_name) < sizeof(found)) {
 				best = i;
 				snprintf(found, sizeof(found), "%s", de->d_name);
 				break;
@@ -366,15 +362,13 @@ static void parse_rem(const char *args, cue_sheet_t *out) {
 // fragments. Four seconds is the Red Book minimum for a CD track.
 #define WAV_MIN_TRACK_MS 4000
 
-static uint32_t le32(const uint8_t *p) {
-	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
+static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 
 static uint16_t le16(const uint8_t *p) { return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8)); }
 
 typedef struct {
-	uint32_t id;	   // the cue point's own name, which the labels refer to
-	uint64_t frame;	   // where it sits, in frames from the start of the audio
+	uint32_t id;	// the cue point's own name, which the labels refer to
+	uint64_t frame; // where it sits, in frames from the start of the audio
 	char label[160];
 } wav_marker_t;
 
@@ -388,8 +382,7 @@ static int marker_cmp(const void *a, const void *b) {
 }
 
 // Reads the "cue " points and their labels. Returns how many were kept.
-static int wav_read_markers(FILE *f, wav_marker_t *marks, int max_marks, uint32_t *rate_out,
-							uint64_t *total_frames_out) {
+static int wav_read_markers(FILE *f, wav_marker_t *marks, int max_marks, uint32_t *rate_out, uint64_t *total_frames_out) {
 	uint8_t header[12];
 	if (fread(header, 1, sizeof(header), f) != sizeof(header)) {
 		return 0;
@@ -526,8 +519,7 @@ static bool is_wav_name(const char *path) {
 		return false;
 	}
 	size_t len = strlen(path);
-	return (len > 4 && strcasecmp(path + len - 4, ".wav") == 0) ||
-		   (len > 5 && strcasecmp(path + len - 5, ".wave") == 0);
+	return (len > 4 && strcasecmp(path + len - 4, ".wav") == 0) || (len > 5 && strcasecmp(path + len - 5, ".wave") == 0);
 }
 
 static bool cue_parse_wav(const char *wav_path, cue_sheet_t *out) {

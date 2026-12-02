@@ -5,17 +5,17 @@
 
 #include <arpa/inet.h>
 #include <dirent.h>
-#include <limits.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <ifaddrs.h>
+#include <limits.h>
 #include <net/if.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <pthread.h>
-#include <stdio.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -24,16 +24,16 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "src/system/library/albumart.h"
-#include "src/system/image/art_shrink.h"
 #include "src/system/core/config.h"
+#include "src/system/image/art_shrink.h"
+#include "src/system/library/albumart.h"
 #include "src/system/library/cue.h"
 #include "src/system/library/folderorder.h"
 #include "src/system/playback/playlist.h"
 // SQLite is vendored: this header, not the system's.
+#include "src/system/core/utils.h"
 #include "src/system/db/sqlite3.h"
 #include "src/system/device/sysinfo.h"
-#include "src/system/core/utils.h"
 #include "src/system/net/wifi.h"
 
 // ---------------------------------------------------------------------------
@@ -134,8 +134,7 @@ static uint32_t now_ms(void) {
 // The public face
 // ---------------------------------------------------------------------------
 
-static void push_command_list(sonixlink_command_kind_t kind, int arg, const char *path, int list,
-							  const char *value) {
+static void push_command_list(sonixlink_command_kind_t kind, int arg, const char *path, int list, const char *value) {
 	pthread_mutex_lock(&lock);
 	if (queue_count < CMD_QUEUE_LEN) {
 		sonixlink_command_t *slot = &queue[(queue_head + queue_count) % CMD_QUEUE_LEN];
@@ -159,8 +158,7 @@ static void push_command_list(sonixlink_command_kind_t kind, int arg, const char
 
 // A command carrying a selection: `paths` (owned from here on, freed when the
 // command cannot be queued) and the list or playlist it is about.
-static void push_command_paths(sonixlink_command_kind_t kind, int arg, char *paths, int path_count,
-							   const char *value) {
+static void push_command_paths(sonixlink_command_kind_t kind, int arg, char *paths, int path_count, const char *value) {
 	pthread_mutex_lock(&lock);
 	if (queue_count < CMD_QUEUE_LEN) {
 		sonixlink_command_t *slot = &queue[(queue_head + queue_count) % CMD_QUEUE_LEN];
@@ -188,9 +186,7 @@ void sonixlink_command_free(sonixlink_command_t *cmd) {
 	cmd->path_count = 0;
 }
 
-static void push_command_path(sonixlink_command_kind_t kind, int arg, const char *path) {
-	push_command_list(kind, arg, path, SONIXLINK_LIST_ALL, NULL);
-}
+static void push_command_path(sonixlink_command_kind_t kind, int arg, const char *path) { push_command_list(kind, arg, path, SONIXLINK_LIST_ALL, NULL); }
 
 static void push_command(sonixlink_command_kind_t kind, int arg) { push_command_path(kind, arg, NULL); }
 
@@ -216,8 +212,7 @@ void sonixlink_take_path(char *out, size_t out_size) {
 	pthread_mutex_unlock(&lock);
 }
 
-void sonixlink_publish_queue(int total, int position, int first, const char *const *paths, int count,
-							 unsigned revision) {
+void sonixlink_publish_queue(int total, int position, int first, const char *const *paths, int count, unsigned revision) {
 	if (count < 0) {
 		count = 0;
 	}
@@ -546,9 +541,7 @@ typedef struct {
 
 static client_t clients[MAX_CLIENTS];
 
-static const char *connection_header(const client_t *c) {
-	return c->persistent ? "Connection: keep-alive\r\n\r\n" : "Connection: close\r\n\r\n";
-}
+static const char *connection_header(const client_t *c) { return c->persistent ? "Connection: keep-alive\r\n\r\n" : "Connection: close\r\n\r\n"; }
 
 // A reply has gone out whole: a persistent link waits for its next request, any
 // other connection is closed.
@@ -618,9 +611,7 @@ static void reply_json(client_t *c, buf_t *json) {
 	buf_free(json);
 }
 
-static void reply_status(client_t *c, const char *status, const char *message) {
-	reply_raw(c, status, "text/plain; charset=utf-8", message, strlen(message));
-}
+static void reply_status(client_t *c, const char *status, const char *message) { reply_raw(c, status, "text/plain; charset=utf-8", message, strlen(message)); }
 
 // ---------------------------------------------------------------------------
 // The routes
@@ -769,8 +760,7 @@ static bool hash_index(const char *path, uint64_t *out) {
 	sqlite3_busy_timeout(db, 1000);
 
 	static const char *const TABLES[] = {
-		"MEDIA_TABLE", "ALBUM_TABLE", "ALBUM_GROUP_TABLE", "ARTIST_TABLE",
-		"ALBUM_ARTIST_TABLE", "GENRE_TABLE", "ARTIST_LINK", "ALBUM_ARTIST_LINK", "GENRE_LINK",
+		"MEDIA_TABLE", "ALBUM_TABLE", "ALBUM_GROUP_TABLE", "ARTIST_TABLE", "ALBUM_ARTIST_TABLE", "GENRE_TABLE", "ARTIST_LINK", "ALBUM_ARTIST_LINK", "GENRE_LINK",
 	};
 	uint64_t total = FNV_OFFSET;
 	bool ok = true;
@@ -787,9 +777,7 @@ static bool hash_index(const char *path, uint64_t *out) {
 	// The playlists: one table each, found by name. The name goes into the
 	// hash too, so renaming a playlist counts.
 	sqlite3_stmt *names = NULL;
-	if (sqlite3_prepare_v2(db,
-						   "SELECT name FROM sqlite_master WHERE type='table' AND substr(name,1,4)='M3U_' ORDER BY name",
-						   -1, &names, NULL) == SQLITE_OK) {
+	if (sqlite3_prepare_v2(db, "SELECT name FROM sqlite_master WHERE type='table' AND substr(name,1,4)='M3U_' ORDER BY name", -1, &names, NULL) == SQLITE_OK) {
 		while (sqlite3_step(names) == SQLITE_ROW) {
 			const char *name = (const char *)sqlite3_column_text(names, 0);
 			if (!name || strchr(name, '"')) {
@@ -840,8 +828,7 @@ typedef struct {
 static fingerprint_t index_print, thumbs_print;
 
 // The fingerprint of a file, as 16 hex digits, or "" when it cannot be had.
-static const char *fingerprint(fingerprint_t *cache, const char *path, long size, long mtime,
-							   bool (*hash)(const char *, uint64_t *)) {
+static const char *fingerprint(fingerprint_t *cache, const char *path, long size, long mtime, bool (*hash)(const char *, uint64_t *)) {
 	if (strcmp(cache->path, path) == 0 && cache->size == size && cache->mtime == mtime && cache->text[0]) {
 		return cache->text;
 	}
@@ -862,11 +849,7 @@ static const char *fingerprint(fingerprint_t *cache, const char *path, long size
 }
 
 // How the player orders its lists, as a JSON field (with its trailing comma).
-static void buf_sort_field(buf_t *j, const sonixlink_state_t *s) {
-	buf_fmt(j, "\"sort\":{\"desc\":%u,\"added\":%u,\"artist_by_album\":%s,\"favourites_reversed\":%s},",
-			s->sort_desc, s->sort_added, s->artist_by_album ? "true" : "false",
-			s->favourites_reversed ? "true" : "false");
-}
+static void buf_sort_field(buf_t *j, const sonixlink_state_t *s) { buf_fmt(j, "\"sort\":{\"desc\":%u,\"added\":%u,\"artist_by_album\":%s,\"favourites_reversed\":%s},", s->sort_desc, s->sort_added, s->artist_by_album ? "true" : "false", s->favourites_reversed ? "true" : "false"); }
 
 static void route_info(client_t *c) {
 	sonixlink_state_t s;
@@ -909,8 +892,7 @@ static void route_info(client_t *c) {
 		covers_mtime = (long)cst.st_mtime;
 	}
 	if (have_covers) {
-		buf_json_field(&j, "covers_hash", fingerprint(&thumbs_print, thumbs, covers_size, covers_mtime, hash_thumbs),
-					   true);
+		buf_json_field(&j, "covers_hash", fingerprint(&thumbs_print, thumbs, covers_size, covers_mtime, hash_thumbs), true);
 	}
 	buf_json_field(&j, "accent", s.accent[0] ? s.accent : "#3584e4", true);
 	buf_fmt(&j, "\"covers_available\":%s,", have_covers ? "true" : "false");
@@ -940,13 +922,10 @@ static void route_state(client_t *c) {
 	buf_fmt(&j, "\"favourite\":%s,", s.favourite ? "true" : "false");
 	buf_json_field(&j, "accent", s.accent[0] ? s.accent : "#3584e4", true);
 	buf_sort_field(&j, &s);
-	buf_fmt(&j, "\"queue_position\":%d,\"queue_count\":%d,\"queue_revision\":%u,", s.queue_position, s.queue_count,
-			s.queue_revision);
+	buf_fmt(&j, "\"queue_position\":%d,\"queue_count\":%d,\"queue_revision\":%u,", s.queue_position, s.queue_count, s.queue_revision);
 	buf_fmt(&j, "\"display_position\":%d,\"display_count\":%d,", s.display_position, s.display_count);
-	buf_fmt(&j, "\"favourites_revision\":%u,\"playlists_revision\":%u,", s.favourites_revision,
-			s.playlists_revision);
-	buf_fmt(&j, "\"scanning\":%s,\"scan_count\":%u,\"tracks\":%u}", s.scanning ? "true" : "false", s.scan_count,
-			s.track_count);
+	buf_fmt(&j, "\"favourites_revision\":%u,\"playlists_revision\":%u,", s.favourites_revision, s.playlists_revision);
+	buf_fmt(&j, "\"scanning\":%s,\"scan_count\":%u,\"tracks\":%u}", s.scanning ? "true" : "false", s.scan_count, s.track_count);
 	reply_json(c, &j);
 }
 
@@ -1198,13 +1177,9 @@ static void route_command(client_t *c, const char *query) {
 			reply_status(c, "400 Bad Request", "unknown list");
 			return;
 		}
-		int arg = strcmp(how, "shuffle") == 0  ? SONIXLINK_PLAY_SHUFFLE
-				  : strcmp(how, "random") == 0 ? SONIXLINK_PLAY_RANDOM_TO_QUEUE
-											   : SONIXLINK_PLAY_SEQUENCE;
+		int arg = strcmp(how, "shuffle") == 0 ? SONIXLINK_PLAY_SHUFFLE : strcmp(how, "random") == 0 ? SONIXLINK_PLAY_RANDOM_TO_QUEUE : SONIXLINK_PLAY_SEQUENCE;
 		push_command_list(SONIXLINK_CMD_PLAY_ALL, arg, NULL, list, value);
-	} else if (strcmp(what, "queue_next") == 0 || strcmp(what, "favourites_add") == 0 ||
-			   strcmp(what, "favourites_remove") == 0 || strcmp(what, "playlist_add") == 0 ||
-			   strcmp(what, "playlist_remove") == 0) {
+	} else if (strcmp(what, "queue_next") == 0 || strcmp(what, "favourites_add") == 0 || strcmp(what, "favourites_remove") == 0 || strcmp(what, "playlist_add") == 0 || strcmp(what, "playlist_remove") == 0) {
 		bool to_playlist = strncmp(what, "playlist_", 9) == 0;
 		if (to_playlist && !value[0]) {
 			reply_status(c, "400 Bad Request", "no playlist");
@@ -1222,11 +1197,7 @@ static void route_command(client_t *c, const char *query) {
 			reply_status(c, "400 Bad Request", "no paths");
 			return;
 		}
-		sonixlink_command_kind_t kind = strcmp(what, "queue_next") == 0		  ? SONIXLINK_CMD_QUEUE_NEXT
-										: strcmp(what, "favourites_add") == 0	  ? SONIXLINK_CMD_FAVOURITES_ADD
-										: strcmp(what, "favourites_remove") == 0 ? SONIXLINK_CMD_FAVOURITES_REMOVE
-										: strcmp(what, "playlist_add") == 0	  ? SONIXLINK_CMD_PLAYLIST_ADD
-																				  : SONIXLINK_CMD_PLAYLIST_REMOVE;
+		sonixlink_command_kind_t kind = strcmp(what, "queue_next") == 0 ? SONIXLINK_CMD_QUEUE_NEXT : strcmp(what, "favourites_add") == 0 ? SONIXLINK_CMD_FAVOURITES_ADD : strcmp(what, "favourites_remove") == 0 ? SONIXLINK_CMD_FAVOURITES_REMOVE : strcmp(what, "playlist_add") == 0 ? SONIXLINK_CMD_PLAYLIST_ADD : SONIXLINK_CMD_PLAYLIST_REMOVE;
 		push_command_paths(kind, 0, paths, count, value);
 	} else if (strcmp(what, "scan") == 0) {
 		push_command(SONIXLINK_CMD_SCAN, 0);
@@ -1279,7 +1250,6 @@ static void route_cover(client_t *c, const char *query) {
 	c->file_left = (long)st.st_size;
 }
 
-
 // The queue as the interface last handed it over, with the paths only. The
 // phone already has the index, so it looks up title and artist there instead of
 // being sent them again.
@@ -1314,8 +1284,7 @@ static void route_queue(client_t *c, const char *query) {
 	}
 
 	buf_str(&j, "{");
-	buf_fmt(&j, "\"count\":%d,\"position\":%d,\"revision\":%u,\"pending\":%s,", total, position, revision,
-			pending ? "true" : "false");
+	buf_fmt(&j, "\"count\":%d,\"position\":%d,\"revision\":%u,\"pending\":%s,", total, position, revision, pending ? "true" : "false");
 	if (pending) {
 		count = 0;
 		first = from;
@@ -1352,8 +1321,7 @@ static void route_favourites(client_t *c) {
 	sqlite3 *db = NULL;
 	if (path[0] && sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, NULL) == SQLITE_OK) {
 		sqlite3_stmt *st = NULL;
-		if (sqlite3_prepare_v2(db, "SELECT path,name,artist FROM FAVOURITES ORDER BY added_at DESC", -1, &st, NULL) ==
-			SQLITE_OK) {
+		if (sqlite3_prepare_v2(db, "SELECT path,name,artist FROM FAVOURITES ORDER BY added_at DESC", -1, &st, NULL) == SQLITE_OK) {
 			bool first = true;
 			while (sqlite3_step(st) == SQLITE_ROW) {
 				const char *p = (const char *)sqlite3_column_text(st, 0);
@@ -1774,8 +1742,7 @@ static const char *art_type_of(const uint8_t *data, size_t size) {
 // Under art_lock.
 static art_entry_t *art_find(const char *path, int side) {
 	for (int i = 0; i < ART_KEPT; i++) {
-		if ((art_kept[i].data || art_kept[i].missing) && art_kept[i].side == side &&
-			strcmp(art_kept[i].path, path) == 0) {
+		if ((art_kept[i].data || art_kept[i].missing) && art_kept[i].side == side && strcmp(art_kept[i].path, path) == 0) {
 			return &art_kept[i];
 		}
 	}
@@ -1831,8 +1798,7 @@ static void *art_worker(void *unused) {
 				data = art_shrink_to_jpeg(art.data, art.size, side, ART_JPEG_QUALITY, &len);
 				if (data) {
 					if (verbose) {
-						printf("sonixlink: artwork %zu -> %zu bytes at %d px in %u ms\n", art.size, len, side,
-							   now_ms() - began);
+						printf("sonixlink: artwork %zu -> %zu bytes at %d px in %u ms\n", art.size, len, side, now_ms() - began);
 					}
 				} else {
 					// Already small, or not a picture the shrink can read: sent
@@ -1996,8 +1962,8 @@ static void route_bye(client_t *c) {
 // ---------------------------------------------------------------------------
 
 typedef struct {
-	char *label; // what the row says
-	char *file;	 // the name inside the folder: the real one, or the sheet's virtual one
+	char *label;		  // what the row says
+	char *file;			  // the name inside the folder: the real one, or the sheet's virtual one
 	folder_place_t place; // where a track sits on its record
 	bool dir;
 } browse_entry_t;
@@ -2009,8 +1975,7 @@ typedef struct {
 } browse_list_t;
 
 static bool browse_playable(const char *name) {
-	static const char *const exts[] = {".wav", ".mp3", ".flac", ".ogg", ".m4b", ".m4a", ".alac", ".aac", ".dsf",
-									   ".dff", ".aif", ".aiff", ".aifc", ".caf", ".opus", ".wv",	".ape"};
+	static const char *const exts[] = {".wav", ".mp3", ".flac", ".ogg", ".m4b", ".m4a", ".alac", ".aac", ".dsf", ".dff", ".aif", ".aiff", ".aifc", ".caf", ".opus", ".wv", ".ape"};
 	if (playlist_is_junk_name(name)) {
 		return false;
 	}
@@ -2914,8 +2879,7 @@ static void *sonixlink_worker(void *unused) {
 			}
 			snprintf(instance, sizeof(instance), "%s.%s", clean, SERVICE_TYPE);
 			snprintf(host, sizeof(host), "%s.local", clean);
-			printf("sonixlink: listening on port %d as \"%s\"%s\n", SONIXLINK_PORT, device_name_text,
-				   mdns >= 0 ? "" : " (without mDNS)");
+			printf("sonixlink: listening on port %d as \"%s\"%s\n", SONIXLINK_PORT, device_name_text, mdns >= 0 ? "" : " (without mDNS)");
 			last_mdns = 0;
 		}
 

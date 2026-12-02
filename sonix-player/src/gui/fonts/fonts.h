@@ -45,7 +45,7 @@ extern lv_font_t font_ui_17; // 2.0: the mono-ish card subtitle (codec, network)
 extern lv_font_t font_ui_18;
 extern lv_font_t font_ui_20;
 extern lv_font_t font_ui_20_bold; // bold text in the release notes of the update card
-extern lv_font_t font_ui_21; // 2.0: a card's subtitle, a sheet's
+extern lv_font_t font_ui_21;	  // 2.0: a card's subtitle, a sheet's
 extern lv_font_t font_ui_22;
 extern lv_font_t font_ui_22_bold; // headings in the release notes of the update card
 extern lv_font_t font_ui_24;

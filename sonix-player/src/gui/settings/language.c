@@ -23,7 +23,6 @@ lv_obj_t *language_screen;
 // However many .ini files the folder holds, up to the 16 lang_list() reads.
 #define MAX_LANGUAGES 16
 
-
 // One entry, drawn twice: once in the settings page and once in the first-boot
 // panel. Both lists exist from startup, so both have to be repainted when the
 // choice changes.
@@ -240,9 +239,7 @@ static void build_panel(gui_config_t *cfg) {
 	lv_obj_center(confirm_label);
 }
 
-static int entry_cmp(const void *a, const void *b) {
-	return strcmp(((const entry_t *)a)->label, ((const entry_t *)b)->label);
-}
+static int entry_cmp(const void *a, const void *b) { return strcmp(((const entry_t *)a)->label, ((const entry_t *)b)->label); }
 
 bool language_needed(void) {
 	// Not "is the language Italian": Italian is also what someone chooses. The

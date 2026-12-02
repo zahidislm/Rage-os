@@ -28,7 +28,7 @@ void alacdec_close(alacdec_t *a);
 
 int alacdec_channels(const alacdec_t *a);
 int alacdec_sample_rate(const alacdec_t *a);
-int alacdec_bits(const alacdec_t *a);			 // 16 or 24
+int alacdec_bits(const alacdec_t *a);		   // 16 or 24
 int alacdec_frame_samples(const alacdec_t *a); // PCM frames per access unit, at most
 
 // Decodes one access unit. Returns the PCM frames produced, 0 when the frame

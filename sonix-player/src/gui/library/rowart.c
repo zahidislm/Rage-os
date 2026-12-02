@@ -68,8 +68,7 @@ bool rowart_load(rowart_t *art) {
 			return changed;
 		}
 	}
-	if (covertone_thumb(art->album_id, COVERTONE_THUMB_SMALL, &art->dsc, art->buf,
-						COVERTONE_THUMB_BYTES(COVERTONE_THUMB_SMALL))) {
+	if (covertone_thumb(art->album_id, COVERTONE_THUMB_SMALL, &art->dsc, art->buf, COVERTONE_THUMB_BYTES(COVERTONE_THUMB_SMALL))) {
 		art->display_generation = cover_new_display_generation();
 		art->has_picture = true;
 		art->settled = true;

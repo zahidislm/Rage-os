@@ -28,9 +28,7 @@ static lv_obj_t *page;
 // Windows-1252 from 0x80 to 0x9F; 0 where the code page leaves a hole. From
 // 0xA0 up it is Latin-1, the same numbers as Unicode.
 static const uint16_t CP1252_HIGH[32] = {
-	0x20AC, 0,		0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
-	0x2039, 0x0152, 0,		0x017D, 0,		0,		0x2018, 0x2019, 0x201C, 0x201D, 0x2022,
-	0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0,		0x017E, 0x0178,
+	0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0, 0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178,
 };
 
 // Appends code point `cp` as UTF-8. Returns the bytes written.
@@ -129,8 +127,7 @@ static char *decode(const unsigned char *raw, size_t len) {
 		for (size_t i = 2; i + 1 < len; i += 2) {
 			uint32_t unit = le ? (uint32_t)(raw[i] | (raw[i + 1] << 8)) : (uint32_t)((raw[i] << 8) | raw[i + 1]);
 			if (unit >= 0xD800 && unit < 0xDC00 && i + 3 < len) {
-				uint32_t low = le ? (uint32_t)(raw[i + 2] | (raw[i + 3] << 8))
-								  : (uint32_t)((raw[i + 2] << 8) | raw[i + 3]);
+				uint32_t low = le ? (uint32_t)(raw[i + 2] | (raw[i + 3] << 8)) : (uint32_t)((raw[i + 2] << 8) | raw[i + 3]);
 				if (low >= 0xDC00 && low < 0xE000) {
 					unit = 0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00);
 					i += 2;

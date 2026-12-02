@@ -52,8 +52,7 @@ lv_obj_t *settingsrow_page_title(lv_obj_t *screen);
 
 // Adds a row: name on the left, current value on the right. `value_out` may be
 // NULL for a row that just opens something.
-lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_out, lv_event_cb_t cb,
-						  void *user_data);
+lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_out, lv_event_cb_t cb, void *user_data);
 
 // The row's own name label, for the one row whose text is not a fixed tag: the
 // AirPods row, which says which model is connected. Everything else sets its
@@ -77,8 +76,7 @@ void settingsrow_chevron_active(lv_obj_t *row, bool active);
 // A card with a name, its current value on the right, and a slider underneath
 // that snaps to whole steps. `steps` is how many positions it has; the caller
 // turns a position into a value and writes the label itself.
-lv_obj_t *settingsrow_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **value_out,
-							 lv_obj_t **slider_out, lv_event_cb_t cb);
+lv_obj_t *settingsrow_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t cb);
 
 // The same card with a switch on the right instead of a value.
 lv_obj_t *settingsrow_toggle(lv_obj_t *parent, const char *name, lv_obj_t **switch_out, lv_event_cb_t cb);
@@ -94,15 +92,12 @@ lv_obj_t *settingsrow_switch(lv_obj_t *parent, lv_event_cb_t cb);
 // the switch at the right. A tap anywhere on the card flips it, as on the
 // prototype's cards; `cb` gets LV_EVENT_VALUE_CHANGED with the new state
 // already set either way. Returns the card.
-lv_obj_t *settingsrow_switch_card(lv_obj_t *parent, const char *name, const char *note, lv_obj_t **switch_out,
-								  lv_event_cb_t cb);
+lv_obj_t *settingsrow_switch_card(lv_obj_t *parent, const char *name, const char *note, lv_obj_t **switch_out, lv_event_cb_t cb);
 
 // Both on one card: the name and its switch on the top line, a stepped slider
 // (marks and all) with its value underneath. For an option whose "how long"
 // only means anything while it is on.
-lv_obj_t *settingsrow_toggle_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **switch_out,
-									lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t toggle_cb,
-									lv_event_cb_t slider_cb);
+lv_obj_t *settingsrow_toggle_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **switch_out, lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t toggle_cb, lv_event_cb_t slider_cb);
 
 // Grows the card to show the slider, or collapses it to a plain toggle row.
 // Call it whenever the switch changes (and once at startup).
@@ -120,8 +115,7 @@ void settingsrow_toggle_slider_expanded(lv_obj_t *card, bool expanded);
 // Name, switch, and a row of pills that the caller shows or hides with the
 // switch. Both outputs are filled; the card is returned so a caller can hide
 // the whole thing.
-lv_obj_t *settingsrow_toggle_pills(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb,
-								   lv_obj_t **switch_out, lv_obj_t **pills_out);
+lv_obj_t *settingsrow_toggle_pills(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb, lv_obj_t **switch_out, lv_obj_t **pills_out);
 
 // The same without the switch, for a choice that is always one of its options
 // rather than something that can be off.
@@ -163,8 +157,7 @@ typedef struct {
 
 // `change_cb` fires on either wheel; read the answer with the call below rather
 // than from the event.
-void settingsrow_toggle_duration(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb,
-								 lv_event_cb_t change_cb, settingsrow_duration_t *out);
+void settingsrow_toggle_duration(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb, lv_event_cb_t change_cb, settingsrow_duration_t *out);
 
 // Shows or hides the wheels, and matches the switch to `on`.
 void settingsrow_duration_expanded(settingsrow_duration_t *d, bool on);

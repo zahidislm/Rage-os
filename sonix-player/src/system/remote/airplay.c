@@ -335,9 +335,7 @@ static void name_for_wire(char *out, size_t out_size) {
 	}
 }
 
-bool airplay_available(void) {
-	return access(SHAIRPORT_BIN, X_OK) == 0 && access(SHAIRPORT_ON, X_OK) == 0 && access(SHAIRPORT_OFF, X_OK) == 0;
-}
+bool airplay_available(void) { return access(SHAIRPORT_BIN, X_OK) == 0 && access(SHAIRPORT_ON, X_OK) == 0 && access(SHAIRPORT_OFF, X_OK) == 0; }
 
 // ---------------------------------------------------------------------------
 // sockets
@@ -415,7 +413,7 @@ static uint8_t ring[RING_BYTES];
 static size_t ring_read; // next byte to play
 static size_t ring_fill; // bytes held
 static pthread_mutex_t ring_lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t ring_data = PTHREAD_COND_INITIALIZER;  // something to play
+static pthread_cond_t ring_data = PTHREAD_COND_INITIALIZER;	 // something to play
 static pthread_cond_t ring_space = PTHREAD_COND_INITIALIZER; // room to write
 static size_t dropped_frames;
 static int64_t last_drop_log_ms;
@@ -618,8 +616,7 @@ static void *play_worker(void *unused) {
 			int silent = airplay_silent_ms();
 			bool idle = silent >= AIRPLAY_IDLE_HANDBACK_MS;
 			if (device_open && (!stream_live || release_output || idle)) {
-				printf("airplay: output handed back (%s)\n",
-					   !stream_live ? "the stream is gone" : (release_output ? "asked for" : "silent"));
+				printf("airplay: output handed back (%s)\n", !stream_live ? "the stream is gone" : (release_output ? "asked for" : "silent"));
 				audio_external_end();
 				device_open = false;
 			}
@@ -644,8 +641,7 @@ static void *play_worker(void *unused) {
 			// and therefore the path this hardware is known to take. If the
 			// device will not have it, the samples are already 16-bit and can
 			// go out as they came in.
-			if (audio_external_begin_latency(AIRPLAY_RATE, AIRPLAY_CHANNELS, AIRPLAY_OUT_BITS,
-											 AIRPLAY_ALSA_BUFFER_MS)) {
+			if (audio_external_begin_latency(AIRPLAY_RATE, AIRPLAY_CHANNELS, AIRPLAY_OUT_BITS, AIRPLAY_ALSA_BUFFER_MS)) {
 				widen = true;
 			} else if (audio_external_begin_latency(AIRPLAY_RATE, AIRPLAY_CHANNELS, 16, AIRPLAY_ALSA_BUFFER_MS)) {
 				widen = false;
@@ -857,7 +853,7 @@ static void service_stop(void) {
 	stopping = true;
 
 	pthread_mutex_lock(&ring_lock);
-	pthread_cond_broadcast(&ring_data); // let the playback thread out of its wait
+	pthread_cond_broadcast(&ring_data);	 // let the playback thread out of its wait
 	pthread_cond_broadcast(&ring_space); // ...and the reader out of its own
 	pthread_mutex_unlock(&ring_lock);
 

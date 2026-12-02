@@ -10,21 +10,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "src/gui/fonts/fonts.h"
 #include "src/gui/nowplaying/cover.h"
 #include "src/gui/nowplaying/coverloader.h"
-#include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/icons.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/icons.h"
 #include "src/gui/shell/scrolltext.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/topbar.h"
 #include "src/system/core/config.h"
-#include "src/system/playback/device_state.h"
 #include "src/system/core/lang.h"
-#include "src/system/library/library.h"
-#include "src/system/playback/playlist.h"
 #include "src/system/core/utils.h"
+#include "src/system/library/library.h"
+#include "src/system/playback/device_state.h"
+#include "src/system/playback/playlist.h"
 
 // ---------------------------------------------------------------------------
 // The crate
@@ -87,7 +87,7 @@
 // is tall on purpose: the record beside it tucks behind it, which is what gives
 // the column a front and a back instead of a stack of tiles.
 #define CF_PITCH_NEAR 118 // between the middle and the place next to it
-#define CF_PITCH_FAR 86   // between two turned places further out
+#define CF_PITCH_FAR 86	  // between two turned places further out
 
 // How far the finger travels to move the column by one record.
 #define CF_STEP_PX 96
@@ -169,13 +169,13 @@
 #define CF_GLOW_MAX_H CF_GLOW_MAX_W
 
 typedef struct {
-	lv_obj_t *image;         // the record: the only object a place has
+	lv_obj_t *image;		 // the record: the only object a place has
 	lv_image_dsc_t warp_dsc; // points at `warp`
-	uint8_t *face;           // the square that gets turned: card + artwork or glyph
-	uint8_t *warp;           // the turned copy, RGB565A8
-	int warp_max_h;          // how tall this place's turned copy can ever be
-	int warp_h;              // how tall it is now, -1 for nothing drawn yet
-	int index;               // the album it is bound to, -1 for none
+	uint8_t *face;			 // the square that gets turned: card + artwork or glyph
+	uint8_t *warp;			 // the turned copy, RGB565A8
+	int warp_max_h;			 // how tall this place's turned copy can ever be
+	int warp_h;				 // how tall it is now, -1 for nothing drawn yet
+	int index;				 // the album it is bound to, -1 for none
 	bool requested;
 	bool settled; // the worker has answered, one way or the other
 	bool has_cover;
@@ -213,7 +213,7 @@ static int mid_x;
 static int mid_y;
 static lv_obj_t *glow_obj;
 static lv_image_dsc_t glow_dsc;
-static uint8_t *glow_map; // the alpha map, always CF_GLOW_MAX_W wide whatever is drawn in it
+static uint8_t *glow_map;					 // the alpha map, always CF_GLOW_MAX_W wide whatever is drawn in it
 static int glow_map_w = -1, glow_map_h = -1; // the caster it was painted for
 // Filled in as the places are laid out: the record nearest the middle wins.
 static int32_t glow_best;
@@ -455,9 +455,7 @@ static void warp_square(const uint16_t *src, int height, bool near_bottom, uint8
 // standing in front of the projection, staying flat.
 // ---------------------------------------------------------------------------
 
-static uint16_t rgb565_of(lv_color_t c) {
-	return (uint16_t)(((c.red & 0xF8) << 8) | ((c.green & 0xFC) << 3) | (c.blue >> 3));
-}
+static uint16_t rgb565_of(lv_color_t c) { return (uint16_t)(((c.red & 0xF8) << 8) | ((c.green & 0xFC) << 3) | (c.blue >> 3)); }
 
 static void face_fill(uint16_t *face, lv_color_t colour) {
 	uint16_t c = rgb565_of(colour);
@@ -982,8 +980,7 @@ static void place_glow(void) {
 	lv_obj_set_pos(glow_obj, mid_x - gw / 2 - CF_GLOW_REACH, top - CF_GLOW_REACH);
 	// The colour is the image's recolour, which is what lets one alpha map serve
 	// every album.
-	lv_obj_set_style_image_recolor(glow_obj, lv_color_hex(glow_tone ? glow_tone : lv_color_to_u32(theme()->accent)),
-								   0);
+	lv_obj_set_style_image_recolor(glow_obj, lv_color_hex(glow_tone ? glow_tone : lv_color_to_u32(theme()->accent)), 0);
 	lv_obj_set_style_image_recolor_opa(glow_obj, LV_OPA_COVER, 0);
 	lv_obj_set_style_image_opa(glow_obj, (lv_opa_t)opa, 0);
 }
@@ -1230,8 +1227,7 @@ static void back_fill(const char *album) {
 		return;
 	}
 
-	back_ix =
-		library_index_open(LIBRARY_LIST_TRACKS, LIBRARY_FILTER_ALBUM, back_album, LIBRARY_ORDER_DEFAULT, false);
+	back_ix = library_index_open(LIBRARY_LIST_TRACKS, LIBRARY_FILTER_ALBUM, back_album, LIBRARY_ORDER_DEFAULT, false);
 	if (!back_ix) {
 		return;
 	}

@@ -45,7 +45,6 @@ void speed_reset(speed_t *s);
 // output returned in this call, excluding read-ahead and output still cached.
 // Partial output windows carry integer rounding across calls. This is what
 // the position in the book advances by, not necessarily the number returned.
-int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *dst, int frames), void *user,
-			   uint64_t *input_frames);
+int speed_pull(speed_t *s, short *out, int want, int (*fill)(void *user, short *dst, int frames), void *user, uint64_t *input_frames);
 
 #endif /* SPEED_H */

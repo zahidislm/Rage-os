@@ -5,13 +5,13 @@
 
 #include "lvgl/lvgl.h"
 #include "src/system/audio/audio.h"
-#include "src/system/playback/device_state.h"
 #include "src/system/library/metadata.h"
 #include "src/system/library/playcount.h"
-#include "src/system/streaming/radio.h"
-#include "src/system/playback/audiobook.h"
-#include "src/system/streaming/podcastcache.h"
 #include "src/system/listenbrainz/listenbrainz.h"
+#include "src/system/playback/audiobook.h"
+#include "src/system/playback/device_state.h"
+#include "src/system/streaming/podcastcache.h"
+#include "src/system/streaming/radio.h"
 
 static void tick_cb(lv_timer_t *timer) {
 	(void)timer;
@@ -22,8 +22,7 @@ static void tick_cb(lv_timer_t *timer) {
 	audio_get_progress(&position, &duration);
 	bool skip = radio_is_active() || audiobook_is_playing() || podcastcache_is_episode(file);
 
-	playcount_playback_t counted = {
-		.playing = playing, .file = file, .position = position, .duration = duration, .skip = skip};
+	playcount_playback_t counted = {.playing = playing, .file = file, .position = position, .duration = duration, .skip = skip};
 	playcount_note_playback(&counted);
 
 	const char *tags_file = NULL;

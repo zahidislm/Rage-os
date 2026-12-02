@@ -134,10 +134,7 @@ static int clamp_balance(int tenths) {
 // slider can ask for.
 static int attenuation_q15(int tenths_down) {
 	static const int TABLE[41] = {
-		32768, 30935, 29205, 27571, 26029, 24573, 23198, 21900, 20675, 19519, 18427,
-		17396, 16423, 15504, 14637, 13818, 13045, 12315, 11627, 10976, 10362, 9783,
-		9235,  8719,  8231,  7771,  7336,  6925,  6538,  6172,  5827,  5501,  5193,
-		4903,  4629,  4370,  4125,  3894,  3677,  3471,  3277,
+		32768, 30935, 29205, 27571, 26029, 24573, 23198, 21900, 20675, 19519, 18427, 17396, 16423, 15504, 14637, 13818, 13045, 12315, 11627, 10976, 10362, 9783, 9235, 8719, 8231, 7771, 7336, 6925, 6538, 6172, 5827, 5501, 5193, 4903, 4629, 4370, 4125, 3894, 3677, 3471, 3277,
 	};
 	int index = tenths_down / BALANCE_STEP;
 	if (index < 0) {
@@ -181,9 +178,9 @@ static int cf_ready_rate;
 static int cf_ready_cutoff;
 static int cf_ready_delay_us;
 static int cf_delay_samples;
-static int cf_alpha_q15;   // low-pass coefficient
-static int cf_feed_q15;    // how much of the opposite channel
-static int cf_direct_q15;  // and how much of its own, so the level does not rise
+static int cf_alpha_q15;  // low-pass coefficient
+static int cf_feed_q15;	  // how much of the opposite channel
+static int cf_direct_q15; // and how much of its own, so the level does not rise
 
 static int clamp_step(int value, int min, int max, int step) {
 	if (value < min) {
@@ -235,9 +232,7 @@ static void peq_clamp_band(peq_band_t *b) {
 
 // "b3_freq" and friends: one config key per parameter, so the file stays
 // readable and hand-editable.
-static void peq_key(char *out, size_t size, int index, const char *what) {
-	snprintf(out, size, "b%d_%s", index, what);
-}
+static void peq_key(char *out, size_t size, int index, const char *what) { snprintf(out, size, "b%d_%s", index, what); }
 
 // Into the config, not yet onto the card.
 static void peq_store_band(int index) {
@@ -288,8 +283,7 @@ void peq_set_preset_name(const char *name) {
 static void peq_load(void) {
 	atomic_store_explicit(&peq_enabled, (int)config_get_int("peq", "enabled", 0), memory_order_relaxed);
 	snprintf(peq_preset_name, sizeof(peq_preset_name), "%s", config_get_copy("peq", "preset_name", "", (char[CONFIG_VALUE_SIZE]){0}, CONFIG_VALUE_SIZE));
-	peq_preamp_tenths =
-		clamp_int((int)config_get_int("peq", "preamp", 0), PEQ_PREAMP_MIN_TENTHS, PEQ_PREAMP_MAX_TENTHS);
+	peq_preamp_tenths = clamp_int((int)config_get_int("peq", "preamp", 0), PEQ_PREAMP_MIN_TENTHS, PEQ_PREAMP_MAX_TENTHS);
 
 	for (int i = 0; i < PEQ_BANDS; i++) {
 		char key[24];
@@ -333,12 +327,9 @@ void eq_init(void) {
 	balance_set_gains(clamp_balance((int)config_get_int("balance", "value", BALANCE_CENTRE)));
 
 	cf_enabled = (int)config_get_int("crossfeed", "enabled", 0);
-	cf_level = clamp_step((int)config_get_int("crossfeed", "level", CROSSFEED_LEVEL_DEFAULT), CROSSFEED_LEVEL_MIN,
-						  CROSSFEED_LEVEL_MAX, CROSSFEED_LEVEL_STEP);
-	cf_cutoff = clamp_step((int)config_get_int("crossfeed", "cutoff", CROSSFEED_CUTOFF_DEFAULT), CROSSFEED_CUTOFF_MIN,
-						   CROSSFEED_CUTOFF_MAX, CROSSFEED_CUTOFF_STEP);
-	cf_delay_us = clamp_step((int)config_get_int("crossfeed", "delay_us", CROSSFEED_DELAY_DEFAULT),
-							 CROSSFEED_DELAY_MIN, CROSSFEED_DELAY_MAX, CROSSFEED_DELAY_STEP);
+	cf_level = clamp_step((int)config_get_int("crossfeed", "level", CROSSFEED_LEVEL_DEFAULT), CROSSFEED_LEVEL_MIN, CROSSFEED_LEVEL_MAX, CROSSFEED_LEVEL_STEP);
+	cf_cutoff = clamp_step((int)config_get_int("crossfeed", "cutoff", CROSSFEED_CUTOFF_DEFAULT), CROSSFEED_CUTOFF_MIN, CROSSFEED_CUTOFF_MAX, CROSSFEED_CUTOFF_STEP);
+	cf_delay_us = clamp_step((int)config_get_int("crossfeed", "delay_us", CROSSFEED_DELAY_DEFAULT), CROSSFEED_DELAY_MIN, CROSSFEED_DELAY_MAX, CROSSFEED_DELAY_STEP);
 	cf_ready_rate = 0;
 	crossfeed_reset();
 
@@ -415,8 +406,7 @@ int eq_get_band(int band) { return (band >= 0 && band < EQ_BANDS) ? band_gain_db
 // instruments 0.1, air 0.25 -- sliders -10..+10, like its presets
 // (e.g. {1,9,7,5,5,7,-6,10,7,-1}).
 const char *const mseb_band_name[MSEB_BANDS] = {
-	"eq_temperature", "eq_extended_bass", "eq_bass_texture", "eq_note_thickness", "eq_vocals",
-	"eq_female_overtones", "eq_male_vocal", "eq_female_vocal", "eq_instruments", "eq_air",
+	"eq_temperature", "eq_extended_bass", "eq_bass_texture", "eq_note_thickness", "eq_vocals", "eq_female_overtones", "eq_male_vocal", "eq_female_vocal", "eq_instruments", "eq_air",
 };
 
 void mseb_set_enabled(bool enabled) {
@@ -451,16 +441,7 @@ int mseb_get_value(int band) { return (band >= 0 && band < MSEB_BANDS) ? mseb_va
 
 // Ten ISO bands: 31 63 125 250 500 1k 2k 4k 8k 16k, in whole dB.
 const eq_preset_t EQ_DEFAULT_PRESETS[] = {
-	{"eq_flat", {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-	{"eq_rock", {5, 4, 2, -1, -2, 0, 3, 4, 5, 5}},
-	{"eq_pop", {-1, 0, 2, 4, 4, 2, 0, -1, -1, -1}},
-	{"eq_jazz", {3, 2, 1, 2, -1, -1, 0, 1, 2, 3}},
-	{"eq_classical", {4, 3, 2, 0, -1, -1, 0, 2, 3, 4}},
-	{"eq_dance", {6, 5, 3, 0, -1, -2, 1, 3, 4, 4}},
-	{"eq_bass", {7, 6, 4, 2, 0, 0, 0, 0, 0, 0}},
-	{"eq_treble", {0, 0, 0, 0, 0, 1, 3, 5, 6, 7}},
-	{"eq_vocal", {-2, -2, -1, 2, 4, 4, 3, 1, 0, -1}},
-	{"eq_acoustic", {4, 3, 1, 0, 1, 1, 2, 3, 3, 2}},
+	{"eq_flat", {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, {"eq_rock", {5, 4, 2, -1, -2, 0, 3, 4, 5, 5}}, {"eq_pop", {-1, 0, 2, 4, 4, 2, 0, -1, -1, -1}}, {"eq_jazz", {3, 2, 1, 2, -1, -1, 0, 1, 2, 3}}, {"eq_classical", {4, 3, 2, 0, -1, -1, 0, 2, 3, 4}}, {"eq_dance", {6, 5, 3, 0, -1, -2, 1, 3, 4, 4}}, {"eq_bass", {7, 6, 4, 2, 0, 0, 0, 0, 0, 0}}, {"eq_treble", {0, 0, 0, 0, 0, 1, 3, 5, 6, 7}}, {"eq_vocal", {-2, -2, -1, 2, 4, 4, 3, 1, 0, -1}}, {"eq_acoustic", {4, 3, 1, 0, 1, 1, 2, 3, 3, 2}},
 };
 const int EQ_DEFAULT_PRESET_COUNT = (int)(sizeof(EQ_DEFAULT_PRESETS) / sizeof(EQ_DEFAULT_PRESETS[0]));
 
@@ -744,10 +725,7 @@ static bool apo_type(const char *name, int *type) {
 		const char *name;
 		int type;
 	} TYPES[] = {
-		{"PK", PEQ_TYPE_PEAK},		   {"PEQ", PEQ_TYPE_PEAK},	  {"MODAL", PEQ_TYPE_PEAK},
-		{"LSC", PEQ_TYPE_LOWSHELF},	   {"LS", PEQ_TYPE_LOWSHELF}, {"HSC", PEQ_TYPE_HIGHSHELF},
-		{"HS", PEQ_TYPE_HIGHSHELF},	   {"LP", PEQ_TYPE_LOWPASS},  {"LPQ", PEQ_TYPE_LOWPASS},
-		{"HP", PEQ_TYPE_HIGHPASS},	   {"HPQ", PEQ_TYPE_HIGHPASS},
+		{"PK", PEQ_TYPE_PEAK}, {"PEQ", PEQ_TYPE_PEAK}, {"MODAL", PEQ_TYPE_PEAK}, {"LSC", PEQ_TYPE_LOWSHELF}, {"LS", PEQ_TYPE_LOWSHELF}, {"HSC", PEQ_TYPE_HIGHSHELF}, {"HS", PEQ_TYPE_HIGHSHELF}, {"LP", PEQ_TYPE_LOWPASS}, {"LPQ", PEQ_TYPE_LOWPASS}, {"HP", PEQ_TYPE_HIGHPASS}, {"HPQ", PEQ_TYPE_HIGHPASS},
 	};
 	for (size_t i = 0; i < sizeof(TYPES) / sizeof(TYPES[0]); i++) {
 		if (strcasecmp(name, TYPES[i].name) == 0) {
@@ -982,8 +960,7 @@ static bool peq_read_legacy(const char *path, peq_band_t *bands, int *preamp_ten
 			continue;
 		}
 		int index = 0, on = 0, type = 0, freq = 0, gain = 0, q = 0;
-		if (sscanf(line, "b%d=%d,%d,%d,%d,%d", &index, &on, &type, &freq, &gain, &q) == 6 && index >= 0 &&
-			index < PEQ_BANDS) {
+		if (sscanf(line, "b%d=%d,%d,%d,%d,%d", &index, &on, &type, &freq, &gain, &q) == 6 && index >= 0 && index < PEQ_BANDS) {
 			peq_band_t b = {.on = on != 0, .type = type, .freq = freq, .gain_tenths = gain, .q_cent = q};
 			peq_clamp_band(&b);
 			bands[index] = b;
@@ -1094,9 +1071,7 @@ bool peq_preset_delete(const char *name) {
 	return remove(path) == 0;
 }
 
-static int compare_names(const void *a, const void *b) {
-	return strcasecmp(*(const char *const *)a, *(const char *const *)b);
-}
+static int compare_names(const void *a, const void *b) { return strcasecmp(*(const char *const *)a, *(const char *const *)b); }
 
 // In alphabetical order: a folder of AutoEq downloads is a list of headphone
 // names, and in the order the card happens to store them it cannot be searched
@@ -1156,7 +1131,6 @@ void peq_reset(void) {
 	peq_set_preamp(0);
 	settings_publish();
 }
-
 
 int mseb_get_range(void) { return mseb_range; }
 
@@ -1320,7 +1294,7 @@ void mseb_save(void) {
 #define EQ_MAX_CHANNELS 2
 
 typedef struct {
-	float b0, b1, b2, a1, a2; // normalized coefficients
+	float b0, b1, b2, a1, a2;						// normalized coefficients
 	float z1[EQ_MAX_CHANNELS], z2[EQ_MAX_CHANNELS]; // direct form II transposed state
 } biquad_t;
 
@@ -1369,13 +1343,13 @@ typedef struct {
 // different shape, and -- because the automatic pre-gain below measures the
 // cascade rather than the declared gains -- a different level as well.
 static const mseb_def_t MSEB_DEFS[] = {
-	{0, F_HIGHSHELF, 33, -0.06f, 0.4425f},	  {0, F_HIGHSHELF, 231, -0.06f, 0.4425f},	// master_temp
-	{0, F_HIGHSHELF, 1617, -0.06f, 0.4425f},  {0, F_HIGHSHELF, 11319, -0.06f, 0.4425f}, // ...four of them
-	{1, F_LOWSHELF, 70, 0.25f, 0.7289f},	  {2, F_PEAK, 100, 0.20f, 0.8571f},			// bass0 / bass1
-	{3, F_PEAK, 200, 0.12f, 0.6667f},		  {4, F_PEAK, 650, 0.125f, 0.4041f},		// thickness / vocal
-	{5, F_PEAK, 3000, 0.10f, 1.4140f},		  {6, F_PEAK, 5800, 0.10f, 0.9991f},		// female / male_vocal
-	{7, F_PEAK, 9200, 0.10f, 0.9991f},		  {8, F_PEAK, 7500, 0.10f, 0.4041f}, // female_vocal / instruments
-	{9, F_HIGHSHELF, 10000, 0.25f, 0.7289f},											 // air
+	{0, F_HIGHSHELF, 33, -0.06f, 0.4425f},	 {0, F_HIGHSHELF, 231, -0.06f, 0.4425f},   // master_temp
+	{0, F_HIGHSHELF, 1617, -0.06f, 0.4425f}, {0, F_HIGHSHELF, 11319, -0.06f, 0.4425f}, // ...four of them
+	{1, F_LOWSHELF, 70, 0.25f, 0.7289f},	 {2, F_PEAK, 100, 0.20f, 0.8571f},		   // bass0 / bass1
+	{3, F_PEAK, 200, 0.12f, 0.6667f},		 {4, F_PEAK, 650, 0.125f, 0.4041f},		   // thickness / vocal
+	{5, F_PEAK, 3000, 0.10f, 1.4140f},		 {6, F_PEAK, 5800, 0.10f, 0.9991f},		   // female / male_vocal
+	{7, F_PEAK, 9200, 0.10f, 0.9991f},		 {8, F_PEAK, 7500, 0.10f, 0.4041f},		   // female_vocal / instruments
+	{9, F_HIGHSHELF, 10000, 0.25f, 0.7289f},										   // air
 };
 #define MSEB_FILTERS ((int)(sizeof(MSEB_DEFS) / sizeof(MSEB_DEFS[0])))
 
@@ -1760,8 +1734,7 @@ static void filters_rebuild(int rate, const eq_settings_t *settings) {
 
 	built_version = settings->version;
 	built_rate = rate;
-	fprintf(stderr, "eq: rebuilt (%d filters at %d Hz, mseb pregain %+.2f dB -> %.4f, geq/peq pregain -> %.3f)\n",
-			active, rate, (double)mseb_pregain_db, (double)mseb_pregain_target, (double)pregain_target);
+	fprintf(stderr, "eq: rebuilt (%d filters at %d Hz, mseb pregain %+.2f dB -> %.4f, geq/peq pregain -> %.3f)\n", active, rate, (double)mseb_pregain_db, (double)mseb_pregain_target, (double)pregain_target);
 }
 
 // ---------------------------------------------------------------------------
@@ -1795,8 +1768,7 @@ int peq_response_tenths(int freq, int sample_rate) {
 
 		biquad_t f;
 		memset(&f, 0, sizeof(f));
-		if (!biquad_set_coeffs(&f, type, b->freq, (double)b->gain_tenths / 10.0, (double)b->q_cent / 100.0,
-							   sample_rate)) {
+		if (!biquad_set_coeffs(&f, type, b->freq, (double)b->gain_tenths / 10.0, (double)b->q_cent / 100.0, sample_rate)) {
 			continue;
 		}
 		total_db += biquad_gain_db_at(&f, w);

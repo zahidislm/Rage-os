@@ -1,11 +1,11 @@
 #include "albumart.h"
 
-#include "src/system/library/cue.h"
+#include "src/system/core/utils.h"
+#include "src/system/decode/apedec.h"
 #include "src/system/decode/decode.h"
 #include "src/system/decode/mp4.h"
-#include "src/system/decode/apedec.h"
+#include "src/system/library/cue.h"
 #include "src/system/library/oggtags.h"
-#include "src/system/core/utils.h"
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -27,14 +27,9 @@
 // small helpers
 // ---------------------------------------------------------------------------
 
-static uint32_t be32(const uint8_t *b) {
-	return ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) | ((uint32_t)b[2] << 8) | (uint32_t)b[3];
-}
+static uint32_t be32(const uint8_t *b) { return ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) | ((uint32_t)b[2] << 8) | (uint32_t)b[3]; }
 
-static uint32_t syncsafe32(const uint8_t *b) {
-	return ((uint32_t)(b[0] & 0x7F) << 21) | ((uint32_t)(b[1] & 0x7F) << 14) | ((uint32_t)(b[2] & 0x7F) << 7) |
-		   (uint32_t)(b[3] & 0x7F);
-}
+static uint32_t syncsafe32(const uint8_t *b) { return ((uint32_t)(b[0] & 0x7F) << 21) | ((uint32_t)(b[1] & 0x7F) << 14) | ((uint32_t)(b[2] & 0x7F) << 7) | (uint32_t)(b[3] & 0x7F); }
 
 // Only JPEG, PNG and GIF reach the GUI: those are the formats the image decoder
 // is built with. The first two cover essentially every tagged file in the
@@ -128,8 +123,7 @@ static void bus_handler(int sig, siginfo_t *info, void *context) {
 		if ((gen & 1) || gen != live_maps[i].gen) {
 			continue;
 		}
-		if (lo && addr >= lo && addr < hi &&
-			mmap((void *)lo, hi - lo, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != MAP_FAILED) {
+		if (lo && addr >= lo && addr < hi && mmap((void *)lo, hi - lo, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != MAP_FAILED) {
 			live_maps[i].faulted = 1;
 			return;
 		}
@@ -186,9 +180,7 @@ static void live_map_remove(int slot) {
 	pthread_mutex_unlock(&live_maps_lock);
 }
 
-bool albumart_faulted(const albumart_t *art) {
-	return art && art->map && live_maps[art->map_slot].faulted;
-}
+bool albumart_faulted(const albumart_t *art) { return art && art->map && live_maps[art->map_slot].faulted; }
 
 void albumart_free(albumart_t *art) {
 	if (!art)
@@ -423,8 +415,7 @@ static bool read_id3v2_whole(FILE *f, const uint8_t *header, albumart_t *out) {
 		// lands on the next frame.
 		if (major >= 4) {
 			size_t plain = be32(fh + 4);
-			if (plain != frame_size && plain <= tag_size - pos && !frame_starts_at(tag, tag_size, pos + frame_size) &&
-				frame_starts_at(tag, tag_size, pos + plain)) {
+			if (plain != frame_size && plain <= tag_size - pos && !frame_starts_at(tag, tag_size, pos + frame_size) && frame_starts_at(tag, tag_size, pos + plain)) {
 				frame_size = plain;
 			}
 		}
@@ -450,8 +441,7 @@ static bool read_id3v2_whole(FILE *f, const uint8_t *header, albumart_t *out) {
 
 			uint8_t type = 0xFF;
 			// Keep the first usable picture, but let a front cover replace it.
-			if ((!found || best_type != PIC_TYPE_FRONT_COVER) &&
-				parse_apic_body(body, body_size, major < 3, out, &type)) {
+			if ((!found || best_type != PIC_TYPE_FRONT_COVER) && parse_apic_body(body, body_size, major < 3, out, &type)) {
 				found = true;
 				best_type = type;
 			}
@@ -567,8 +557,7 @@ static bool read_id3v2_picture(FILE *f, const char *path, albumart_t *out) {
 		// next frame.
 		if (major >= 4) {
 			off_t plain = (off_t)be32(fh + 4);
-			if (plain != frame_size && plain <= end - body && !frame_starts_in_file(f, end, body + frame_size) &&
-				frame_starts_in_file(f, end, body + plain)) {
+			if (plain != frame_size && plain <= end - body && !frame_starts_in_file(f, end, body + frame_size) && frame_starts_in_file(f, end, body + plain)) {
 				frame_size = plain;
 			}
 		}
@@ -576,8 +565,7 @@ static bool read_id3v2_picture(FILE *f, const char *path, albumart_t *out) {
 			break;
 
 		bool is_picture = (major < 3) ? (strcmp(id, "PIC") == 0) : (strcmp(id, "APIC") == 0);
-		bool opaque = (major == 3 && (frame_flags & (ID3_V23_COMPRESSED | ID3_V23_ENCRYPTED))) ||
-					  (major >= 4 && (frame_flags & (ID3_V24_COMPRESSED | ID3_V24_ENCRYPTED)));
+		bool opaque = (major == 3 && (frame_flags & (ID3_V23_COMPRESSED | ID3_V23_ENCRYPTED))) || (major >= 4 && (frame_flags & (ID3_V24_COMPRESSED | ID3_V24_ENCRYPTED)));
 		if (is_picture && !opaque) {
 			off_t data_at = body;
 			off_t data_size = frame_size;
@@ -590,8 +578,7 @@ static bool read_id3v2_picture(FILE *f, const char *path, albumart_t *out) {
 			bool took = false;
 			if (major >= 4 && (frame_flags & ID3_V24_UNSYNC)) {
 				uint8_t *copy = data_size <= ALBUMART_MAX_BYTES + 65536 ? malloc((size_t)data_size) : NULL;
-				if (copy && fseeko(f, data_at, SEEK_SET) == 0 &&
-					fread(copy, 1, (size_t)data_size, f) == (size_t)data_size) {
+				if (copy && fseeko(f, data_at, SEEK_SET) == 0 && fread(copy, 1, (size_t)data_size, f) == (size_t)data_size) {
 					size_t n = de_unsynchronise(copy, (size_t)data_size);
 					took = parse_apic_body(copy, n, false, out, &type);
 				}
@@ -603,8 +590,7 @@ static bool read_id3v2_picture(FILE *f, const char *path, albumart_t *out) {
 				if (fseeko(f, data_at, SEEK_SET) == 0 && fread(head, 1, n, f) == n) {
 					at = apic_image_at(head, n, major < 3, &type);
 				}
-				took = at > 0 && take_file_range(out, path, (long long)(data_at + (off_t)at),
-												 (size_t)(data_size - (off_t)at));
+				took = at > 0 && take_file_range(out, path, (long long)(data_at + (off_t)at), (size_t)(data_size - (off_t)at));
 			}
 			if (took) {
 				found = true;
@@ -855,8 +841,7 @@ typedef struct {
 // description, four dimensions, length, image); COVERART the image alone. The
 // front cover ends the walk; otherwise a later picture replaces an earlier
 // one.
-static bool ogg_art_comment(void *user, const char *key, size_t key_len, uint32_t value_len,
-							oggtags_value_t *value) {
+static bool ogg_art_comment(void *user, const char *key, size_t key_len, uint32_t value_len, oggtags_value_t *value) {
 	ogg_art_t *a = user;
 	if (!oggtags_key_is_picture(key, key_len))
 		return true;
@@ -925,9 +910,7 @@ static const char *const cover_basenames[] = {
 	"cover", "folder", "front", "albumart", "albumartsmall", "album", "artwork", "thumb",
 };
 
-static bool is_image_name(const char *name) {
-	return has_extension(name, ".jpg") || has_extension(name, ".jpeg") || has_extension(name, ".png");
-}
+static bool is_image_name(const char *name) { return has_extension(name, ".jpg") || has_extension(name, ".jpeg") || has_extension(name, ".png"); }
 
 // Ranks a file name against `cover_basenames`. Lower is better; -1 means the
 // name isn't a recognised cover file at all.

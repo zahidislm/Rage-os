@@ -18,6 +18,12 @@
 #include "src/gui/settings/hometiles.h"
 #include "src/gui/settings/settings.h"
 #include "src/gui/streaming/streaming.h"
+#include "src/gui/wireless/wireless.h"
+#include "src/system/bluetooth/bluetooth.h"
+#include "src/system/core/config.h"
+#include "src/system/core/lang.h"
+#include "src/system/library/audiobookdb.h"
+#include "src/system/net/wifi.h"
 #include "switcher.h"
 #include "sx_sheet.h"
 #include "sx_styles.h"
@@ -26,12 +32,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "src/gui/wireless/wireless.h"
-#include "src/system/bluetooth/bluetooth.h"
-#include "src/system/core/config.h"
-#include "src/system/core/lang.h"
-#include "src/system/library/audiobookdb.h"
-#include "src/system/net/wifi.h"
 
 lv_obj_t *main_menu_screen;
 static gui_config_t *page_cfg;
@@ -103,9 +103,7 @@ bool main_menu_contains(home_item_t item) {
 	load();
 	return contains(item);
 }
-bool main_menu_available(home_item_t item) {
-	return valid(item) && (item <= HOME_CONTINUE_BOOK || item >= HOME_MUSIC_ALL || streaming_home_entry(ids[item], NULL));
-}
+bool main_menu_available(home_item_t item) { return valid(item) && (item <= HOME_CONTINUE_BOOK || item >= HOME_MUSIC_ALL || streaming_home_entry(ids[item], NULL)); }
 const char *main_menu_tag(home_item_t item) { return valid(item) ? tags[item] : "more"; }
 const lv_image_dsc_t *main_menu_icon(home_item_t item) {
 	grid_entry_t entry;

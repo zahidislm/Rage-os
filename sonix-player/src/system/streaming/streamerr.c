@@ -74,24 +74,14 @@ stream_err_t streamerr_classify(void) {
 
 static const char *class_name(stream_err_t cls) {
 	static const char *const NAMES[] = {
-		[STREAM_ERR_NONE] = "none",
-		[STREAM_ERR_NO_WIFI] = "no_wifi",
-		[STREAM_ERR_NO_RESPONSE] = "no_response",
-		[STREAM_ERR_SIGN_IN] = "sign_in",
-		[STREAM_ERR_NO_SUBSCRIPTION] = "no_subscription",
-		[STREAM_ERR_KEYS] = "keys",
-		[STREAM_ERR_SERVER] = "server",
-		[STREAM_ERR_NOT_FOUND] = "not_found",
-		[STREAM_ERR_OTHER] = "other",
+		[STREAM_ERR_NONE] = "none", [STREAM_ERR_NO_WIFI] = "no_wifi", [STREAM_ERR_NO_RESPONSE] = "no_response", [STREAM_ERR_SIGN_IN] = "sign_in", [STREAM_ERR_NO_SUBSCRIPTION] = "no_subscription", [STREAM_ERR_KEYS] = "keys", [STREAM_ERR_SERVER] = "server", [STREAM_ERR_NOT_FOUND] = "not_found", [STREAM_ERR_OTHER] = "other",
 	};
 	return (unsigned)cls < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[cls] : "?";
 }
 
 static const char *fail_name(http_fail_t fail) {
 	static const char *const NAMES[] = {
-		[HTTP_FAIL_NONE] = "answered",	   [HTTP_FAIL_ADDRESS] = "bad address", [HTTP_FAIL_DNS] = "dns",
-		[HTTP_FAIL_CONNECT] = "connect",   [HTTP_FAIL_TLS] = "tls",				[HTTP_FAIL_TIMEOUT] = "timeout",
-		[HTTP_FAIL_BROKEN] = "cut short",
+		[HTTP_FAIL_NONE] = "answered", [HTTP_FAIL_ADDRESS] = "bad address", [HTTP_FAIL_DNS] = "dns", [HTTP_FAIL_CONNECT] = "connect", [HTTP_FAIL_TLS] = "tls", [HTTP_FAIL_TIMEOUT] = "timeout", [HTTP_FAIL_BROKEN] = "cut short",
 	};
 	return (unsigned)fail < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[fail] : "?";
 }
@@ -128,9 +118,7 @@ void streamerr_text(stream_err_t cls, const char *detail, char *out, size_t size
 	snprintf(out, size, "%s", tr(streamerr_key(cls)));
 }
 
-bool streamerr_is_transport(stream_err_t cls) {
-	return cls == STREAM_ERR_NO_WIFI || cls == STREAM_ERR_NO_RESPONSE || cls == STREAM_ERR_SERVER;
-}
+bool streamerr_is_transport(stream_err_t cls) { return cls == STREAM_ERR_NO_WIFI || cls == STREAM_ERR_NO_RESPONSE || cls == STREAM_ERR_SERVER; }
 
 stream_err_t streamerr_describe(const char *who, const char *detail, char *out, size_t size) {
 	stream_err_t cls = streamerr_classify();
@@ -152,8 +140,7 @@ stream_err_t streamerr_describe(const char *who, const char *detail, char *out, 
 		}
 	}
 
-	fprintf(stderr, "stream: %s: %s (%s, http %d) at %s%s: %s\n", who ? who : "?", class_name(cls), fail_name(o.fail),
-			o.status, o.host[0] ? o.host : "-", o.path, detail && detail[0] ? detail : "-");
+	fprintf(stderr, "stream: %s: %s (%s, http %d) at %s%s: %s\n", who ? who : "?", class_name(cls), fail_name(o.fail), o.status, o.host[0] ? o.host : "-", o.path, detail && detail[0] ? detail : "-");
 
 	streamerr_text(cls, shown, out, size);
 	hint = STREAM_ERR_NONE;

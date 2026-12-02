@@ -202,8 +202,7 @@ static void log_first_contact(void) {
 		printf("axpcharge: the PMIC does not answer on %s at 0x%02x\n", AXP_BUS, AXP_ADDR);
 		return;
 	}
-	printf("axpcharge: found REG64h=0x%02x, REG62h=0x%02x (%d mA)\n", volt, cur,
-		   current_ma(cur & AXP_CURRENT_MASK));
+	printf("axpcharge: found REG64h=0x%02x, REG62h=0x%02x (%d mA)\n", volt, cur, current_ma(cur & AXP_CURRENT_MASK));
 }
 
 void axpcharge_set(bool limit_voltage, bool limit_current) {
@@ -216,8 +215,7 @@ void axpcharge_set(bool limit_voltage, bool limit_current) {
 	want_current = limit_current;
 	bool ok = apply();
 	next_ms = now_ms() + REASSERT_MS;
-	printf("axpcharge: charge limit %s, 500 mA limit %s%s\n", want_voltage ? "on" : "off",
-		   want_current ? "on" : "off", ok ? "" : " (the PMIC did not take it, retrying)");
+	printf("axpcharge: charge limit %s, 500 mA limit %s%s\n", want_voltage ? "on" : "off", want_current ? "on" : "off", ok ? "" : " (the PMIC did not take it, retrying)");
 }
 
 void axpcharge_tick(void) {

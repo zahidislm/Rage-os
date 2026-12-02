@@ -123,8 +123,8 @@ static pthread_mutex_t job_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t io_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wakeup = PTHREAD_COND_INITIALIZER;
 
-static bool attached;	// state_lock
-static bool io_allowed; // io_lock: the files may be opened
+static bool attached;		 // state_lock
+static bool io_allowed;		 // io_lock: the files may be opened
 static char covers_dir[512]; // io_lock
 
 // The tones, by album id: open addressing, linear probing, at most half full.
@@ -166,8 +166,8 @@ static int memo_next;
 #define REQUEST_MAX 32
 static int64_t requests[REQUEST_MAX]; // newest first
 static int request_count;
-static bool fill_wanted;	// look for stale albums and missing thumbnails
-static bool prune_wanted;	// the albums may have changed
+static bool fill_wanted;  // look for stale albums and missing thumbnails
+static bool prune_wanted; // the albums may have changed
 static bool worker_started;
 
 // The worker walks the albums in rowid order with a cursor per phase, so a
@@ -528,17 +528,12 @@ static bool pack_write(int side, int32_t slot, int64_t id, const uint16_t *pixel
 	int fd = pack_open_write(side, &restarted);
 	if (fd >= 0) {
 		off_t at = slot_offset(side, slot);
-		slot_header_t header = {.id = id,
-								.sum = pixels_sum(pixels, (size_t)side * side),
-								.side = (uint16_t)side,
-								.magic = SLOT_MAGIC};
+		slot_header_t header = {.id = id, .sum = pixels_sum(pixels, (size_t)side * side), .side = (uint16_t)side, .magic = SLOT_MAGIC};
 		slot_header_t blank = {0};
 		size_t bytes = COVERTONE_THUMB_BYTES(side);
 		// Wiped, filled, then named: a write cut short is a miss, never a
 		// picture of half one album and half another.
-		ok = pwrite(fd, &blank, sizeof(blank), at) == (ssize_t)sizeof(blank) &&
-			 pwrite(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes &&
-			 pwrite(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header);
+		ok = pwrite(fd, &blank, sizeof(blank), at) == (ssize_t)sizeof(blank) && pwrite(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes && pwrite(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header);
 		close(fd);
 	}
 	pthread_mutex_unlock(&io_lock);
@@ -562,11 +557,7 @@ static bool pack_read(int side, int32_t slot, int64_t id, uint16_t *pixels) {
 		off_t at = slot_offset(side, slot);
 		slot_header_t header;
 		size_t bytes = COVERTONE_THUMB_BYTES(side);
-		ok = pread(fd, have, sizeof(have), 0) == (ssize_t)sizeof(have) && memcmp(want, have, sizeof(want)) == 0 &&
-			 pread(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header) && header.id == id &&
-			 header.side == side && header.magic == SLOT_MAGIC &&
-			 pread(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes &&
-			 header.sum == pixels_sum(pixels, (size_t)side * side);
+		ok = pread(fd, have, sizeof(have), 0) == (ssize_t)sizeof(have) && memcmp(want, have, sizeof(want)) == 0 && pread(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header) && header.id == id && header.side == side && header.magic == SLOT_MAGIC && pread(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes && header.sum == pixels_sum(pixels, (size_t)side * side);
 		close(fd);
 	}
 	pthread_mutex_unlock(&io_lock);
@@ -620,13 +611,13 @@ static void pack_trim(int side, int32_t highest) {
 #define WANT_LARGE 4u
 
 typedef struct {
-	int looked;		// albums looked at
-	int unchanged;	// kept as they were
-	int made;		// with a picture decoded
-	int without;	// no picture, a grey one, or one that would not decode
-	int deferred;	// left for the worker
-	int adopted;	// a row of the same picture under the album's old id
-	uint32_t ms;	// in make_album
+	int looked;	   // albums looked at
+	int unchanged; // kept as they were
+	int made;	   // with a picture decoded
+	int without;   // no picture, a grey one, or one that would not decode
+	int deferred;  // left for the worker
+	int adopted;   // a row of the same picture under the album's old id
+	uint32_t ms;   // in make_album
 } stats_t;
 
 typedef struct {
@@ -736,8 +727,7 @@ static bool kept_still_valid(const library_cover_album_t *a) {
 	bool own = strcmp(a->kept_src, file) == 0;
 	if (a->kept_src[0]) {
 		struct stat st;
-		if (stat(a->kept_src, &st) != 0 || (int64_t)st.st_mtime != a->kept_src_mtime ||
-			(int64_t)st.st_size != a->kept_src_size) {
+		if (stat(a->kept_src, &st) != 0 || (int64_t)st.st_mtime != a->kept_src_mtime || (int64_t)st.st_size != a->kept_src_size) {
 			return false;
 		}
 	}
@@ -765,14 +755,7 @@ static bool adopt_old_row(const library_cover_album_t *a, stats_t *stats) {
 		pack_rekey(COVERTONE_THUMB_SMALL, was.slot, old, a->id);
 		pack_rekey(COVERTONE_THUMB_LARGE, was.slot, old, a->id);
 	}
-	library_cover_brief_t row = {.id = a->id,
-								 .hue = was.hue,
-								 .chroma = was.chroma,
-								 .light = was.light,
-								 .kind = was.kind,
-								 .thumbs = was.thumbs,
-								 .slot = was.slot,
-								 .version = COVERTONE_VERSION};
+	library_cover_brief_t row = {.id = a->id, .hue = was.hue, .chroma = was.chroma, .light = was.light, .kind = was.kind, .thumbs = was.thumbs, .slot = was.slot, .version = COVERTONE_VERSION};
 	pthread_mutex_lock(&state_lock);
 	table_remove_locked(old);
 	table_put_locked(&row);
@@ -910,14 +893,10 @@ static bool make_album(const library_cover_album_t *a, unsigned want, bool heavy
 			size_t bytes = COVERTONE_THUMB_BYTES(COVERTONE_THUMB_LARGE);
 			uint16_t *px = big_alloc(bytes);
 			if (px) {
-				if ((sizes & WANT_SMALL) &&
-					albumtone_square565(pic.rgb, pic.w, pic.h, COVERTONE_THUMB_SMALL, px) &&
-					pack_write(COVERTONE_THUMB_SMALL, row.slot, a->id, px)) {
+				if ((sizes & WANT_SMALL) && albumtone_square565(pic.rgb, pic.w, pic.h, COVERTONE_THUMB_SMALL, px) && pack_write(COVERTONE_THUMB_SMALL, row.slot, a->id, px)) {
 					row.thumbs |= LIBRARY_COVER_THUMB_SMALL;
 				}
-				if ((sizes & WANT_LARGE) &&
-					albumtone_square565(pic.rgb, pic.w, pic.h, COVERTONE_THUMB_LARGE, px) &&
-					pack_write(COVERTONE_THUMB_LARGE, row.slot, a->id, px)) {
+				if ((sizes & WANT_LARGE) && albumtone_square565(pic.rgb, pic.w, pic.h, COVERTONE_THUMB_LARGE, px) && pack_write(COVERTONE_THUMB_LARGE, row.slot, a->id, px)) {
 					row.thumbs |= LIBRARY_COVER_THUMB_LARGE;
 				}
 				big_free(px, bytes);
@@ -970,10 +949,7 @@ static bool make_album(const library_cover_album_t *a, unsigned want, bool heavy
 // What `a` still lacks: everything when its row is stale, otherwise the
 // thumbnails a picture has and the slot does not.
 static unsigned wanted_for(const library_cover_album_t *a, bool check_files) {
-	bool valid = check_files ? kept_still_valid(a)
-							 : (a->kept && a->brief.version == COVERTONE_VERSION &&
-								a->brief.kind != LIBRARY_COVER_DEFERRED && strcmp(a->kept_track, a->track) == 0 &&
-								a->kept_track_mtime == a->track_mtime);
+	bool valid = check_files ? kept_still_valid(a) : (a->kept && a->brief.version == COVERTONE_VERSION && a->brief.kind != LIBRARY_COVER_DEFERRED && strcmp(a->kept_track, a->track) == 0 && a->kept_track_mtime == a->track_mtime);
 	if (!valid) {
 		return WANT_TONE | WANT_SMALL | WANT_LARGE;
 	}
@@ -1065,8 +1041,7 @@ void covertone_scan_pass(int id_base, uint32_t budget_ms, volatile bool *cancel,
 	malloc_trim(0);
 	printf("covertone: scan pass in %u ms (budget %u): %d album(s) made from their picture, %d without one, "
 		   "%d unchanged, %d moved to a new key, %d left for the worker%s; %u ms making them, peak %zu KB\n",
-		   mono_ms() - started, budget_ms, stats.made, stats.without, stats.unchanged, stats.adopted, stats.deferred,
-		   out_of_time ? ", out of time: the rest too" : "", stats.ms, peak_bytes / 1024);
+		   mono_ms() - started, budget_ms, stats.made, stats.without, stats.unchanged, stats.adopted, stats.deferred, out_of_time ? ", out of time: the rest too" : "", stats.ms, peak_bytes / 1024);
 	wake_worker();
 }
 
@@ -1266,9 +1241,7 @@ bool covertone_for_path(const char *track_path, float *hue_deg, float *chroma, f
 	return id > 0 && covertone_for_album(id, hue_deg, chroma, lightness);
 }
 
-bool covertone_tone_provider(const char *track_path, float *hue_deg, float *chroma) {
-	return covertone_for_path(track_path, hue_deg, chroma, NULL);
-}
+bool covertone_tone_provider(const char *track_path, float *hue_deg, float *chroma) { return covertone_for_path(track_path, hue_deg, chroma, NULL); }
 
 static void dsc_fill(lv_image_dsc_t *dsc, int size, const void *pixels) {
 	memset(dsc, 0, sizeof(*dsc));
@@ -1305,8 +1278,7 @@ static void thumb_lost(int64_t id, int size) {
 }
 
 bool covertone_thumb(int64_t album_id, int size, lv_image_dsc_t *dsc, void *buf, size_t buf_size) {
-	if (!dsc || !buf || (size != COVERTONE_THUMB_SMALL && size != COVERTONE_THUMB_LARGE) ||
-		buf_size < COVERTONE_THUMB_BYTES(size)) {
+	if (!dsc || !buf || (size != COVERTONE_THUMB_SMALL && size != COVERTONE_THUMB_LARGE) || buf_size < COVERTONE_THUMB_BYTES(size)) {
 		return false;
 	}
 	if (size == COVERTONE_THUMB_LARGE && on_ui_thread()) {
@@ -1611,8 +1583,7 @@ static void run_fill(stats_t *stats) {
 				fill_after = 0; // once more from the top: the rows just made are not stale
 			} else {
 				if (!complete) {
-					fprintf(stderr, "covertone: some albums stay stale after %d walks; left for the next scan\n",
-							fill_sweeps);
+					fprintf(stderr, "covertone: some albums stay stale after %d walks; left for the next scan\n", fill_sweeps);
 				}
 				fill_sweeps = 0;
 				fill_phase = 1;
@@ -1684,9 +1655,8 @@ static void *worker_main(void *arg) {
 				was_filling = false;
 				if (stats.looked) {
 					printf("covertone: background done in %u s: %d album(s) made from their picture, %d without one, "
-					   "%d moved to a new key; %u ms making them, peak %zu KB\n",
-					   (mono_ms() - fill_started) / 1000, stats.made, stats.without, stats.adopted, stats.ms,
-					   peak_bytes / 1024);
+						   "%d moved to a new key; %u ms making them, peak %zu KB\n",
+						   (mono_ms() - fill_started) / 1000, stats.made, stats.without, stats.adopted, stats.ms, peak_bytes / 1024);
 				}
 				memset(&stats, 0, sizeof(stats));
 				pthread_mutex_unlock(&state_lock);

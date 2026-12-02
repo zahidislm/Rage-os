@@ -27,12 +27,10 @@ static void csu_init(int argc, char **argv, char **envp) {
 	}
 }
 
-extern int __real___libc_start_main(int (*)(int, char **, char **), int, char **, init_fn, void (*)(void),
-				    void (*)(void), void *);
+extern int __real___libc_start_main(int (*)(int, char **, char **), int, char **, init_fn, void (*)(void), void (*)(void), void *);
 
 // The executable's destructors are run by ld.so, as on 2.22, so fini is NULL.
-int __wrap___libc_start_main(int (*main)(int, char **, char **), int argc, char **argv, init_fn init,
-			     void (*fini)(void), void (*rtld_fini)(void), void *stack_end) {
+int __wrap___libc_start_main(int (*main)(int, char **, char **), int argc, char **argv, init_fn init, void (*fini)(void), void (*rtld_fini)(void), void *stack_end) {
 	(void)init;
 	(void)fini;
 	return __real___libc_start_main(main, argc, argv, csu_init, NULL, rtld_fini, stack_end);

@@ -6,9 +6,9 @@
 #include "lvgl/lvgl.h"
 
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/icons.h"
-#include "src/gui/nowplaying/player.h"
 #include "src/gui/shell/scrolltext.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
@@ -16,11 +16,11 @@
 #include "src/gui/wireless/wifisettings.h"
 #include "src/system/audio/alsa-controls.h"
 #include "src/system/audio/audio.h"
-#include "src/system/playback/device_state.h"
-#include "src/system/remote/dlna.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/system.h"
 #include "src/system/net/wifi.h"
+#include "src/system/playback/device_state.h"
+#include "src/system/remote/dlna.h"
 
 lv_obj_t *dlna_screen;
 

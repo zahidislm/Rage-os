@@ -49,8 +49,7 @@ bool http_get(const char *url, char **out, size_t *out_len, size_t limit, int ti
 //                   be shown instead of a generic failure. 5xx and empty bodies
 //                   remain failures.
 //   status_out      the status code, or NULL.
-bool http_get_ex(const char *url, const char *extra_headers, bool want_error_body, char **out, size_t *out_len,
-				 size_t limit, int timeout_secs, int *status_out);
+bool http_get_ex(const char *url, const char *extra_headers, bool want_error_body, char **out, size_t *out_len, size_t limit, int timeout_secs, int *status_out);
 
 // Where the request ended up, which is not always where it started: radio CDNs
 // answer an HLS manifest with a 302 to an edge (msvdn.net does it every
@@ -114,8 +113,7 @@ typedef struct {
 // Like http_get_ex(), but with the method and body chosen by the caller.
 // Redirects are followed as usual; a 303, and a 301/302 on a POST, become a GET
 // to the new destination, which is what browsers do and what servers expect.
-bool http_request(const char *url, const http_req_t *req, char **out, size_t *out_len, size_t limit, int timeout_secs,
-				  int *status_out);
+bool http_request(const char *url, const http_req_t *req, char **out, size_t *out_len, size_t limit, int timeout_secs, int *status_out);
 
 // How much is read at once while looking for the end of the headers. The
 // release-download redirect from github.com carries over 5 KB of them, with
@@ -247,8 +245,8 @@ typedef enum {
 
 typedef struct {
 	http_fail_t fail;
-	int status;	   // the last status received, 0 when none was
-	char host[64]; // which server
+	int status;		// the last status received, 0 when none was
+	char host[64];	// which server
 	char path[160]; // which request, WITHOUT the query: tokens travel there
 } http_outcome_t;
 

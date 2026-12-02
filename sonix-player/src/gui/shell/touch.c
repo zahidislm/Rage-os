@@ -29,10 +29,7 @@ void touch_init(gui_config_t *cfg) {
 
 // The amounts ride in the callback's user data, a byte a side, rather than in
 // memory of their own that would have to be freed with the object.
-static uintptr_t pad_pack(int left, int right, int top, int bottom) {
-	return (uintptr_t)(left & 0xff) | (uintptr_t)(right & 0xff) << 8 | (uintptr_t)(top & 0xff) << 16 |
-		   (uintptr_t)(bottom & 0xff) << 24;
-}
+static uintptr_t pad_pack(int left, int right, int top, int bottom) { return (uintptr_t)(left & 0xff) | (uintptr_t)(right & 0xff) << 8 | (uintptr_t)(top & 0xff) << 16 | (uintptr_t)(bottom & 0xff) << 24; }
 
 // LVGL's own test has already passed the point when this runs: the object's
 // box grown by the largest of the four amounts on every side
@@ -132,10 +129,7 @@ void touch_header(lv_obj_t *screen) {
 		}
 		// Asked of the styles the page set and not of the laid-out position: a
 		// page loaded for the first time has not been laid out yet.
-		if (lv_obj_get_style_width(child, LV_PART_MAIN) != HEADER_BUTTON ||
-			lv_obj_get_style_height(child, LV_PART_MAIN) != HEADER_BUTTON ||
-			lv_obj_get_style_y(child, LV_PART_MAIN) != row_y ||
-			lv_obj_get_style_align(child, LV_PART_MAIN) != LV_ALIGN_TOP_RIGHT) {
+		if (lv_obj_get_style_width(child, LV_PART_MAIN) != HEADER_BUTTON || lv_obj_get_style_height(child, LV_PART_MAIN) != HEADER_BUTTON || lv_obj_get_style_y(child, LV_PART_MAIN) != row_y || lv_obj_get_style_align(child, LV_PART_MAIN) != LV_ALIGN_TOP_RIGHT) {
 			continue;
 		}
 		header_button_to_2_0(child);

@@ -43,11 +43,10 @@ lv_obj_t *btaudio_screen;
 static lv_obj_t *volume_switch;
 static lv_obj_t *airpods_row;
 static lv_obj_t *airpods_icon;
-static lv_obj_t *battery_row;  // the headset's own level; hidden while unknown
+static lv_obj_t *battery_row; // the headset's own level; hidden while unknown
 static lv_obj_t *battery_value;
 static lv_obj_t *battery_switch;
 static lv_timer_t *poll_timer;
-
 
 // ---------------------------------------------------------------------------
 // switching the output over
@@ -304,10 +303,7 @@ static void build_keep_on_options(lv_obj_t *container) {
 // Whether the Wi-Fi radio is moving data in bulk right now: a track being
 // cached for Qobuz, Tidal or a podcast, or a firmware update downloading. The
 // transfer server is the other case and is handled by bluetooth.c itself.
-static bool wifi_downloading(void) {
-	return stream_provider_any_downloading() || podcastcache_downloading_id() > 0 ||
-		   ota_busy();
-}
+static bool wifi_downloading(void) { return stream_provider_any_downloading() || podcastcache_downloading_id() > 0 || ota_busy(); }
 
 static void refresh_name_row(void);
 
@@ -358,8 +354,7 @@ static void routing_watch_cb(lv_timer_t *timer) {
 	if (downloading != was_downloading) {
 		was_downloading = downloading;
 		if (bluetooth_audio_active() && strcmp(bluetooth_ldac_quality(), "high") == 0) {
-			printf("btaudio: Wi-Fi %s under LDAC 990%s\n", downloading ? "downloading" : "quiet again",
-				   downloading ? "; dropouts are possible meanwhile" : "");
+			printf("btaudio: Wi-Fi %s under LDAC 990%s\n", downloading ? "downloading" : "quiet again", downloading ? "; dropouts are possible meanwhile" : "");
 		}
 	}
 
@@ -632,8 +627,7 @@ void btaudio_init(gui_config_t *cfg) {
 
 	// The codec and any rate conversion, under the artist on Now Playing
 	// (btline.h). On by default.
-	settingsrow_switch_card(container, "btaudio_nowplaying_details", "btaudio_nowplaying_details_note",
-							&details_switch, details_toggle_cb);
+	settingsrow_switch_card(container, "btaudio_nowplaying_details", "btaudio_nowplaying_details_note", &details_switch, details_toggle_cb);
 	if (btline_enabled()) {
 		lv_obj_add_state(details_switch, LV_STATE_CHECKED);
 	}

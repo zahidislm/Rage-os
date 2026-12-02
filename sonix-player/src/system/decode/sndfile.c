@@ -97,10 +97,7 @@ static void load_once(void) {
 		return;
 	}
 
-	bool ok = bind_symbol((void **)&api.open, "sf_open") && bind_symbol((void **)&api.close, "sf_close") &&
-			  bind_symbol((void **)&api.readf_short, "sf_readf_short") &&
-			  bind_symbol((void **)&api.readf_int, "sf_readf_int") && bind_symbol((void **)&api.seek, "sf_seek") &&
-			  bind_symbol((void **)&api.strerror, "sf_strerror");
+	bool ok = bind_symbol((void **)&api.open, "sf_open") && bind_symbol((void **)&api.close, "sf_close") && bind_symbol((void **)&api.readf_short, "sf_readf_short") && bind_symbol((void **)&api.readf_int, "sf_readf_int") && bind_symbol((void **)&api.seek, "sf_seek") && bind_symbol((void **)&api.strerror, "sf_strerror");
 	if (!ok) {
 		dlclose(lib_handle);
 		lib_handle = NULL;
@@ -189,8 +186,7 @@ sndfile_t *sndfile_open(const char *filepath) {
 	s->bits = bits_of(info.format);
 	s->frames = info.frames > 0 ? (uint64_t)info.frames : 0;
 
-	printf("sndfile: %s -- %d Hz, %d ch, %d bit, %llu frame\n", filepath, s->sample_rate, s->channels, s->bits,
-		   (unsigned long long)s->frames);
+	printf("sndfile: %s -- %d Hz, %d ch, %d bit, %llu frame\n", filepath, s->sample_rate, s->channels, s->bits, (unsigned long long)s->frames);
 	return s;
 }
 

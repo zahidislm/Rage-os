@@ -11,9 +11,9 @@
 #include <unistd.h>
 
 #include "src/system/audio/audio.h"
+#include "src/system/core/utils.h"
 #include "src/system/decode/decode.h"
 #include "src/system/decode/sndfile.h"
-#include "src/system/core/utils.h"
 
 // How many frames are read at a time. Small enough not to hold half a megabyte
 // while the playback thread wants memory, large enough that the per-call cost
@@ -191,8 +191,7 @@ static bool cache_lookup(uint64_t key, uint8_t *out) {
 	// not be read past that point.
 	wave_header_t header;
 	bool found = false;
-	if (fread(&header, sizeof(header), 1, f) == 1 && header.magic == WAVE_MAGIC && header.version == WAVE_VERSION &&
-		header.bars == WAVEFORM_BARS && header.count <= WAVE_MAX_RECORDS) {
+	if (fread(&header, sizeof(header), 1, f) == 1 && header.magic == WAVE_MAGIC && header.version == WAVE_VERSION && header.bars == WAVEFORM_BARS && header.count <= WAVE_MAX_RECORDS) {
 		wave_record_t record;
 		for (uint32_t i = 0; i < header.count; i++) {
 			if (fread(&record, sizeof(record), 1, f) != 1) {
@@ -231,8 +230,7 @@ static void cache_store(uint64_t key, const uint8_t *bars) {
 	FILE *f = fopen(cache_path, "r+b");
 	wave_header_t header = {WAVE_MAGIC, WAVE_VERSION, 0, WAVEFORM_BARS};
 	if (f) {
-		if (fread(&header, sizeof(header), 1, f) != 1 || header.magic != WAVE_MAGIC ||
-			header.version != WAVE_VERSION || header.bars != WAVEFORM_BARS || header.count >= WAVE_MAX_RECORDS) {
+		if (fread(&header, sizeof(header), 1, f) != 1 || header.magic != WAVE_MAGIC || header.version != WAVE_VERSION || header.bars != WAVEFORM_BARS || header.count >= WAVE_MAX_RECORDS) {
 			fclose(f); // unreadable, from another build, or full: begin again
 			f = NULL;
 		}
@@ -253,8 +251,7 @@ static void cache_store(uint64_t key, const uint8_t *bars) {
 	memcpy(record.bars, bars, WAVEFORM_BARS);
 
 	long slot = (long)header.count;
-	if (fseek(f, (long)sizeof(header) + slot * (long)sizeof(record), SEEK_SET) == 0 &&
-		fwrite(&record, sizeof(record), 1, f) == 1) {
+	if (fseek(f, (long)sizeof(header) + slot * (long)sizeof(record), SEEK_SET) == 0 && fwrite(&record, sizeof(record), 1, f) == 1) {
 		header.count++;
 		if (fseek(f, 0, SEEK_SET) == 0) {
 			fwrite(&header, sizeof(header), 1, f);
@@ -678,8 +675,7 @@ void waveform_set_cache_dir(const char *sd_root) {
 
 	FILE *f = fopen(cache_path, "ab");
 	if (!f) {
-		fprintf(stderr, "waveform: '%s' cannot be written (%s); shapes will be computed every time\n", cache_path,
-				strerror(errno));
+		fprintf(stderr, "waveform: '%s' cannot be written (%s); shapes will be computed every time\n", cache_path, strerror(errno));
 		cache_path[0] = '\0';
 		return;
 	}

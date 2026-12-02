@@ -6,11 +6,11 @@
 #include <string.h>
 #include <time.h>
 
-#include "src/system/streaming/tidalcache.h"
 #include "src/system/streaming/provider.h"
+#include "src/system/streaming/tidalcache.h"
 
-#include "src/system/core/utils.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 
 // How many favourites fit in the local mirror. Beyond this the oldest show an
 // empty star until touched: the price of not asking Tidal whether each track is
@@ -481,9 +481,7 @@ static bool provider_is_track(const char *path) { return tidalcache_track_id(pat
 
 static bool provider_fav_get(const char *path) { return tidalsync_is_favorite(tidalcache_track_id(path)); }
 
-static void provider_fav_toggle(const char *path, bool want, stream_provider_done_cb done, void *user) {
-	tidalsync_favorite_toggle(tidalcache_track_id(path), want, done, user);
-}
+static void provider_fav_toggle(const char *path, bool want, stream_provider_done_cb done, void *user) { tidalsync_favorite_toggle(tidalcache_track_id(path), want, done, user); }
 
 static int provider_playlists(stream_provider_playlist_t *out, int max) {
 	if (!out || max <= 0) {
@@ -508,14 +506,9 @@ static int provider_playlists(stream_provider_playlist_t *out, int max) {
 	return count;
 }
 
-static void provider_playlist_add(const char *playlist_id, const char *path, stream_provider_done_cb done, void *user) {
-	tidalsync_playlist_add(playlist_id, tidalcache_track_id(path), done, user);
-}
+static void provider_playlist_add(const char *playlist_id, const char *path, stream_provider_done_cb done, void *user) { tidalsync_playlist_add(playlist_id, tidalcache_track_id(path), done, user); }
 
-static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done,
-										  void *user) {
-	tidalsync_playlist_create_with(name, tidalcache_track_id(path), done, user);
-}
+static void provider_playlist_create_with(const char *name, const char *path, stream_provider_done_cb done, void *user) { tidalsync_playlist_create_with(name, tidalcache_track_id(path), done, user); }
 
 static stream_provider_t provider = {
 	.id = "tidal",

@@ -7,14 +7,14 @@
 #include <strings.h>
 
 #include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/sx_mini.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
-#include "src/gui/shell/theme.h"
-#include "src/gui/shell/sx_tokens.h"
+#include "src/gui/shell/sx_mini.h"
 #include "src/gui/shell/sx_styles.h"
+#include "src/gui/shell/sx_tokens.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/library/library.h"
 

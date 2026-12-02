@@ -255,8 +255,7 @@ typedef enum {
 // have opened and stayed silent, so a sender that is simply not playing -- or
 // one whose AVRCP status lies -- does not get the PCM pulled out from under it
 // every three seconds for ever.
-static session_t capture_session(const char *mac, const char *name, bool may_guess, bool watchdog, unsigned session,
-								 bool *heard_out) {
+static session_t capture_session(const char *mac, const char *name, bool may_guess, bool watchdog, unsigned session, bool *heard_out) {
 	*heard_out = false;
 
 	bt_stream_t info;
@@ -308,8 +307,7 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 		return SESSION_OVER;
 	}
 
-	fprintf(stderr, "btreceiver: %s is sending %s %u Hz %u ch %u bit\n", mac, info.codec[0] ? info.codec : "?", rate,
-			channels, in_bits);
+	fprintf(stderr, "btreceiver: %s is sending %s %u Hz %u ch %u bit\n", mac, info.codec[0] ? info.codec : "?", rate, channels, in_bits);
 
 	// The PCM is open: whatever the last attempt complained about is over.
 	set_error(NULL);
@@ -343,11 +341,8 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 			bt_stream_t now;
 			bluetooth_refresh_receiver();
 			unsigned answered = bluetooth_receiver_stream_serial();
-			if (answered != info_serial && bluetooth_receiver_stream(&now) && now.rate > 0 &&
-				(now.rate != rate || now.channels != channels || now.bits != in_bits ||
-				 strcmp(now.codec, info.codec) != 0)) {
-				fprintf(stderr, "btreceiver: the sender moved to %s %u Hz %u bit; opening it again\n",
-						now.codec[0] ? now.codec : "?", now.rate, now.bits);
+			if (answered != info_serial && bluetooth_receiver_stream(&now) && now.rate > 0 && (now.rate != rate || now.channels != channels || now.bits != in_bits || strcmp(now.codec, info.codec) != 0)) {
+				fprintf(stderr, "btreceiver: the sender moved to %s %u Hz %u bit; opening it again\n", now.codec[0] ? now.codec : "?", now.rate, now.bits);
 				again = true;
 				break;
 			}
@@ -357,8 +352,9 @@ static session_t capture_session(const char *mac, const char *name, bool may_gue
 		// and does not error: it simply never delivers. The sender's own AVRCP
 		// status is what separates that from a sender that is paused.
 		if (watchdog && !heard && now_ms() - began >= FIRST_FRAME_MS && bluetooth_receiver_playing()) {
-			fprintf(stderr, "btreceiver: %s says it is playing and nothing has arrived in %d ms; "
-							"this PCM is not the live one\n",
+			fprintf(stderr,
+					"btreceiver: %s says it is playing and nothing has arrived in %d ms; "
+					"this PCM is not the live one\n",
 					mac, FIRST_FRAME_MS);
 			again = true;
 			break;
@@ -568,8 +564,7 @@ static void *capture_worker(void *arg) {
 				fprintf(stderr, "btreceiver: nothing to open in %d ms; the mode is over\n", REOPEN_WAIT_MS);
 				break;
 			}
-			fprintf(stderr, "btreceiver: nothing to open in %d ms; trying again when %s's stream changes\n",
-					REOPEN_WAIT_MS, mac);
+			fprintf(stderr, "btreceiver: nothing to open in %d ms; trying again when %s's stream changes\n", REOPEN_WAIT_MS, mac);
 			if (!wait_for_stream_change(session)) {
 				break;
 			}
@@ -590,8 +585,7 @@ static void *capture_worker(void *arg) {
 		} else if (watchdog && result != SESSION_NO_PCM) {
 			silent_runs++;
 			if (silent_runs >= SILENT_RUNS_MAX) {
-				fprintf(stderr, "btreceiver: %d sessions in a row with no audio; leaving the next one alone\n",
-						SILENT_RUNS_MAX);
+				fprintf(stderr, "btreceiver: %d sessions in a row with no audio; leaving the next one alone\n", SILENT_RUNS_MAX);
 			}
 		}
 		if (result == SESSION_OVER) {
@@ -607,8 +601,7 @@ static void *capture_worker(void *arg) {
 			break;
 		}
 
-		bool nothing_there =
-			result == SESSION_NO_PCM || !still_there(mac, sizeof(mac), name, sizeof(name));
+		bool nothing_there = result == SESSION_NO_PCM || !still_there(mac, sizeof(mac), name, sizeof(name));
 		if (!nothing_there) {
 			blind = false;
 			guessed = false;

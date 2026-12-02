@@ -150,8 +150,7 @@ static void parse_text(char *text, size_t len) {
 
 #if STREAMKEYS_KEY_LEN == SEAL_KEY_LEN
 // SHA1(key | nonce | block as 32-bit big-endian), XORed over `buf`.
-static void apply_keystream(const unsigned char *key, const unsigned char *nonce, unsigned char *buf,
-							size_t len) {
+static void apply_keystream(const unsigned char *key, const unsigned char *nonce, unsigned char *buf, size_t len) {
 	unsigned char in[SEAL_KEY_LEN + SEAL_NONCE_LEN + 4];
 	unsigned char block[SHA1_DIGEST_LEN];
 	memcpy(in, key, SEAL_KEY_LEN);
@@ -256,8 +255,7 @@ void streamkeys_init(void) {
 	}
 
 	if (!path) {
-		printf("streamkeys: no %s, Tidal, Qobuz and podcasts stay off\n",
-			   configured && configured[0] ? configured : STREAMKEYS_PATH);
+		printf("streamkeys: no %s, Tidal, Qobuz and podcasts stay off\n", configured && configured[0] ? configured : STREAMKEYS_PATH);
 		return;
 	}
 
@@ -266,11 +264,7 @@ void streamkeys_init(void) {
 	// The log records that the keys are present, never their values: the log
 	// lands on the card and from there goes to whoever asks for it about any
 	// problem at all.
-	printf("streamkeys: from %s -- Qobuz %s, Tidal %s, Podcast %s, ListenBrainz %s\n", path,
-		   qobuz_app_id[0] && qobuz_app_secret[0] ? "yes" : "no",
-		   tidal_client_id[0] && tidal_client_secret[0] ? "yes" : "no",
-		   podcast_key[0] && podcast_secret[0] ? "yes" : "no",
-		   listenbrainz_key[0] ? "yes" : "no");
+	printf("streamkeys: from %s -- Qobuz %s, Tidal %s, Podcast %s, ListenBrainz %s\n", path, qobuz_app_id[0] && qobuz_app_secret[0] ? "yes" : "no", tidal_client_id[0] && tidal_client_secret[0] ? "yes" : "no", podcast_key[0] && podcast_secret[0] ? "yes" : "no", listenbrainz_key[0] ? "yes" : "no");
 }
 
 static const char *or_null(const char *s) { return s[0] ? s : NULL; }

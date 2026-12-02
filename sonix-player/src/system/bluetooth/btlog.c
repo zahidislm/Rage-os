@@ -147,8 +147,7 @@ static void push_line(const char *text, size_t len) {
 		day_len = strftime(day_line, sizeof(day_line), "---- %Y-%m-%d ----\n", &local);
 	}
 	char stamp[24];
-	int stamp_len = snprintf(stamp, sizeof(stamp), "%02d:%02d:%02d.%03ld ", local.tm_hour, local.tm_min,
-							 local.tm_sec, now.tv_nsec / 1000000L);
+	int stamp_len = snprintf(stamp, sizeof(stamp), "%02d:%02d:%02d.%03ld ", local.tm_hour, local.tm_min, local.tm_sec, now.tv_nsec / 1000000L);
 	if (stamp_len < 0) {
 		stamp_len = 0;
 	}
@@ -204,8 +203,7 @@ static bool file_open(void) {
 
 	char folder[PATH_MAX];
 	char path[PATH_MAX];
-	if (snprintf(folder, sizeof(folder), "%s/%s", card_root, BTLOG_SUBDIR) >= (int)sizeof(folder) ||
-		!file_path(path, sizeof(path), BTLOG_FILE_NAME)) {
+	if (snprintf(folder, sizeof(folder), "%s/%s", card_root, BTLOG_SUBDIR) >= (int)sizeof(folder) || !file_path(path, sizeof(path), BTLOG_FILE_NAME)) {
 		return false;
 	}
 	mkdir(folder, 0755);
@@ -245,8 +243,7 @@ static void file_note(const char *text) {
 	char line[160];
 	int n = 0;
 	if (localtime_r(&seconds, &local)) {
-		n = snprintf(line, sizeof(line), "%02d:%02d:%02d.%03ld %s\n", local.tm_hour, local.tm_min, local.tm_sec,
-					 now.tv_nsec / 1000000L, text);
+		n = snprintf(line, sizeof(line), "%02d:%02d:%02d.%03ld %s\n", local.tm_hour, local.tm_min, local.tm_sec, now.tv_nsec / 1000000L, text);
 	}
 	if (n > 0 && (size_t)n < sizeof(line)) {
 		file_write_all(line, (size_t)n);
@@ -404,8 +401,8 @@ typedef struct {
 	block_state_t state;
 	char held[2][LINE_MAX_LEN + 1]; // the header and the channel line
 	int held_count;
-	bool held_long; // the packet's channel line said it is longer than signalling ever is
-	unsigned long skipped; // packets left out since the last line that went through
+	bool held_long;				 // the packet's channel line said it is longer than signalling ever is
+	unsigned long skipped;		 // packets left out since the last line that went through
 	char line[LINE_MAX_LEN + 1]; // the line being read, colours already out
 	size_t line_len;
 	int escape; // 0 outside an escape sequence, 1 after ESC, 2 inside CSI

@@ -13,8 +13,8 @@
 #include <string.h>
 
 #include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/icons.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/icons.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/sx_card.h"
 #include "src/gui/shell/sx_styles.h"
@@ -348,8 +348,7 @@ void settingsrow_title_fit_header(lv_obj_t *screen, gui_config_t *cfg) {
 		}
 		int32_t y = lv_obj_get_style_y(child, LV_PART_MAIN);
 		lv_align_t align = lv_obj_get_style_align(child, LV_PART_MAIN);
-		bool top = align == LV_ALIGN_DEFAULT || align == LV_ALIGN_TOP_LEFT || align == LV_ALIGN_TOP_MID ||
-				   align == LV_ALIGN_TOP_RIGHT;
+		bool top = align == LV_ALIGN_DEFAULT || align == LV_ALIGN_TOP_LEFT || align == LV_ALIGN_TOP_MID || align == LV_ALIGN_TOP_RIGHT;
 		if (top && y >= SX_STATUSBAR_H && y < SX_BODY_TOP) {
 			return; // something of the page's own in the header row
 		}
@@ -648,8 +647,7 @@ static void make_ticks(lv_obj_t *parent, lv_obj_t *slider, int steps, int y) {
 	}
 }
 
-lv_obj_t *settingsrow_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **value_out,
-							 lv_obj_t **slider_out, lv_event_cb_t cb) {
+lv_obj_t *settingsrow_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t cb) {
 	lv_obj_t *card = make_card(parent, name, value_out, 140);
 
 	lv_obj_t *slider = make_slider(card, steps, cb);
@@ -750,8 +748,7 @@ static void switch_card_clicked_cb(lv_event_t *e) {
 	switch_tap_cb(e);
 }
 
-lv_obj_t *settingsrow_switch_card(lv_obj_t *parent, const char *name, const char *note, lv_obj_t **switch_out,
-								  lv_event_cb_t cb) {
+lv_obj_t *settingsrow_switch_card(lv_obj_t *parent, const char *name, const char *note, lv_obj_t **switch_out, lv_event_cb_t cb) {
 	lv_obj_t *card = sx_card_create(parent);
 	sx_card_title(card, tr(name));
 	if (note) {
@@ -805,9 +802,7 @@ void settingsrow_toggle_slider_expanded(lv_obj_t *card, bool expanded) {
 	}
 }
 
-lv_obj_t *settingsrow_toggle_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **switch_out,
-									lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t toggle_cb,
-									lv_event_cb_t slider_cb) {
+lv_obj_t *settingsrow_toggle_slider(lv_obj_t *parent, const char *name, int steps, lv_obj_t **switch_out, lv_obj_t **value_out, lv_obj_t **slider_out, lv_event_cb_t toggle_cb, lv_event_cb_t slider_cb) {
 	// Built at its open height so the slider and its marks land in the right
 	// places; the caller collapses it afterwards if the switch is off. The
 	// value sits under the name rather than beside it, because the switch
@@ -949,8 +944,7 @@ lv_obj_t *settingsrow_action(lv_obj_t *parent, const char *name, lv_event_cb_t c
 	return row;
 }
 
-lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_out, lv_event_cb_t cb,
-						  void *user_data) {
+lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_out, lv_event_cb_t cb, void *user_data) {
 	lv_obj_t *row = lv_btn_create(parent);
 	lv_obj_set_width(row, lv_pct(100));
 	lv_obj_set_height(row, ROW_HEIGHT);
@@ -1035,10 +1029,7 @@ void settingsrow_name_lines(lv_obj_t *row, int lines) {
 	lv_obj_set_style_text_font(label, &font_ui_24_bold, 0);
 	lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
 	lv_obj_set_height(label, LV_SIZE_CONTENT);
-	lv_obj_set_style_max_height(label,
-								lines * lv_font_get_line_height(&font_ui_24) +
-									(lines - 1) * lv_obj_get_style_text_line_space(label, LV_PART_MAIN),
-								0);
+	lv_obj_set_style_max_height(label, lines * lv_font_get_line_height(&font_ui_24) + (lines - 1) * lv_obj_get_style_text_line_space(label, LV_PART_MAIN), 0);
 	lv_obj_add_event_cb(row, row_lines_resized_cb, LV_EVENT_SIZE_CHANGED, NULL);
 	fit_row_lines(row);
 }
@@ -1050,8 +1041,7 @@ void settingsrow_name_lines(lv_obj_t *row, int lines) {
 // A toggle card with its choices on pills underneath, shown only while the
 // switch is on. The same shape the audiobook options page uses, and here for
 // the same reason: "track or album" means nothing while ReplayGain is off.
-lv_obj_t *settingsrow_toggle_pills(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb,
-								   lv_obj_t **switch_out, lv_obj_t **pills_out) {
+lv_obj_t *settingsrow_toggle_pills(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb, lv_obj_t **switch_out, lv_obj_t **pills_out) {
 	lv_obj_t *card = lv_obj_create(parent);
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
@@ -1165,13 +1155,9 @@ static lv_obj_t *pill_make(lv_obj_t *parent, const char *label_text, int value, 
 	return btn;
 }
 
-lv_obj_t *settingsrow_pill(lv_obj_t *parent, const char *text, int value, lv_event_cb_t cb) {
-	return pill_make(parent, tr(text), value, cb);
-}
+lv_obj_t *settingsrow_pill(lv_obj_t *parent, const char *text, int value, lv_event_cb_t cb) { return pill_make(parent, tr(text), value, cb); }
 
-lv_obj_t *settingsrow_pill_text(lv_obj_t *parent, const char *text, int value, lv_event_cb_t cb) {
-	return pill_make(parent, text, value, cb);
-}
+lv_obj_t *settingsrow_pill_text(lv_obj_t *parent, const char *text, int value, lv_event_cb_t cb) { return pill_make(parent, text, value, cb); }
 
 // Shared styles since 2.0 (sx_pill_set_active): the colours follow every later
 // change of theme, accent or hue by themselves, and calling this again after
@@ -1238,8 +1224,7 @@ static void wheel_unit(lv_obj_t *parent, const char *text) {
 	lv_obj_set_style_text_font(label, &font_ui_22, 0);
 }
 
-void settingsrow_toggle_duration(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb,
-								 lv_event_cb_t change_cb, settingsrow_duration_t *out) {
+void settingsrow_toggle_duration(lv_obj_t *parent, const char *title, lv_event_cb_t toggle_cb, lv_event_cb_t change_cb, settingsrow_duration_t *out) {
 	memset(out, 0, sizeof(*out));
 	out->card = settingsrow_toggle_pills(parent, title, toggle_cb, &out->toggle, &out->wheels);
 

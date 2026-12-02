@@ -8,9 +8,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "src/system/net/http.h"
 #include "src/system/core/md5.h"
 #include "src/system/core/utils.h"
+#include "src/system/net/http.h"
 
 #define ART_DIR ".local/qobuz-art"
 #define ART_TIMEOUT_SECS 15

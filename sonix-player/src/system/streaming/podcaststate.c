@@ -559,12 +559,10 @@ void podcaststate_note(const char *path, double seconds, double total, bool forc
 		return; // the first seconds say nothing worth keeping
 	}
 	// Paused, the same second comes back on every refresh: nothing to write.
-	if (current.played != was_played || current.position < was_position - 0.5 ||
-		current.position > was_position + 0.5 || current.duration != was_duration) {
+	if (current.played != was_played || current.position < was_position - 0.5 || current.position > was_position + 0.5 || current.duration != was_duration) {
 		current_dirty = true;
 	}
-	bool due = current_dirty &&
-			   (force || current.played != was_played || now_ms() - current_written_ms >= WRITE_EVERY_MS);
+	bool due = current_dirty && (force || current.played != was_played || now_ms() - current_written_ms >= WRITE_EVERY_MS);
 	pthread_mutex_unlock(&current_lock);
 
 	if (due) {
@@ -763,8 +761,7 @@ void podcaststate_downloaded(long long episode_id, const char *path, unsigned ep
 
 // Rows from `where` (with one text or one integer to bind), handed out with the
 // episode playing laid over its own row.
-static int select_many(const char *where, const char *text, const char *text_end, long long number,
-					   podcaststate_cb_t cb, void *user) {
+static int select_many(const char *where, const char *text, const char *text_end, long long number, podcaststate_cb_t cb, void *user) {
 	if (!cb || !writer_accepting) {
 		return 0;
 	}
@@ -853,9 +850,7 @@ int podcaststate_in_progress(podcaststate_t *out, int max) {
 	pthread_mutex_unlock(&current_lock);
 
 	char sql[240];
-	snprintf(sql, sizeof(sql),
-			 "SELECT %s,key FROM PODCAST_EPISODES WHERE played=0 AND position>%d ORDER BY touched DESC LIMIT %d",
-			 COLUMNS, (int)START_SECONDS, max + 1);
+	snprintf(sql, sizeof(sql), "SELECT %s,key FROM PODCAST_EPISODES WHERE played=0 AND position>%d ORDER BY touched DESC LIMIT %d", COLUMNS, (int)START_SECONDS, max + 1);
 	pthread_mutex_lock(&db_lock);
 	sqlite3 *db = open_db();
 	if (db) {

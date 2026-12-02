@@ -2,14 +2,14 @@
 
 #include <stdio.h>
 
-#include "src/gui/shell/confirm.h"
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/shell/confirm.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
-#include "src/system/core/lang.h"
 #include "src/system/audio/usbdac.h"
+#include "src/system/core/lang.h"
 
 lv_obj_t *dacpage_screen;
 
@@ -175,9 +175,7 @@ static bool back_guard(void) {
 	if (leaving || !usbdac_is_active()) {
 		return false;
 	}
-	confirm_show("dac_leave_dac_mode",
-				 "dac_leave_confirm_note", "leave",
-				 really_leave, NULL);
+	confirm_show("dac_leave_dac_mode", "dac_leave_confirm_note", "leave", really_leave, NULL);
 	return true;
 }
 
@@ -199,9 +197,7 @@ static void charge_cb(lv_event_t *e) {
 	gui_notify_popup(now_on ? "dac_usb_charging_on" : "dac_usb_charging_off");
 }
 
-bool dacpage_is_holding(void) {
-	return usbdac_is_active() && lv_screen_active() == dacpage_screen;
-}
+bool dacpage_is_holding(void) { return usbdac_is_active() && lv_screen_active() == dacpage_screen; }
 
 // Same shape as the corner buttons on the music page.
 static lv_obj_t *corner_button(gui_config_t *cfg, int slot, const lv_image_dsc_t *glyph, lv_obj_t **glyph_out) {

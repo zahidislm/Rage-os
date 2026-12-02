@@ -123,13 +123,13 @@ struct keyboard_s {
 	// The T9 panel: the nine letter keys, its own shift and accept keys (the
 	// theme repaints both), and the multitap state.
 	lv_obj_t *t9_label[KB_T9_KEYS];
-	lv_obj_t *t9_mode_label;  // the mode-switch key: "123" / "abc"
+	lv_obj_t *t9_mode_label; // the mode-switch key: "123" / "abc"
 	lv_obj_t *t9_shift_btn;
 	lv_obj_t *t9_shift_icon;
 	lv_obj_t *t9_accept_btn;
 	key_ref_t t9_refs[KB_T9_KEYS];
-	int t9_last_key; // -1 = no pending character
-	int t9_tap;		 // position in the key's cycle
+	int t9_last_key;	  // -1 = no pending character
+	int t9_tap;			  // position in the key's cycle
 	lv_timer_t *t9_timer; // the pause that commits the character
 	bool t9_numbers;	  // T9 mode: false = letters, true = numbers
 
@@ -154,10 +154,10 @@ struct keyboard_s {
 
 	bool mode_long_pressed; // the "123" key opened the layout menu; eat its click
 	bool shift;
-	bool caps; // set by a shift double-tap: upper case until shift is pressed again
+	bool caps;			   // set by a shift double-tap: upper case until shift is pressed again
 	uint32_t shift_tap_ms; // last shift tap, to recognise the double
 	bool symbols;
-	bool symbols2;	  // the second symbol page, in the QWERTY panel and on the keypad
+	bool symbols2; // the second symbol page, in the QWERTY panel and on the keypad
 
 	key_ref_t refs[KB_MAX_KEYS];
 
@@ -209,8 +209,7 @@ static int kb_row_len(const keyboard_t *kb, int row) {
 	if (row < 0 || row >= KB_LAYOUT_ROWS) {
 		return 0;
 	}
-	return kb->symbols ? (int)strlen((kb->symbols2 ? KB_SYM2_ROWS : KB_SYM_ROWS)[row])
-					   : kblayout_row_len(kb->layout, row);
+	return kb->symbols ? (int)strlen((kb->symbols2 ? KB_SYM2_ROWS : KB_SYM_ROWS)[row]) : kblayout_row_len(kb->layout, row);
 }
 
 static const char *kb_key_text(const keyboard_t *kb, int row, int col) {
@@ -235,8 +234,7 @@ static int kb_t9_len(const keyboard_t *kb, int key) {
 	if (key < 0 || key >= KB_T9_KEYS) {
 		return 0;
 	}
-	return kb->t9_numbers ? (int)strlen((kb->symbols2 ? KB_T9_NUM2 : KB_T9_NUM)[key])
-						  : kblayout_t9_len(kb->layout, key);
+	return kb->t9_numbers ? (int)strlen((kb->symbols2 ? KB_T9_NUM2 : KB_T9_NUM)[key]) : kblayout_t9_len(kb->layout, key);
 }
 
 static const char *kb_t9_step(const keyboard_t *kb, int key, int tap) {
@@ -314,9 +312,9 @@ static void kb_layout_pick(void *user) {
 	}
 	keyboard_t *kb = layout_choices[i].kb;
 	kb->layout = layout_choices[i].layout;
-	kb->symbols = false;	 // the letters are the point of the choice
+	kb->symbols = false; // the letters are the point of the choice
 	kb->symbols2 = false;
-	kb->t9_numbers = false;	 // and the same on the keypad
+	kb->t9_numbers = false; // and the same on the keypad
 	kb->t9_last_key = -1;
 	kb_apply_layout(kb); // repaints both panels' caps
 }
@@ -965,9 +963,7 @@ static void kb_refresh_theme(void) {
 	}
 }
 
-keyboard_t *keyboard_create(lv_obj_t *parent, int width, int height, lv_obj_t *field,
-							const lv_image_dsc_t *accept_icon, const char *accept_text, lv_event_cb_t on_accept,
-							void *user) {
+keyboard_t *keyboard_create(lv_obj_t *parent, int width, int height, lv_obj_t *field, const lv_image_dsc_t *accept_icon, const char *accept_text, lv_event_cb_t on_accept, void *user) {
 	keyboard_t *kb = calloc(1, sizeof(*kb));
 	if (!kb) {
 		return NULL;
@@ -1290,8 +1286,7 @@ void keyboard_refresh_caret(lv_obj_t *field) {
 	}
 	lv_obj_t *screen = lv_obj_get_screen(field);
 	lv_display_t *display = lv_obj_get_display(field);
-	if (screen == lv_display_get_screen_active(display) || screen == lv_display_get_layer_top(display) ||
-		screen == lv_display_get_layer_sys(display) || screen == lv_display_get_layer_bottom(display))
+	if (screen == lv_display_get_screen_active(display) || screen == lv_display_get_layer_top(display) || screen == lv_display_get_layer_sys(display) || screen == lv_display_get_layer_bottom(display))
 		kb_caret_blink_on(field);
 	else
 		kb_caret_blink_off(field);

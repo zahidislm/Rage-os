@@ -18,8 +18,7 @@ static const int32_t WIDE[] = {
 // NARROW, 47 taps: passband 0-0.2, stopband from 0.3, 81 dB. The last stage,
 // whose output is the rate the sink plays.
 static const int32_t NARROW[] = {
-	339822367, -108088562, 59000622, -36487509, 23314909, -14805048,
-	9125700,   -5355264,   2929807,	 -1451240,	618994,	   -212298,
+	339822367, -108088562, 59000622, -36487509, 23314909, -14805048, 9125700, -5355264, 2929807, -1451240, 618994, -212298,
 };
 #define NARROW_TAPS 47
 #define NARROW_CENTRE 536916868

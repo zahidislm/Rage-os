@@ -4,20 +4,20 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "src/gui/shell/sx_mini.h"
-#include "src/gui/shell/confirm.h"
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/shell/confirm.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/popover.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
+#include "src/gui/shell/sx_mini.h"
+#include "src/gui/shell/sx_styles.h"
+#include "src/gui/shell/sx_tokens.h"
 #include "src/gui/shell/theme.h"
 #include "src/gui/shell/toast.h"
 #include "src/gui/shell/touch.h"
-#include "src/gui/shell/sx_tokens.h"
-#include "src/gui/shell/sx_styles.h"
 #include "src/system/audio/eq.h"
 #include "src/system/audio/eqprofile.h"
 #include "src/system/core/lang.h"
@@ -180,10 +180,7 @@ static bool add_preset_row(const char *name, void *user) {
 	lv_obj_add_style(label, &theme_style_text, 0);
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
 	// Two lines at most, the second ending in an ellipsis.
-	lv_obj_set_style_max_height(label,
-								2 * lv_font_get_line_height(&font_ui_24) +
-									lv_obj_get_style_text_line_space(label, LV_PART_MAIN),
-								0);
+	lv_obj_set_style_max_height(label, 2 * lv_font_get_line_height(&font_ui_24) + lv_obj_get_style_text_line_space(label, LV_PART_MAIN), 0);
 
 	lv_obj_t *menu_btn = lv_btn_create(row);
 	lv_obj_set_size(menu_btn, 44, 44);

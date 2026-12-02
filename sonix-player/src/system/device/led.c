@@ -71,10 +71,10 @@ static int s_dac_rate;
 
 static bool s_led_enabled = true; // the LED master switch
 static bool s_idle_off_enabled;
-static bool s_standby;		  // screen off (set by power.c)
+static bool s_standby;		   // screen off (set by power.c)
 static time_t s_standby_since; // when the screen went off
-static time_t s_last_playing; // when something was last playing
-static bool s_on_charger;	  // a cable is supplying, charge finished or not
+static time_t s_last_playing;  // when something was last playing
+static bool s_on_charger;	   // a cable is supplying, charge finished or not
 static time_t s_charger_since; // when that last changed
 
 static void write_str(const char *path, const char *value) {
@@ -157,10 +157,7 @@ static void apply(void) {
 		// Playback always shows its colour (red while actually charging, the
 		// stock priority). A podcast has its own colour, purple, whatever the
 		// sample rate: it says what is being listened to, not how it is sampled.
-		pattern = charging_now ? PATTERN_CHARGING_RED
-				  : s_podcast  ? PATTERN_PODCAST_PURPLE
-				  : s_dsd	   ? PATTERN_DSD_WHITE
-							   : rate_pattern(s_rate);
+		pattern = charging_now ? PATTERN_CHARGING_RED : s_podcast ? PATTERN_PODCAST_PURPLE : s_dsd ? PATTERN_DSD_WHITE : rate_pattern(s_rate);
 	} else if (s_dac_streaming && s_dac_rate > 0) {
 		// In DAC mode nothing plays through audio.c, so s_playing is false and
 		// the LED went dark twenty seconds after the screen did -- with the
@@ -190,8 +187,7 @@ static void apply(void) {
 		// only sign the player is a sound card, so the standby option does not
 		// reach it.
 		pattern = PATTERN_IDLE_AQUA;
-	} else if (s_idle_off_enabled && !s_on_charger && s_standby &&
-			   time(NULL) - idle_window_start() >= IDLE_OFF_SECONDS) {
+	} else if (s_idle_off_enabled && !s_on_charger && s_standby && time(NULL) - idle_window_start() >= IDLE_OFF_SECONDS) {
 		// LED off in standby: the screen has been off this long with nothing
 		// playing and nothing else going on. The window runs from whichever
 		// came last -- the screen going dark, playback stopping, the cable
@@ -223,8 +219,7 @@ void led_init(void) {
 		return; // host build, or firmware without the LED module
 	}
 
-	fprintf(stderr, "led: pattern node %s, red trigger %s, blue %s\n", have_pattern_node ? "ok" : "missing",
-			have_red_node ? "ok" : "missing", have_blue_node ? "ok" : "missing");
+	fprintf(stderr, "led: pattern node %s, red trigger %s, blue %s\n", have_pattern_node ? "ok" : "missing", have_red_node ? "ok" : "missing", have_blue_node ? "ok" : "missing");
 
 	s_last_playing = time(NULL); // the power-on colour holds for the first idle window
 
@@ -314,4 +309,3 @@ void led_set_standby(bool standby) {
 	}
 	apply();
 }
-

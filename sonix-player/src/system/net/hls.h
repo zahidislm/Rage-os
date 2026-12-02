@@ -98,7 +98,6 @@ bool hls_pick_variant(const char *text, const char *base, int max_kbps, char *ou
 // and `stream_type` carry demux state across segments (initialise to -1/0
 // before the first call) -- the tables are usually but not always at the head
 // of every segment.
-int hls_ts_extract(const unsigned char *seg, int seg_len, unsigned char *out, int out_size, int *pid,
-				   int *stream_type);
+int hls_ts_extract(const unsigned char *seg, int seg_len, unsigned char *out, int out_size, int *pid, int *stream_type);
 
 #endif /* HLS_H */

@@ -62,8 +62,7 @@ typedef enum {
 // Tries the file's non-empty lines (trimmed, at least one). Blocks on the
 // network. `message` gets the sentence to show for any outcome (may be left
 // empty for a default). Never logs the secret itself.
-typedef cardimport_result_t (*cardimport_validate_fn)(const char lines[][CARDIMPORT_LINE_MAX], int count,
-													  char *message, size_t message_size);
+typedef cardimport_result_t (*cardimport_validate_fn)(const char lines[][CARDIMPORT_LINE_MAX], int count, char *message, size_t message_size);
 
 // `service` names it in the log and to the listener ("subsonic"); `file_name`
 // is the file at the card's root ("subsonic.txt"). Both must live for ever.

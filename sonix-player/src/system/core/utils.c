@@ -1,8 +1,8 @@
 // pthread_getattr_np, for the stack bounds the crash handler reports.
 #define _GNU_SOURCE
 
-#include <malloc.h>
 #include "utils.h"
+#include <malloc.h>
 
 #include <signal.h>
 #include <stdbool.h>
@@ -216,9 +216,7 @@ static void signal_stack_release(void *mem) {
 
 static bool signal_stack_key_ready;
 
-static void signal_stack_init(void) {
-	signal_stack_key_ready = pthread_key_create(&signal_stack_key, signal_stack_release) == 0;
-}
+static void signal_stack_init(void) { signal_stack_key_ready = pthread_key_create(&signal_stack_key, signal_stack_release) == 0; }
 
 // Where this thread's stack starts and ends, noted while the thread is healthy.
 //
@@ -382,8 +380,7 @@ void thread_be_realtime(const char *name, int priority) {
 	rt.sched_priority = priority;
 	bool got = pthread_setschedparam(pthread_self(), SCHED_RR, &rt) == 0;
 	if (name) {
-		fprintf(stderr, "thread: %s runs %s\n", name,
-				got ? "at RT priority" : "at normal priority (RT refused)");
+		fprintf(stderr, "thread: %s runs %s\n", name, got ? "at RT priority" : "at normal priority (RT refused)");
 	}
 }
 
@@ -497,8 +494,6 @@ void crumb_set_track(const char *path) { crumb_copy(crumb_track_path, sizeof(cru
 
 const char *crumb_track(void) { return (const char *)crumb_track_path; }
 
-void crumb_set_artwork(const char *path) {
-	crumb_copy(crumb_artwork_path, sizeof(crumb_artwork_path), path);
-}
+void crumb_set_artwork(const char *path) { crumb_copy(crumb_artwork_path, sizeof(crumb_artwork_path), path); }
 
 const char *crumb_artwork(void) { return (const char *)crumb_artwork_path; }

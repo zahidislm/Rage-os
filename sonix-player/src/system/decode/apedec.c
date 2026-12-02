@@ -28,8 +28,8 @@
 #define MAX_FRAMES (1u << 20)
 
 typedef struct {
-	int64_t pos;  // where the frame's bytes start, aligned to the word grid
-	int64_t size; // bytes from pos, a multiple of four
+	int64_t pos;   // where the frame's bytes start, aligned to the word grid
+	int64_t size;  // bytes from pos, a multiple of four
 	uint32_t skip; // offset of the frame into those bytes (bits before 3.81)
 } ape_frame_t;
 
@@ -54,12 +54,12 @@ struct apedec {
 	bool whole; // frames decoded in one call (before 3.93)
 
 	// The frame being decoded.
-	uint32_t frame;			// index of the next frame to start when frame_left is 0
-	uint32_t frame_left;	// blocks of it still to come
-	bool broken;			// the rest of it plays as silence
-	int64_t read_pos;		// next file byte of the frame to read
-	int64_t read_left;		// file bytes of the frame not read yet
-	bool pad_pending;		// two zero bytes still owed at its end (before 3.95)
+	uint32_t frame;		 // index of the next frame to start when frame_left is 0
+	uint32_t frame_left; // blocks of it still to come
+	bool broken;		 // the rest of it plays as silence
+	int64_t read_pos;	 // next file byte of the frame to read
+	int64_t read_left;	 // file bytes of the frame not read yet
+	bool pad_pending;	 // two zero bytes still owed at its end (before 3.95)
 
 	uint8_t *window; // WINDOW_BYTES, or the whole frame in whole mode
 	size_t window_cap;
@@ -77,9 +77,7 @@ struct apedec {
 
 static uint16_t le16(const unsigned char *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
 
-static uint32_t le32(const unsigned char *p) {
-	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
+static uint32_t le32(const unsigned char *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 
 static int64_t file_size_of(FILE *f) {
 	if (fseeko(f, 0, SEEK_END) != 0) {
@@ -230,16 +228,11 @@ static bool parse_header(FILE *f, const char *name, ape_info_t *info, bool want_
 		return false;
 	}
 	if (seektablelength / 4 < totalframes) {
-		fprintf(stderr, "ape: %s has %u seek entries for %u frames\n", name, (unsigned)(seektablelength / 4),
-				(unsigned)totalframes);
+		fprintf(stderr, "ape: %s has %u seek entries for %u frames\n", name, (unsigned)(seektablelength / 4), (unsigned)totalframes);
 		return false;
 	}
-	if (channels < 1 || channels > 2 || (bps != 8 && bps != 16 && bps != 24) || samplerate < 1 ||
-		samplerate > 768000 || !blocksperframe || blocksperframe > (1u << 24) || !finalframeblocks ||
-		finalframeblocks > blocksperframe) {
-		fprintf(stderr, "ape: %s declares %u ch, %u bit, %u Hz, %u blocks per frame, %u in the last -- no good\n",
-				name, (unsigned)channels, (unsigned)bps, (unsigned)samplerate, (unsigned)blocksperframe,
-				(unsigned)finalframeblocks);
+	if (channels < 1 || channels > 2 || (bps != 8 && bps != 16 && bps != 24) || samplerate < 1 || samplerate > 768000 || !blocksperframe || blocksperframe > (1u << 24) || !finalframeblocks || finalframeblocks > blocksperframe) {
+		fprintf(stderr, "ape: %s declares %u ch, %u bit, %u Hz, %u blocks per frame, %u in the last -- no good\n", name, (unsigned)channels, (unsigned)bps, (unsigned)samplerate, (unsigned)blocksperframe, (unsigned)finalframeblocks);
 		return false;
 	}
 
@@ -258,8 +251,7 @@ static bool parse_header(FILE *f, const char *name, ape_info_t *info, bool want_
 		return true;
 	}
 
-	int64_t firstframe =
-		junk + (int64_t)descriptorlength + headerlength + (int64_t)seektablelength + wavheaderlength;
+	int64_t firstframe = junk + (int64_t)descriptorlength + headerlength + (int64_t)seektablelength + wavheaderlength;
 	if (version < 3810) {
 		firstframe += totalframes;
 	}
@@ -341,9 +333,7 @@ static bool parse_header(FILE *f, const char *name, ape_info_t *info, bool want_
 // Frames
 // ---------------------------------------------------------------------------
 
-static uint32_t frame_blocks(const apedec_t *a, uint32_t i) {
-	return i + 1 == a->info.totalframes ? a->info.finalframeblocks : a->info.blocksperframe;
-}
+static uint32_t frame_blocks(const apedec_t *a, uint32_t i) { return i + 1 == a->info.totalframes ? a->info.finalframeblocks : a->info.blocksperframe; }
 
 // Tops the window up with the next bytes of the frame, keeping what the decoder
 // has not consumed. Reads come in whole words, so the word grid of the frame
@@ -512,8 +502,7 @@ apedec_t *apedec_open(const char *filepath) {
 
 	a->core = ape_core_new(a->info.fileversion, a->info.compression, a->info.flags, a->info.bps, a->info.channels);
 	if (!a->core) {
-		fprintf(stderr, "ape: %s: version %d, level %d, %d bit, %d ch is not supported\n", a->name,
-				a->info.fileversion, a->info.compression, a->info.bps, a->info.channels);
+		fprintf(stderr, "ape: %s: version %d, level %d, %d bit, %d ch is not supported\n", a->name, a->info.fileversion, a->info.compression, a->info.bps, a->info.channels);
 		apedec_close(a);
 		return NULL;
 	}
@@ -526,9 +515,7 @@ apedec_t *apedec_open(const char *filepath) {
 		return NULL;
 	}
 
-	printf("ape: %s -- v%d.%02d, level %d, %d Hz, %d ch, %d bit, %llu frames\n", a->name,
-		   a->info.fileversion / 1000, (a->info.fileversion % 1000) / 10, a->info.compression, a->info.samplerate,
-		   a->info.channels, a->info.bps, (unsigned long long)a->info.totalsamples);
+	printf("ape: %s -- v%d.%02d, level %d, %d Hz, %d ch, %d bit, %llu frames\n", a->name, a->info.fileversion / 1000, (a->info.fileversion % 1000) / 10, a->info.compression, a->info.samplerate, a->info.channels, a->info.bps, (unsigned long long)a->info.totalsamples);
 	return a;
 }
 
@@ -678,14 +665,12 @@ static bool find_tag(FILE *f, ape_tag_t *tag) {
 	int64_t footer_at = size - 32;
 
 	unsigned char id3[3];
-	if (size >= 128 + 32 && fseeko(f, (off_t)(size - 128), SEEK_SET) == 0 && fread(id3, 1, 3, f) == 3 &&
-		memcmp(id3, "TAG", 3) == 0) {
+	if (size >= 128 + 32 && fseeko(f, (off_t)(size - 128), SEEK_SET) == 0 && fread(id3, 1, 3, f) == 3 && memcmp(id3, "TAG", 3) == 0) {
 		footer_at = size - 128 - 32;
 	}
 
 	unsigned char foot[32];
-	if (fseeko(f, (off_t)footer_at, SEEK_SET) != 0 || fread(foot, 1, 32, f) != 32 ||
-		memcmp(foot, "APETAGEX", 8) != 0) {
+	if (fseeko(f, (off_t)footer_at, SEEK_SET) != 0 || fread(foot, 1, 32, f) != 32 || memcmp(foot, "APETAGEX", 8) != 0) {
 		return false;
 	}
 	uint32_t version = le32(foot + 8);
@@ -703,9 +688,7 @@ static bool find_tag(FILE *f, ape_tag_t *tag) {
 
 // Walks the items, handing each one's name, flags, value size and value offset
 // to `fn` until it returns false.
-static void walk_items(FILE *f, const ape_tag_t *tag,
-					   bool (*fn)(void *user, const char *key, uint32_t flags, uint32_t size, int64_t at),
-					   void *user) {
+static void walk_items(FILE *f, const ape_tag_t *tag, bool (*fn)(void *user, const char *key, uint32_t flags, uint32_t size, int64_t at), void *user) {
 	int64_t at = tag->items_at;
 	int64_t end = tag->items_at + tag->items_bytes;
 	for (uint32_t i = 0; i < tag->count && at + 9 <= end; i++) {
@@ -743,9 +726,7 @@ static void walk_items(FILE *f, const ape_tag_t *tag,
 // "album_artist" (ffmpeg), the year as "Year" and "date", the disc as "Disc"
 // and "DiscNumber"; whichever is there answers.
 static const char *const TAG_ITEMS[] = {
-	"Title",		 "Artist", "Album", "Album Artist",	 "AlbumArtist",			  "album_artist",
-	"Genre",		 "Track",  "Year",	"date",			 "replaygain_track_gain", "replaygain_track_peak",
-	"replaygain_album_gain", "replaygain_album_peak", "Compilation", "Disc", "DiscNumber", "TrackNumber",
+	"Title", "Artist", "Album", "Album Artist", "AlbumArtist", "album_artist", "Genre", "Track", "Year", "date", "replaygain_track_gain", "replaygain_track_peak", "replaygain_album_gain", "replaygain_album_peak", "Compilation", "Disc", "DiscNumber", "TrackNumber",
 };
 
 typedef struct {

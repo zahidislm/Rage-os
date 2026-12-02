@@ -11,12 +11,12 @@
 
 #include <pthread.h>
 
-#include "src/system/decode/growfile.h"
-#include "src/system/net/http.h"
-#include "src/system/library/mp4flac.h"
-#include "src/system/streaming/streamturn.h"
-#include "src/system/core/utils.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
+#include "src/system/decode/growfile.h"
+#include "src/system/library/mp4flac.h"
+#include "src/system/net/http.h"
+#include "src/system/streaming/streamturn.h"
 
 #define FETCH_TIMEOUT_SECS 20
 #define FETCH_CHUNK 32768
@@ -110,15 +110,11 @@ void tidalcache_path(long track_id, const char *mime, char *out, size_t size) {
 	snprintf(out, size, "%.400s/%ld.%s", cache_dir, track_id, extension_for(mime));
 }
 
-static void path_with_ext(long track_id, const char *ext, char *out, size_t size) {
-	snprintf(out, size, "%.400s/%ld.%s", cache_dir, track_id, ext);
-}
+static void path_with_ext(long track_id, const char *ext, char *out, size_t size) { snprintf(out, size, "%.400s/%ld.%s", cache_dir, track_id, ext); }
 
 // The file may exist and still be an interrupted download: while it grows an
 // empty marker sits beside it, removed only once the download is complete.
-static void marker_path(const char *path, char *out, size_t size) {
-	snprintf(out, size, "%.500s.incompleto", path);
-}
+static void marker_path(const char *path, char *out, size_t size) { snprintf(out, size, "%.500s.incompleto", path); }
 
 static bool have_file(const char *path, char *out, size_t size) {
 	char marker[544];
@@ -503,9 +499,7 @@ static bool read_tag(const char *path, const char *key, char *out, size_t size) 
 
 const char *tidalcache_dir(void) { return cache_dir[0] ? cache_dir : NULL; }
 
-bool tidalcache_owns(const char *path) {
-	return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0;
-}
+bool tidalcache_owns(const char *path) { return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0; }
 
 bool tidalcache_album_id(const char *path, char *out, size_t size) {
 	if (!tidalcache_owns(path)) {
@@ -536,8 +530,7 @@ long tidalcache_track_id(const char *path) {
 	return id;
 }
 
-void tidalcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist,
-							   const char *album, const char *album_id, int track_number, const char *cover_url) {
+void tidalcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist, const char *album, const char *album_id, int track_number, const char *cover_url) {
 	if (!tidalcache_ready()) {
 		return;
 	}
@@ -614,8 +607,7 @@ void tidalcache_write_sidecars(long track_id, const char *mime, const char *titl
 	size_t len = 0;
 	if (!http_get(cover_url, &body, &len, 4 * 1024 * 1024, FETCH_TIMEOUT_SECS) || !body) {
 		const char *why = http_last_error();
-		fprintf(stderr, "tidalcache: cover '%s' not downloaded: %s\n", cover_url,
-				why && why[0] ? why : "no reason given");
+		fprintf(stderr, "tidalcache: cover '%s' not downloaded: %s\n", cover_url, why && why[0] ? why : "no reason given");
 		return;
 	}
 
@@ -1050,8 +1042,7 @@ static bool start_dash(download_t *d, bool *consumed, char *out, size_t size) {
 static bool start_file(download_t *d, bool *consumed, int duration_secs, char *out, size_t size) {
 	if (!http_stream_open(&d->http, d->stream.url, FETCH_TIMEOUT_SECS)) {
 		const char *why = http_last_error();
-		fprintf(stderr, "tidalcache: %ld does not open%s%s\n", d->track_id, why && why[0] ? ": " : "",
-				why && why[0] ? why : "");
+		fprintf(stderr, "tidalcache: %ld does not open%s%s\n", d->track_id, why && why[0] ? ": " : "", why && why[0] ? why : "");
 		set_error(why && why[0] ? why : tr("tidal_cannot_reach_tidal"));
 		return false;
 	}
@@ -1125,8 +1116,7 @@ static bool start_file(download_t *d, bool *consumed, int duration_secs, char *o
 			if (want > d->total) {
 				want = d->total;
 			}
-			printf("tidalcache: %ld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", d->track_id,
-				   required / 1024, measured / 1024, want / 1024, d->total / 1024);
+			printf("tidalcache: %ld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", d->track_id, required / 1024, measured / 1024, want / 1024, d->total / 1024);
 
 			int wait_secs = (int)((want - d->done) / measured);
 			if (wait_secs >= 2 && slow_start_cb) {
@@ -1230,8 +1220,7 @@ bool tidalcache_start(long track_id, const tidal_stream_t *stream, int duration_
 	pthread_mutex_unlock(&active_lock);
 
 	bool consumed = false;
-	bool started = d->stream.kind == TIDAL_STREAM_DASH ? start_dash(d, &consumed, out, size)
-													   : start_file(d, &consumed, duration_secs, out, size);
+	bool started = d->stream.kind == TIDAL_STREAM_DASH ? start_dash(d, &consumed, out, size) : start_file(d, &consumed, duration_secs, out, size);
 
 	// From here on `d` may be touched only while consumed is false: when true,
 	// download_end() has already freed it, turn included.
@@ -1273,7 +1262,6 @@ bool tidalcache_start(long track_id, const tidal_stream_t *stream, int duration_
 	}
 	pthread_detach(thread);
 
-	printf("tidalcache: %ld starts at %ld KB%s\n", track_id, started_done / 1024,
-		   started_dash ? " (segments)" : "");
+	printf("tidalcache: %ld starts at %ld KB%s\n", track_id, started_done / 1024, started_dash ? " (segments)" : "");
 	return true;
 }

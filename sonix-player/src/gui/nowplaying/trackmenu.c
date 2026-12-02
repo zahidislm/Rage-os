@@ -16,11 +16,11 @@
 #include "src/gui/library/playlistpage.h"
 #include "src/gui/nowplaying/chapters.h"
 #include "src/gui/nowplaying/cover.h"
+#include "src/gui/nowplaying/ipodmode.h"
 #include "src/gui/nowplaying/npicons.h"
 #include "src/gui/nowplaying/player.h"
-#include "src/gui/nowplaying/ipodmode.h"
-#include "src/gui/nowplaying/visualiser.h"
 #include "src/gui/nowplaying/queueundo.h"
+#include "src/gui/nowplaying/visualiser.h"
 #include "src/gui/settings/musicsettings.h"
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/icons.h"
@@ -55,8 +55,16 @@
 #include "src/system/playback/playlist.h"
 
 static gui_config_t *trackmenu_cfg;
-static void open_visualiser_cb(void *user) { (void)user; if (trackmenu_cfg) visualiser_open(trackmenu_cfg); }
-static void open_ipod_cb(void *user) { (void)user; if (trackmenu_cfg) ipod_mode_open(trackmenu_cfg); }
+static void open_visualiser_cb(void *user) {
+	(void)user;
+	if (trackmenu_cfg)
+		visualiser_open(trackmenu_cfg);
+}
+static void open_ipod_cb(void *user) {
+	(void)user;
+	if (trackmenu_cfg)
+		ipod_mode_open(trackmenu_cfg);
+}
 #include "src/system/remote/dlna.h"
 #include "src/system/streaming/podcastcache.h"
 #include "src/system/streaming/provider.h"

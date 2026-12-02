@@ -83,8 +83,7 @@ static int out_func(JDEC *jd, void *bitmap, JRECT *rect) {
 	return 1; // keep going
 }
 
-uint8_t *jpeg_scaled_decode(const uint8_t *data, size_t size, int min_box, int *out_w, int *out_h,
-							int *src_w, int *src_h) {
+uint8_t *jpeg_scaled_decode(const uint8_t *data, size_t size, int min_box, int *out_w, int *out_h, int *src_w, int *src_h) {
 	if (!data || size == 0 || !out_w || !out_h) {
 		return NULL;
 	}
@@ -120,11 +119,11 @@ uint8_t *jpeg_scaled_decode(const uint8_t *data, size_t size, int min_box, int *
 		scale++;
 	}
 
-	// The memory ceiling wins over quality: the two-source-pixels rule on its own
-	// lets a very large source produce an output too big to allocate in RGB888.
-	// Above this short side the reduction steps up again, as long as that keeps
-	// the output at or above the requested box.
-	#define JPEG_OUT_MAX_SHORT 1024
+// The memory ceiling wins over quality: the two-source-pixels rule on its own
+// lets a very large source produce an output too big to allocate in RGB888.
+// Above this short side the reduction steps up again, as long as that keeps
+// the output at or above the requested box.
+#define JPEG_OUT_MAX_SHORT 1024
 	while (scale < 3) {
 		int cur_short = short_side >> scale;
 		int next_short = short_side >> (scale + 1);

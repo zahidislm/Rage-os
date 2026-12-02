@@ -8,8 +8,8 @@
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
-#include "src/system/input/kblayout.h"
 #include "src/system/core/lang.h"
+#include "src/system/input/kblayout.h"
 
 lv_obj_t *kblayoutpage_screen;
 

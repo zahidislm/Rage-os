@@ -65,8 +65,7 @@ static bool key_has_any(const json_doc_t *doc, int key, const char *const *parts
 
 // The first non-empty string, anywhere under `tok`, whose key contains one of
 // `parts` and none of `not` ("titleExecutor" is an artist, not a title).
-static bool json_find(const json_doc_t *doc, int tok, const char *const *parts, const char *const *not, char *out,
-					  size_t size) {
+static bool json_find(const json_doc_t *doc, int tok, const char *const *parts, const char *const *not, char *out, size_t size) {
 	const json_tok_t *t = &doc->toks[tok];
 	if (t->type != JSON_OBJECT && t->type != JSON_ARRAY) {
 		return false;
@@ -77,8 +76,7 @@ static bool json_find(const json_doc_t *doc, int tok, const char *const *parts, 
 		}
 		if (t->type == JSON_OBJECT && doc->toks[i].type == JSON_STRING && i + 1 < doc->count) {
 			int value = i + 1;
-			if (key_has_any(doc, i, parts) && !key_has_any(doc, i, not) && json_str(doc, value, out, size) &&
-				out[0]) {
+			if (key_has_any(doc, i, parts) && !key_has_any(doc, i, not) && json_str(doc, value, out, size) && out[0]) {
 				return true;
 			}
 			if (json_find(doc, value, parts, not, out, size)) {
@@ -162,8 +160,7 @@ static void from_json(const char *text, char *out, size_t size) {
 // Finds the next `key="value"` or `key='value'` at or after `from`. The key is
 // letters, digits and underscores, starting a word. Fills the spans and
 // returns true.
-static bool next_field(const char *from, const char **key, size_t *key_len, const char **value, size_t *value_len,
-					   const char **after) {
+static bool next_field(const char *from, const char **key, size_t *key_len, const char **value, size_t *value_len, const char **after) {
 	for (const char *p = from; *p; p++) {
 		if (!isalpha((unsigned char)*p) || (p > from && (isalnum((unsigned char)p[-1]) || p[-1] == '_'))) {
 			continue;
@@ -397,8 +394,7 @@ static void drop_urls(char *text) {
 	while (*r) {
 		const char *word_end = strchr(r, ' ');
 		size_t len = word_end ? (size_t)(word_end - r) : strlen(r);
-		bool url = strncasecmp(r, "http://", 7) == 0 || strncasecmp(r, "https://", 8) == 0 ||
-				   strncasecmp(r, "www.", 4) == 0;
+		bool url = strncasecmp(r, "http://", 7) == 0 || strncasecmp(r, "https://", 8) == 0 || strncasecmp(r, "www.", 4) == 0;
 		if (!url) {
 			memmove(w, r, len);
 			w += len;
@@ -419,8 +415,7 @@ static void drop_html(char *text) {
 	static const struct {
 		const char *entity;
 		char c;
-	} ENTITIES[] = {{"&amp;", '&'}, {"&quot;", '"'}, {"&apos;", '\''}, {"&#39;", '\''},
-					{"&#039;", '\''}, {"&lt;", '<'}, {"&gt;", '>'},	 {"&nbsp;", ' '}};
+	} ENTITIES[] = {{"&amp;", '&'}, {"&quot;", '"'}, {"&apos;", '\''}, {"&#39;", '\''}, {"&#039;", '\''}, {"&lt;", '<'}, {"&gt;", '>'}, {"&nbsp;", ' '}};
 
 	char *w = text;
 	for (const char *r = text; *r;) {
@@ -495,8 +490,7 @@ void onair_clean(char *text, size_t size) {
 		char found[FIELD_MAX + 4];
 		from_json(text, found, sizeof(found));
 		snprintf(text, strlen(text) + 1, "%s", found);
-	} else if (!from_separated(text, size, '~') &&
-			   !(count_of(text, '*') >= 2 && from_separated(text, size, '*'))) {
+	} else if (!from_separated(text, size, '~') && !(count_of(text, '*') >= 2 && from_separated(text, size, '*'))) {
 		from_fields(text);
 	}
 

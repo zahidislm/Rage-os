@@ -18,9 +18,7 @@
 
 static char card_root[512];
 
-void screensaverpics_set_root(const char *root) {
-	snprintf(card_root, sizeof(card_root), "%s", root ? root : "");
-}
+void screensaverpics_set_root(const char *root) { snprintf(card_root, sizeof(card_root), "%s", root ? root : ""); }
 
 const char *screensaverpics_dir(void) {
 	static char dir[512];
@@ -79,8 +77,7 @@ static void seed_once(void) {
 // already been tried is what makes the retry below make progress: without it a
 // folder half full of rejects can draw the same reject eight times and come
 // away with nothing while good pictures sat there the whole time.
-static bool sample_name(const char *dir, const char *avoid, char skip[][NAME_MAX + 1], int skip_count, char *out,
-						size_t out_size) {
+static bool sample_name(const char *dir, const char *avoid, char skip[][NAME_MAX + 1], int skip_count, char *out, size_t out_size) {
 	DIR *d = opendir(dir);
 	if (!d) {
 		return false;

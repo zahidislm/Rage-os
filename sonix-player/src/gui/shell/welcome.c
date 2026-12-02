@@ -162,7 +162,6 @@ static void start_cb(lv_event_t *e) {
 	language_show_first_boot();
 }
 
-
 void welcome_init(gui_config_t *cfg) {
 	// The cycle is random and needs a seed: without one, rand() returns the
 	// same sequence on every boot and the words always appear in one fixed

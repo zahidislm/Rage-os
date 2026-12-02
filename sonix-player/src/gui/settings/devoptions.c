@@ -9,11 +9,11 @@
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/bluetooth/btlog.h"
-#include "src/system/device/adb.h"
-#include "src/system/core/lang.h"
-#include "src/system/library/library.h"
-#include "src/system/core/logging.h"
 #include "src/system/core/config.h"
+#include "src/system/core/lang.h"
+#include "src/system/core/logging.h"
+#include "src/system/device/adb.h"
+#include "src/system/library/library.h"
 
 lv_obj_t *devoptions_screen;
 
@@ -39,8 +39,8 @@ static lv_timer_t *adb_poll_timer;
 // never comes true cannot leave the switch lying.
 #define ADB_PENDING_MAX_MS 8000
 
-static bool adb_pending;	// a tap is still being carried out
-static bool adb_wanted;		// what that tap asked for
+static bool adb_pending; // a tap is still being carried out
+static bool adb_wanted;	 // what that tap asked for
 static uint32_t adb_asked_at;
 
 static void update_adb_row(void) {

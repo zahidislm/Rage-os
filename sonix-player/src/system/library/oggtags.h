@@ -19,10 +19,7 @@ typedef struct oggtags_value oggtags_value_t;
 // and the length of its value, which `large` may read through `value`; what it
 // leaves unread is skipped. A NULL callback skips its comments. Either callback
 // returns false to end the walk. False when the file has no such stream.
-bool oggtags_walk(const char *path, size_t max_text, bool (*small)(void *user, const char *comment, size_t len),
-				  bool (*large)(void *user, const char *key, size_t key_len, uint32_t value_len,
-								oggtags_value_t *value),
-				  void *user);
+bool oggtags_walk(const char *path, size_t max_text, bool (*small)(void *user, const char *comment, size_t len), bool (*large)(void *user, const char *key, size_t key_len, uint32_t value_len, oggtags_value_t *value), void *user);
 
 // Whether a comment key names an embedded picture: METADATA_BLOCK_PICTURE, or
 // the older COVERART.

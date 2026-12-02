@@ -11,7 +11,6 @@
 #include "src/gui/bluetooth/btaudio.h"
 #include "src/gui/bluetooth/btreceiverpage.h"
 #include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/sx_mini.h"
 #include "src/gui/shell/gui.h"
 #include "src/gui/shell/icons.h"
 #include "src/gui/shell/keyboard.h"
@@ -19,6 +18,7 @@
 #include "src/gui/shell/spinner.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/sx_card.h"
+#include "src/gui/shell/sx_mini.h"
 #include "src/gui/shell/sx_sheet.h"
 #include "src/gui/shell/sx_styles.h"
 #include "src/gui/shell/sx_tokens.h"
@@ -194,9 +194,7 @@ static void fake_bluetooth_forget(const char *mac) {
 	fake_op = BT_OP_OK;
 	fake_serial++;
 }
-static bool fake_bluetooth_rename(const char *mac, const char *name) {
-	return fake_on() ? true : bluetooth_rename(mac, name);
-}
+static bool fake_bluetooth_rename(const char *mac, const char *name) { return fake_on() ? true : bluetooth_rename(mac, name); }
 static bt_op_t fake_bluetooth_take_op_result(char *name_out, int name_size) {
 	if (!fake_on()) {
 		return bluetooth_take_op_result(name_out, name_size);
@@ -208,9 +206,7 @@ static bt_op_t fake_bluetooth_take_op_result(char *name_out, int name_size) {
 	}
 	return op;
 }
-static bool fake_bluetooth_audio_active(void) {
-	return fake_on() ? fake_enabled && fake_connected >= 0 : bluetooth_audio_active();
-}
+static bool fake_bluetooth_audio_active(void) { return fake_on() ? fake_enabled && fake_connected >= 0 : bluetooth_audio_active(); }
 static int fake_bluetooth_get_codecs(char out[][BT_CODEC_MAX], int max, char *selected, int selected_size) {
 	if (!fake_on()) {
 		return bluetooth_get_codecs(out, max, selected, selected_size);
@@ -262,18 +258,14 @@ static bool fake_bluetooth_codec_summary(const char *mac, char *out, int size) {
 		return false;
 	}
 	if (strcmp(fake_codec, "LDAC") == 0) {
-		const char *rate = strcmp(fake_ldac, "high") == 0 ? " 990" : strcmp(fake_ldac, "standard") == 0 ? " 660"
-														   : strcmp(fake_ldac, "mobile") == 0	   ? " 330"
-																								   : "";
+		const char *rate = strcmp(fake_ldac, "high") == 0 ? " 990" : strcmp(fake_ldac, "standard") == 0 ? " 660" : strcmp(fake_ldac, "mobile") == 0 ? " 330" : "";
 		snprintf(out, (size_t)size, "LDAC%s \xC2\xB7 96 kHz", rate);
 	} else {
 		snprintf(out, (size_t)size, "%s \xC2\xB7 44.1 kHz", fake_codec);
 	}
 	return true;
 }
-static int fake_bluetooth_headset_battery(unsigned *serial_out) {
-	return fake_on() ? (fake_connected >= 0 ? 78 : -1) : bluetooth_headset_battery(serial_out);
-}
+static int fake_bluetooth_headset_battery(unsigned *serial_out) { return fake_on() ? (fake_connected >= 0 ? 78 : -1) : bluetooth_headset_battery(serial_out); }
 static int fake_bluetooth_local_codecs(char out[][BT_CODEC_MAX], int max, bool receiving) {
 	if (!fake_on()) {
 		return bluetooth_local_codecs(out, max, receiving);
@@ -451,8 +443,7 @@ static void pairing_watch_start(const char *mac, const char *name) {
 	// The Bluetooth glyph in the default accent blue, regardless of the accent
 	// the user picked elsewhere: here the colour identifies the radio rather
 	// than decorating the screen.
-	gui_modal_show(&icon_bluetooth_connecting, theme_accent_preset(0), "pairing",
-				   pairing_name[0] ? pairing_name : NULL);
+	gui_modal_show(&icon_bluetooth_connecting, theme_accent_preset(0), "pairing", pairing_name[0] ? pairing_name : NULL);
 
 	pairing_timer = lv_timer_create(pairing_watch_cb, PAIRING_WATCH_MS, NULL);
 }
@@ -652,8 +643,7 @@ static void build_rename_layer(gui_config_t *cfg) {
 	lv_obj_set_style_text_font(rename_field, &font_ui_24, 0);
 	keyboard_style_caret(rename_field);
 
-	rename_keyboard =
-		keyboard_create(rename_layer, cfg->screen_width, 316, rename_field, NULL, "ok", rename_accept_cb, NULL);
+	rename_keyboard = keyboard_create(rename_layer, cfg->screen_width, 316, rename_field, NULL, "ok", rename_accept_cb, NULL);
 }
 
 static void row_free_cb(lv_event_t *e) { free(lv_event_get_user_data(e)); }
@@ -829,9 +819,7 @@ static bool can_send_ldac(void) {
 
 // Whether the Wi-Fi radio is moving data in bulk right now: a track being
 // cached for a service or a podcast, or a firmware update downloading.
-static bool wifi_downloading(void) {
-	return stream_provider_any_downloading() || podcastcache_downloading_id() > 0 || ota_busy();
-}
+static bool wifi_downloading(void) { return stream_provider_any_downloading() || podcastcache_downloading_id() > 0 || ota_busy(); }
 
 static void refresh_codec_cards(void) {
 	bool on = bluetooth_get_enabled() && bluetooth_available();
@@ -1091,9 +1079,7 @@ static void switch_changed_cb(lv_event_t *e) {
 // that is true from the moment it is tapped and stays true for the ten seconds
 // the stack needs to load. A scan started in that window finds nothing and
 // looks broken, so the scan button stays disabled until this holds.
-static bool radio_ready(void) {
-	return bluetooth_available() && bluetooth_get_enabled() && !bluetooth_busy();
-}
+static bool radio_ready(void) { return bluetooth_available() && bluetooth_get_enabled() && !bluetooth_busy(); }
 
 // The receiver page is a trap once it is receiving, so it is not somewhere to
 // arrive by accident with the radio off.
@@ -1150,8 +1136,7 @@ static void poll_cb(lv_timer_t *timer) {
 	bluetooth_codec_summary(NULL, summary, sizeof(summary));
 	bool scanning = bluetooth_scan_running();
 	uint32_t serial = bluetooth_devices_serial();
-	if (serial != drawn_serial || on != drawn_enabled || scanning != drawn_scanning || battery != drawn_battery ||
-		strcmp(summary, drawn_summary) != 0) {
+	if (serial != drawn_serial || on != drawn_enabled || scanning != drawn_scanning || battery != drawn_battery || strcmp(summary, drawn_summary) != 0) {
 		drawn_serial = serial;
 		drawn_enabled = on;
 		drawn_battery = battery;
@@ -1172,8 +1157,7 @@ static void poll_cb(lv_timer_t *timer) {
 		}
 	}
 	if (scan_icon) {
-		lv_obj_set_style_image_opa(scan_icon,
-								   !ready ? LV_OPA_20 : (scanning ? LV_OPA_50 : LV_OPA_COVER), 0);
+		lv_obj_set_style_image_opa(scan_icon, !ready ? LV_OPA_20 : (scanning ? LV_OPA_50 : LV_OPA_COVER), 0);
 	}
 	sx_card_set_dim(receiver_card, !ready);
 
@@ -1248,16 +1232,14 @@ static void screen_unloaded_cb(lv_event_t *e) {
 }
 
 // Corner buttons, laid out from the right edge as on the Music page.
-static lv_obj_t *corner_button(lv_obj_t *screen, gui_config_t *cfg, int slot, const lv_image_dsc_t *glyph,
-							   lv_obj_t **icon_out) {
+static lv_obj_t *corner_button(lv_obj_t *screen, gui_config_t *cfg, int slot, const lv_image_dsc_t *glyph, lv_obj_t **icon_out) {
 	lv_obj_t *button = lv_btn_create(screen);
 	lv_obj_set_size(button, CORNER_BTN_SIZE, CORNER_BTN_SIZE);
 	lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_border_width(button, 0, 0);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_set_style_pad_all(button, 0, 0);
-	lv_obj_align(button, LV_ALIGN_TOP_RIGHT, -cfg->padding - slot * (CORNER_BTN_SIZE + 6),
-				 cfg->padding + cfg->top_bar_height);
+	lv_obj_align(button, LV_ALIGN_TOP_RIGHT, -cfg->padding - slot * (CORNER_BTN_SIZE + 6), cfg->padding + cfg->top_bar_height);
 
 	lv_obj_t *icon = lv_image_create(button);
 	lv_image_set_src(icon, glyph);

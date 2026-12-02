@@ -7,13 +7,13 @@
 #include <time.h>
 
 #include "src/system/core/config.h"
-#include "src/system/net/http.h"
 #include "src/system/core/json.h"
-#include "src/system/core/md5.h"
-#include "src/system/streaming/qobuzsync.h"
-#include "src/system/streaming/streamkeys.h"
 #include "src/system/core/lang.h"
+#include "src/system/core/md5.h"
+#include "src/system/net/http.h"
+#include "src/system/streaming/qobuzsync.h"
 #include "src/system/streaming/streamerr.h"
+#include "src/system/streaming/streamkeys.h"
 
 // Base address. Configurable for one reason only: pointing it at a fake server
 // exercises the whole flow without a subscription (see tools/fake_qobuz.py).
@@ -75,13 +75,11 @@ void qobuz_init(void) {
 	snprintf(display_name, sizeof(display_name), "%s", config_get_copy("qobuz", "user", "", (char[CONFIG_VALUE_SIZE]){0}, CONFIG_VALUE_SIZE));
 
 	format_id = (int)config_get_int("qobuz", "format", QOBUZ_FORMAT_HIRES192);
-	if (format_id != QOBUZ_FORMAT_MP3 && format_id != QOBUZ_FORMAT_CD && format_id != QOBUZ_FORMAT_HIRES96 &&
-		format_id != QOBUZ_FORMAT_HIRES192) {
+	if (format_id != QOBUZ_FORMAT_MP3 && format_id != QOBUZ_FORMAT_CD && format_id != QOBUZ_FORMAT_HIRES96 && format_id != QOBUZ_FORMAT_HIRES192) {
 		format_id = QOBUZ_FORMAT_HIRES192;
 	}
 
-	printf("qobuz: %s, %s\n", qobuz_configured() ? "configured" : "no application keys",
-		   auth_token[0] ? "saved session" : "no session");
+	printf("qobuz: %s, %s\n", qobuz_configured() ? "configured" : "no application keys", auth_token[0] ? "saved session" : "no session");
 }
 
 bool qobuz_configured(void) { return app_id[0] && app_secret[0]; }
@@ -91,8 +89,7 @@ const char *qobuz_display_name(void) { return display_name; }
 int qobuz_get_format(void) { return format_id; }
 
 void qobuz_set_format(int wanted) {
-	if (wanted != QOBUZ_FORMAT_MP3 && wanted != QOBUZ_FORMAT_CD && wanted != QOBUZ_FORMAT_HIRES96 &&
-		wanted != QOBUZ_FORMAT_HIRES192) {
+	if (wanted != QOBUZ_FORMAT_MP3 && wanted != QOBUZ_FORMAT_CD && wanted != QOBUZ_FORMAT_HIRES96 && wanted != QOBUZ_FORMAT_HIRES192) {
 		return;
 	}
 	format_id = wanted;
@@ -150,8 +147,7 @@ static bool note_api_error(const json_doc_t *doc, int status) {
 		// "Invalid or missing app_id parameter", "Invalid Request Signature":
 		// the application keys in the firmware, not the user's account, which
 		// a status code alone (400, 401) would blame. See streamerr.h.
-		if (mentions(message, "app_id") || mentions(message, "app id") || mentions(message, "signature") ||
-			mentions(message, "app secret")) {
+		if (mentions(message, "app_id") || mentions(message, "app id") || mentions(message, "signature") || mentions(message, "app secret")) {
 			streamerr_hint(STREAM_ERR_KEYS);
 		}
 		set_error("%s", message);
@@ -245,8 +241,7 @@ bool qobuz_login(const char *username, const char *password) {
 	// device_manufacturer_id carries the app_secret: that is what the original
 	// sends, not a typo -- its code at 0x00784bd0 does exactly this.
 	char extra[768];
-	snprintf(extra, sizeof(extra), "username: %s\r\npassword: %s\r\ndevice_manufacturer_id: %s\r\n", username,
-			 password, app_secret);
+	snprintf(extra, sizeof(extra), "username: %s\r\npassword: %s\r\ndevice_manufacturer_id: %s\r\n", username, password, app_secret);
 
 	// No token during login: an old one, if any, has nothing to do with it.
 	char saved[sizeof(auth_token)];
@@ -453,18 +448,10 @@ static int read_items(const json_doc_t *doc, int container, reader_fn read, void
 	return count;
 }
 
-static void track_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_track(doc, obj, NULL, &((qobuz_track_t *)out)[index]);
-}
-static void album_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_album(doc, obj, &((qobuz_album_t *)out)[index]);
-}
-static void artist_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_artist(doc, obj, &((qobuz_artist_t *)out)[index]);
-}
-static void playlist_reader(const json_doc_t *doc, int obj, void *out, int index) {
-	read_playlist(doc, obj, &((qobuz_playlist_t *)out)[index]);
-}
+static void track_reader(const json_doc_t *doc, int obj, void *out, int index) { read_track(doc, obj, NULL, &((qobuz_track_t *)out)[index]); }
+static void album_reader(const json_doc_t *doc, int obj, void *out, int index) { read_album(doc, obj, &((qobuz_album_t *)out)[index]); }
+static void artist_reader(const json_doc_t *doc, int obj, void *out, int index) { read_artist(doc, obj, &((qobuz_artist_t *)out)[index]); }
+static void playlist_reader(const json_doc_t *doc, int obj, void *out, int index) { read_playlist(doc, obj, &((qobuz_playlist_t *)out)[index]); }
 
 // ---------------------------------------------------------------------------
 // search
@@ -472,8 +459,7 @@ static void playlist_reader(const json_doc_t *doc, int obj, void *out, int index
 
 // Qobuz search is a single endpoint with the type in the path, and the reply
 // keys its results under the plural of that type.
-static int search(const char *kind, const char *bucket, const char *query, int offset, reader_fn read, void *out,
-				  int max) {
+static int search(const char *kind, const char *bucket, const char *query, int offset, reader_fn read, void *out, int max) {
 	if (!query || !*query || max <= 0) {
 		return 0;
 	}
@@ -482,8 +468,7 @@ static int search(const char *kind, const char *bucket, const char *query, int o
 	http_url_encode(query, encoded, sizeof(encoded));
 
 	char url[1024];
-	snprintf(url, sizeof(url), "%s/%s/search?app_id=%s&query=%s&limit=%d&offset=%d", base_url, kind, app_id, encoded,
-			 max, offset);
+	snprintf(url, sizeof(url), "%s/%s/search?app_id=%s&query=%s&limit=%d&offset=%d", base_url, kind, app_id, encoded, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -496,17 +481,11 @@ static int search(const char *kind, const char *bucket, const char *query, int o
 	return count;
 }
 
-int qobuz_search_tracks(const char *query, int offset, qobuz_track_t *out, int max) {
-	return search("track", "tracks", query, offset, track_reader, out, max);
-}
+int qobuz_search_tracks(const char *query, int offset, qobuz_track_t *out, int max) { return search("track", "tracks", query, offset, track_reader, out, max); }
 
-int qobuz_search_albums(const char *query, int offset, qobuz_album_t *out, int max) {
-	return search("album", "albums", query, offset, album_reader, out, max);
-}
+int qobuz_search_albums(const char *query, int offset, qobuz_album_t *out, int max) { return search("album", "albums", query, offset, album_reader, out, max); }
 
-int qobuz_search_artists(const char *query, int offset, qobuz_artist_t *out, int max) {
-	return search("artist", "artists", query, offset, artist_reader, out, max);
-}
+int qobuz_search_artists(const char *query, int offset, qobuz_artist_t *out, int max) { return search("artist", "artists", query, offset, artist_reader, out, max); }
 
 // ---------------------------------------------------------------------------
 // content
@@ -563,8 +542,7 @@ int qobuz_artist_albums(long artist_id, int offset, qobuz_album_t *out, int max)
 	char url[768];
 	// limit and offset on artist/get apply to the requested extra, that is to
 	// the albums: this is how this endpoint paginates.
-	snprintf(url, sizeof(url), "%s/artist/get?app_id=%s&artist_id=%ld&extra=albums&limit=%d&offset=%d", base_url,
-			 app_id, artist_id, max, offset);
+	snprintf(url, sizeof(url), "%s/artist/get?app_id=%s&artist_id=%ld&extra=albums&limit=%d&offset=%d", base_url, app_id, artist_id, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -583,8 +561,7 @@ int qobuz_playlist_tracks(long playlist_id, int offset, qobuz_track_t *out, int 
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/playlist/get?app_id=%s&playlist_id=%ld&extra=tracks&limit=%d&offset=%d", base_url,
-			 app_id, playlist_id, max, offset);
+	snprintf(url, sizeof(url), "%s/playlist/get?app_id=%s&playlist_id=%ld&extra=tracks&limit=%d&offset=%d", base_url, app_id, playlist_id, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -608,8 +585,7 @@ static int favorites(const char *type, const char *bucket, int offset, reader_fn
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/favorite/getUserFavorites?app_id=%s&type=%s&limit=%d&offset=%d", base_url, app_id,
-			 type, max, offset);
+	snprintf(url, sizeof(url), "%s/favorite/getUserFavorites?app_id=%s&type=%s&limit=%d&offset=%d", base_url, app_id, type, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -622,17 +598,11 @@ static int favorites(const char *type, const char *bucket, int offset, reader_fn
 	return count;
 }
 
-int qobuz_favorite_tracks(int offset, qobuz_track_t *out, int max) {
-	return favorites("tracks", "tracks", offset, track_reader, out, max);
-}
+int qobuz_favorite_tracks(int offset, qobuz_track_t *out, int max) { return favorites("tracks", "tracks", offset, track_reader, out, max); }
 
-int qobuz_favorite_albums(int offset, qobuz_album_t *out, int max) {
-	return favorites("albums", "albums", offset, album_reader, out, max);
-}
+int qobuz_favorite_albums(int offset, qobuz_album_t *out, int max) { return favorites("albums", "albums", offset, album_reader, out, max); }
 
-int qobuz_favorite_artists(int offset, qobuz_artist_t *out, int max) {
-	return favorites("artists", "artists", offset, artist_reader, out, max);
-}
+int qobuz_favorite_artists(int offset, qobuz_artist_t *out, int max) { return favorites("artists", "artists", offset, artist_reader, out, max); }
 
 int qobuz_user_playlists(int offset, qobuz_playlist_t *out, int max) {
 	if (max <= 0) {
@@ -644,8 +614,7 @@ int qobuz_user_playlists(int offset, qobuz_playlist_t *out, int max) {
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/playlist/getUserPlaylists?app_id=%s&limit=%d&offset=%d", base_url, app_id, max,
-			 offset);
+	snprintf(url, sizeof(url), "%s/playlist/getUserPlaylists?app_id=%s&limit=%d&offset=%d", base_url, app_id, max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -664,8 +633,7 @@ int qobuz_featured_albums(const char *type, int offset, qobuz_album_t *out, int 
 	}
 
 	char url[768];
-	snprintf(url, sizeof(url), "%s/album/getFeatured?app_id=%s&type=%s&limit=%d&offset=%d", base_url, app_id,
-			 type ? type : "new-releases", max, offset);
+	snprintf(url, sizeof(url), "%s/album/getFeatured?app_id=%s&type=%s&limit=%d&offset=%d", base_url, app_id, type ? type : "new-releases", max, offset);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -715,8 +683,7 @@ static void sort_params(qobuz_param_t *params, int count) {
 	}
 }
 
-static void sign_request(const char *object, const char *method, qobuz_param_t *params, int count, long timestamp,
-						 char out[MD5_HEX_LEN]) {
+static void sign_request(const char *object, const char *method, qobuz_param_t *params, int count, long timestamp, char out[MD5_HEX_LEN]) {
 	sort_params(params, count);
 
 	char to_sign[512];
@@ -784,8 +751,7 @@ bool qobuz_track_url(long track_id, char *url_out, size_t url_size, char *mime, 
 	sign_request("track", "getFileUrl", params, count, now, signature);
 
 	char url[1024];
-	int n = snprintf(url, sizeof(url), "%s/track/getFileUrl?app_id=%s&user_auth_token=%s&request_sig=%s&request_ts=%ld",
-					 base_url, app_id, auth_token, signature, now);
+	int n = snprintf(url, sizeof(url), "%s/track/getFileUrl?app_id=%s&user_auth_token=%s&request_sig=%s&request_ts=%ld", base_url, app_id, auth_token, signature, now);
 	for (int i = 0; i < count && n > 0 && (size_t)n < sizeof(url); i++) {
 		n += snprintf(url + n, sizeof(url) - (size_t)n, "&%s=%s", params[i].key, params[i].value);
 	}
@@ -810,8 +776,7 @@ bool qobuz_track_url(long track_id, char *url_out, size_t url_size, char *mime, 
 	bool ok = url_out[0] != '\0';
 	if (!ok) {
 		bool streamable = json_obj_bool(&doc, root, "streamable", true);
-		set_error("%s", streamable ? tr("qobuz_no_track_address")
-									 : tr("stream_not_in_subscription"));
+		set_error("%s", streamable ? tr("qobuz_no_track_address") : tr("stream_not_in_subscription"));
 	}
 
 	api_done(body, &doc);
@@ -854,8 +819,7 @@ static bool favorite_write(const char *action, const char *kind, const char *ids
 	http_url_encode(ids, encoded, sizeof(encoded));
 
 	char url[1024];
-	snprintf(url, sizeof(url), "%.256s/favorite/%s?app_id=%.63s&%.16s=%.127s&user_auth_token=%.255s", base_url, action,
-			 app_id, kind, encoded, auth_token);
+	snprintf(url, sizeof(url), "%.256s/favorite/%s?app_id=%.63s&%.16s=%.127s&user_auth_token=%.255s", base_url, action, app_id, kind, encoded, auth_token);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -890,8 +854,7 @@ bool qobuz_playlist_delete(long playlist_id) {
 	}
 
 	char url[1024];
-	snprintf(url, sizeof(url), "%.256s/playlist/delete?app_id=%.63s&playlist_id=%ld&user_auth_token=%.255s", base_url,
-			 app_id, playlist_id, auth_token);
+	snprintf(url, sizeof(url), "%.256s/playlist/delete?app_id=%.63s&playlist_id=%ld&user_auth_token=%.255s", base_url, app_id, playlist_id, auth_token);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -915,9 +878,7 @@ int qobuz_favorite_track_ids(long *out, int max) {
 	// one go is asked for: this only decides whether the star is filled or
 	// empty, and doing it per track would mean a request on every song change.
 	char url[1024];
-	snprintf(url, sizeof(url),
-			 "%.256s/favorite/getUserFavorites?app_id=%.63s&type=tracks&limit=%d&offset=0&user_auth_token=%.255s",
-			 base_url, app_id, max, auth_token);
+	snprintf(url, sizeof(url), "%.256s/favorite/getUserFavorites?app_id=%.63s&type=tracks&limit=%d&offset=0&user_auth_token=%.255s", base_url, app_id, max, auth_token);
 
 	char *body = NULL;
 	json_doc_t doc;
@@ -985,9 +946,7 @@ bool qobuz_playlist_add_track(long playlist_id, long track_id) {
 	}
 
 	char url[1024];
-	snprintf(url, sizeof(url),
-			 "%.256s/playlist/addTracks?app_id=%.63s&playlist_id=%ld&track_ids=%ld&user_auth_token=%.255s", base_url,
-			 app_id, playlist_id, track_id, auth_token);
+	snprintf(url, sizeof(url), "%.256s/playlist/addTracks?app_id=%.63s&playlist_id=%ld&track_ids=%ld&user_auth_token=%.255s", base_url, app_id, playlist_id, track_id, auth_token);
 
 	char *body = NULL;
 	json_doc_t doc;

@@ -19,11 +19,7 @@ static const char *const KEYS[KEYMAP_BTN_COUNT] = {
 
 // What the buttons have always done, and keep doing until remapped.
 static const keymap_action_t DEFAULTS[KEYMAP_BTN_COUNT] = {
-	KEYMAP_ACTION_PREV,
-	KEYMAP_ACTION_PLAY_PAUSE,
-	KEYMAP_ACTION_NEXT,
-	KEYMAP_ACTION_VOLUME_UP,
-	KEYMAP_ACTION_VOLUME_DOWN,
+	KEYMAP_ACTION_PREV, KEYMAP_ACTION_PLAY_PAUSE, KEYMAP_ACTION_NEXT, KEYMAP_ACTION_VOLUME_UP, KEYMAP_ACTION_VOLUME_DOWN,
 };
 
 // The config stores the name, not the number: a readable file is half the
@@ -71,9 +67,7 @@ void keymap_init(void) {
 keymap_button_t keymap_double_button(void) { return double_button; }
 keymap_action_t keymap_double_action(void) { return double_action; }
 
-bool keymap_double_enabled(void) {
-	return double_button < KEYMAP_BTN_COUNT && double_action != KEYMAP_ACTION_NONE;
-}
+bool keymap_double_enabled(void) { return double_button < KEYMAP_BTN_COUNT && double_action != KEYMAP_ACTION_NONE; }
 
 void keymap_set_double(keymap_button_t button, keymap_action_t action) {
 	if (button < 0 || button > KEYMAP_BTN_COUNT || action < 0 || action >= KEYMAP_ACTION_COUNT) {
@@ -111,8 +105,7 @@ void keymap_set(keymap_button_t button, keymap_action_t action) {
 // entry that never reaches the language files stays untranslated in every
 // language, and nobody notices until a user of that language sees it.
 static const char *const KEYMAP_ACTION_NAMES[KEYMAP_ACTION_COUNT] = {
-	"keymap_nothing",	 "keymap_play_pause",		 "keymap_previous_track", "keymap_next_track", "keymap_volume_up",
-	"keymap_volume_down", "keymap_add_to_favourites", "keymap_next_album",		 "keymap_cycle_mode",
+	"keymap_nothing", "keymap_play_pause", "keymap_previous_track", "keymap_next_track", "keymap_volume_up", "keymap_volume_down", "keymap_add_to_favourites", "keymap_next_album", "keymap_cycle_mode",
 };
 
 const char *keymap_action_name(keymap_action_t action) {

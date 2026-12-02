@@ -39,8 +39,7 @@ bool ape_core_whole_frames(const ape_core_t *core);
 // Starts a frame of `nblocks` blocks. `data` holds its swapped bytes from the
 // aligned start; `skip` is the frame's offset into them (bytes from 3.90, bits
 // before). 0, or negative when the frame header cannot be read.
-int ape_core_start_frame(ape_core_t *core, const uint8_t *data, const uint8_t *end, uint32_t skip,
-						 uint32_t nblocks, ape_refill_fn refill, void *arg);
+int ape_core_start_frame(ape_core_t *core, const uint8_t *data, const uint8_t *end, uint32_t skip, uint32_t nblocks, ape_refill_fn refill, void *arg);
 
 // Decodes the next `count` blocks of the frame. On 0 the samples are in *left
 // and *right (the same buffer twice for mono), right-justified at the stream's

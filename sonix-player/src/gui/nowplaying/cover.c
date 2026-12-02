@@ -14,14 +14,14 @@
 
 #include "src/system/db/sqlite3.h"
 
-#include "src/system/library/albumart.h"
-#include "src/system/streaming/podcastcache.h"
+#include "src/system/core/utils.h"
 #include "src/system/image/art_shrink.h"
 #include "src/system/image/jpeg_planes.h"
 #include "src/system/image/jpeg_scaled.h"
 #include "src/system/image/png_scaled.h"
 #include "src/system/image/stb_image_decl.h"
-#include "src/system/core/utils.h"
+#include "src/system/library/albumart.h"
+#include "src/system/streaming/podcastcache.h"
 
 static atomic_uint display_generation;
 uint32_t cover_new_display_generation(void) {
@@ -72,9 +72,7 @@ typedef struct {
 	int h;
 } crop_t;
 
-static inline uint16_t rgb_to_rgb565(uint32_t r, uint32_t g, uint32_t b) {
-	return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
-}
+static inline uint16_t rgb_to_rgb565(uint32_t r, uint32_t g, uint32_t b) { return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)); }
 
 // The same, rounded to the nearest 5- and 6-bit level instead of cut down to
 // the one below: round(v * 31 / 255) and round(v * 63 / 255), exact for every
@@ -211,16 +209,14 @@ static bool decode_raw(const uint8_t *data, size_t size, int max_box, raw_image_
 		size_t peak = 0;
 		pixels = jpeg_planes_decode(data, size, max_box * 2, decode_budget_bytes(), &w, &h, &peak);
 		if (pixels) {
-			fprintf(stderr, "cover: decoded progressive jpeg to %dx%d (planes, peak about %zu KB)\n", w, h,
-					peak / 1024);
+			fprintf(stderr, "cover: decoded progressive jpeg to %dx%d (planes, peak about %zu KB)\n", w, h, peak / 1024);
 			out->pixels = pixels;
 			out->w = w;
 			out->h = h;
 			return true;
 		}
 		if (peak > 0) {
-			fprintf(stderr, "cover: skipping jpeg artwork, decoding it would need about %zu KB (budget %zu KB)\n",
-					peak / 1024, decode_budget_bytes() / 1024);
+			fprintf(stderr, "cover: skipping jpeg artwork, decoding it would need about %zu KB (budget %zu KB)\n", peak / 1024, decode_budget_bytes() / 1024);
 		}
 		return false;
 	}
@@ -254,8 +250,7 @@ static bool decode_raw(const uint8_t *data, size_t size, int max_box, raw_image_
 	if (needed > budget) {
 		// Better no artwork than an allocation that wedges the whole player
 		// halfway down a folder.
-		fprintf(stderr, "cover: skipping %dx%d artwork, decoding it would need about %zu KB (budget %zu KB)\n", w, h,
-				needed / 1024, budget / 1024);
+		fprintf(stderr, "cover: skipping %dx%d artwork, decoding it would need about %zu KB (budget %zu KB)\n", w, h, needed / 1024, budget / 1024);
 		return false;
 	}
 
@@ -383,8 +378,7 @@ static uint8_t *resample_area(const raw_image_t *src, const crop_t *crop, int ds
 	uint32_t *line = malloc(row_len * sizeof(*line));
 	uint8_t *dst = malloc((size_t)dst_h * row_len);
 
-	bool ok = xs && ys && xw && yw && acc && line && dst && area_axis(crop->w, dst_w, xs, xw) &&
-			  area_axis(crop->h, dst_h, ys, yw);
+	bool ok = xs && ys && xw && yw && acc && line && dst && area_axis(crop->w, dst_w, xs, xw) && area_axis(crop->h, dst_h, ys, yw);
 	if (ok) {
 		int cached = -1; // the source row `line` holds, shrunk across
 
@@ -644,8 +638,7 @@ static bool pack_rgb565_dithered(const uint8_t *rgb, int w, int h, cover_image_t
 		for (int x = 0; x < w; x++) {
 			const uint8_t *px = rgb + ((size_t)y * w + x) * 3;
 			int offset = BAYER4[y & 3][x & 3];
-			buf[(size_t)y * w + x] = rgb_to_rgb565(dither_channel(px[0], offset), dither_channel(px[1], offset),
-												   dither_channel(px[2], offset));
+			buf[(size_t)y * w + x] = rgb_to_rgb565(dither_channel(px[0], offset), dither_channel(px[1], offset), dither_channel(px[2], offset));
 		}
 	}
 
@@ -918,9 +911,7 @@ uint32_t cover_dominant_tone(const cover_image_t *cover) {
 	return tone_stretch(r, g, b);
 }
 
-uint32_t cover_tone_stretched(uint32_t tone) {
-	return tone_stretch((tone >> 16) & 0xFF, (tone >> 8) & 0xFF, tone & 0xFF);
-}
+uint32_t cover_tone_stretched(uint32_t tone) { return tone_stretch((tone >> 16) & 0xFF, (tone >> 8) & 0xFF, tone & 0xFF); }
 
 int cover_mean_luma(const cover_image_t *cover) {
 	if (!cover || !cover->pixels) {
@@ -970,9 +961,9 @@ int cover_mean_luma(const cover_image_t *cover) {
 // most, so a yellow is the yellow of the sleeve and not of its shaded edges.
 // A sleeve with no colour worth sorting falls back to the plain average, which
 // is near grey anyway.
-#define TONE_BINS 24		 // 15 degrees of hue each
-#define TONE_FAMILY_SAT 64	 // saturation out of 256 below which a pixel has no hue to vote for
-#define TONE_FAMILY_DARK 24	 // and a brightest channel below which it is black
+#define TONE_BINS 24		  // 15 degrees of hue each
+#define TONE_FAMILY_SAT 64	  // saturation out of 256 below which a pixel has no hue to vote for
+#define TONE_FAMILY_DARK 24	  // and a brightest channel below which it is black
 #define TONE_FAMILY_SPREAD 10 // and a channel spread below which its hue is noise
 #define TONE_FAMILIES (TONE_BINS / 3)
 // A yellow family that covers this much of the sleeve, in tenths, and is this
@@ -1137,8 +1128,7 @@ bool cover_page_tone(const cover_image_t *cover, int light_from, uint32_t *tone,
 		}
 
 		int hue = tone_hue(r, g, b);
-		if (!is_light && hue >= TONE_YELLOW_FROM && hue <= TONE_YELLOW_TO && chosen_luma >= TONE_YELLOW_LUMA &&
-			chosen_count * 10 >= samples * TONE_YELLOW_SHARE) {
+		if (!is_light && hue >= TONE_YELLOW_FROM && hue <= TONE_YELLOW_TO && chosen_luma >= TONE_YELLOW_LUMA && chosen_count * 10 >= samples * TONE_YELLOW_SHARE) {
 			is_light = true;
 		}
 	}
@@ -1347,8 +1337,7 @@ static bool build_images(const uint8_t *data, size_t size, const image_request_t
 // leaving the child deadlocked in its first allocation.
 // ---------------------------------------------------------------------------
 
-static bool build_images_safely(const uint8_t *data, size_t size, const image_request_t *reqs, int n,
-								cover_image_t *outs) {
+static bool build_images_safely(const uint8_t *data, size_t size, const image_request_t *reqs, int n, cover_image_t *outs) {
 	// The budget guard lives inside decode_raw and applies to the stb path only:
 	// baseline JPEGs go through the scaled decoder, whose memory use is set by
 	// the requested output rather than the source, so a poster-sized cover needs
@@ -1382,8 +1371,7 @@ typedef enum {
 } cover_build_t;
 
 // `used`, when given, is set to the candidate index the images came from.
-static cover_build_t build_from_sources_at(const char *path, bool is_dir, const image_request_t *reqs, int n,
-										   cover_image_t *outs, int *used) {
+static cover_build_t build_from_sources_at(const char *path, bool is_dir, const image_request_t *reqs, int n, cover_image_t *outs, int *used) {
 	bool had_bytes = false;
 
 	// Noted for the crash handler and cleared on the way out, so a log that
@@ -1430,10 +1418,7 @@ static cover_build_t build_from_sources_at(const char *path, bool is_dir, const 
 	return had_bytes ? COVER_BUILD_FAILED : COVER_BUILD_NONE;
 }
 
-static cover_build_t build_from_sources(const char *path, bool is_dir, const image_request_t *reqs, int n,
-										cover_image_t *outs) {
-	return build_from_sources_at(path, is_dir, reqs, n, outs, NULL);
-}
+static cover_build_t build_from_sources(const char *path, bool is_dir, const image_request_t *reqs, int n, cover_image_t *outs) { return build_from_sources_at(path, is_dir, reqs, n, outs, NULL); }
 
 // ---------------------------------------------------------------------------
 // public loaders
@@ -1497,8 +1482,7 @@ bool cover_load_image_file(const char *path, int box_w, int box_h, cover_fit_t f
 
 // Decodes a picture from encoded image bytes already in memory, without
 // writing a temporary file to disk first.
-bool cover_load_image_memory(const void *data, size_t size, int box_w, int box_h, cover_fit_t fit,
-							 cover_image_t *out) {
+bool cover_load_image_memory(const void *data, size_t size, int box_w, int box_h, cover_fit_t fit, cover_image_t *out) {
 	if (!out) {
 		return false;
 	}
@@ -1511,8 +1495,7 @@ bool cover_load_image_memory(const void *data, size_t size, int box_w, int box_h
 	return build_images_safely((const uint8_t *)data, size, &req, 1, out);
 }
 
-bool cover_load_screensaver_images(const char *path, int w, int h, cover_image_t *image_out, int strip_w,
-								  int strip_h, cover_image_t *strip_out) {
+bool cover_load_screensaver_images(const char *path, int w, int h, cover_image_t *image_out, int strip_w, int strip_h, cover_image_t *strip_out) {
 	if (image_out)
 		memset(image_out, 0, sizeof(*image_out));
 	if (strip_out)
@@ -1634,8 +1617,7 @@ static bool backdrop_from_cover(const cover_image_t *cover, int box_w, int box_h
 	return ok;
 }
 
-bool cover_load_player_images(const char *filepath, int cover_w, int cover_h, cover_image_t *cover_out,
-							  int backdrop_w, int backdrop_h, cover_image_t *backdrop_out) {
+bool cover_load_player_images(const char *filepath, int cover_w, int cover_h, cover_image_t *cover_out, int backdrop_w, int backdrop_h, cover_image_t *backdrop_out) {
 	if (cover_out)
 		memset(cover_out, 0, sizeof(*cover_out));
 	if (backdrop_out)
@@ -2005,8 +1987,7 @@ void cover_set_cache_dir(const char *sd_root) {
 	if (!ok) {
 		printf("cover: thumbnail cache disabled\n");
 	}
-	fprintf(stderr, "cover: %zu KB free, decode budget %zu KB\n", read_mem_free() / 1024,
-			decode_budget_bytes() / 1024);
+	fprintf(stderr, "cover: %zu KB free, decode budget %zu KB\n", read_mem_free() / 1024, decode_budget_bytes() / 1024);
 }
 
 // FNV-1a. The cache key has to change when the source does, so the file's size
@@ -2023,8 +2004,7 @@ static uint64_t thumb_hash(const char *path, int box, bool is_dir) {
 
 	char material[700];
 	if (stat(path, &st) == 0) {
-		snprintf(material, sizeof(material), "%s|%d|%c|%lld|%lld%s", path, box, is_dir ? 'd' : 'f',
-				 (long long)st.st_mtime, (long long)st.st_size, epoch);
+		snprintf(material, sizeof(material), "%s|%d|%c|%lld|%lld%s", path, box, is_dir ? 'd' : 'f', (long long)st.st_mtime, (long long)st.st_size, epoch);
 	} else {
 		snprintf(material, sizeof(material), "%s|%d|%c|?%s", path, box, is_dir ? 'd' : 'f', epoch);
 	}
@@ -2122,8 +2102,7 @@ static void thumb_db_store(const char *key, const cover_image_t *img, bool has_i
 	}
 
 	sqlite3_stmt *stmt = NULL;
-	if (sqlite3_prepare_v2(thumb_db, "INSERT OR REPLACE INTO thumbs(key, w, h, pixels) VALUES(?1, ?2, ?3, ?4)", -1,
-						   &stmt, NULL) == SQLITE_OK) {
+	if (sqlite3_prepare_v2(thumb_db, "INSERT OR REPLACE INTO thumbs(key, w, h, pixels) VALUES(?1, ?2, ?3, ?4)", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		if (has_image && img->pixels) {
 			int w = (int)img->dsc.header.w;
@@ -2261,8 +2240,7 @@ static bool player_id_lookup(const char *key, uint64_t *id) {
 	bool hit = false;
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db &&
-		sqlite3_prepare_v2(thumb_db, "SELECT id FROM player_cover_ids WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT id FROM player_cover_ids WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		if (sqlite3_step(stmt) == SQLITE_ROW) {
 			const char *text = (const char *)sqlite3_column_text(stmt, 0);
@@ -2302,8 +2280,7 @@ static void player_id_store(const char *key, uint64_t id) {
 	snprintf(text, sizeof(text), "%016llx", (unsigned long long)id);
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db && sqlite3_prepare_v2(thumb_db, "INSERT OR REPLACE INTO player_cover_ids(key, id) VALUES(?1, ?2)", -1,
-									   &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "INSERT OR REPLACE INTO player_cover_ids(key, id) VALUES(?1, ?2)", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		sqlite3_bind_text(stmt, 2, text, -1, SQLITE_STATIC);
 		sqlite3_step(stmt); // a failure here only costs reading the picture again
@@ -2354,8 +2331,7 @@ bool cover_picture_known(const char *filepath) {
 	bool kept = false;
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT 1 FROM player_covers WHERE key >= ?1 AND key < ?2 LIMIT 1", -1,
-									   &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT 1 FROM player_covers WHERE key >= ?1 AND key < ?2 LIMIT 1", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, from, -1, SQLITE_STATIC);
 		sqlite3_bind_text(stmt, 2, to, -1, SQLITE_STATIC);
 		kept = sqlite3_step(stmt) == SQLITE_ROW;
@@ -2365,9 +2341,7 @@ bool cover_picture_known(const char *filepath) {
 	return kept;
 }
 
-static void player_cover_key(char *out, size_t out_size, uint64_t id, int w, int h) {
-	snprintf(out, out_size, "%016llx|%dx%d|%d", (unsigned long long)id, w, h, PLAYER_COVER_EPOCH);
-}
+static void player_cover_key(char *out, size_t out_size, uint64_t id, int w, int h) { snprintf(out, out_size, "%016llx|%dx%d|%d", (unsigned long long)id, w, h, PLAYER_COVER_EPOCH); }
 
 // A row's JPEG back as the cover it was made from. Its size has to be the one
 // the key says, or the row is not the picture asked for.
@@ -2401,8 +2375,7 @@ static bool player_cover_load(uint64_t id, int w, int h, cover_image_t *out) {
 	size_t blob_len = 0;
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT w, h, pixels FROM player_covers WHERE key = ?1", -1, &stmt,
-									   NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT w, h, pixels FROM player_covers WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		if (sqlite3_step(stmt) == SQLITE_ROW && sqlite3_column_int(stmt, 0) == w && sqlite3_column_int(stmt, 1) == h) {
 			const void *data = sqlite3_column_blob(stmt, 2);
@@ -2459,8 +2432,7 @@ static bool player_cover_kept(uint64_t id, int w, int h) {
 	bool kept = false;
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db &&
-		sqlite3_prepare_v2(thumb_db, "SELECT 1 FROM player_covers WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT 1 FROM player_covers WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		kept = sqlite3_step(stmt) == SQLITE_ROW;
 		sqlite3_finalize(stmt);
@@ -2539,9 +2511,7 @@ static void player_cover_store(uint64_t id, int w, int h, const cover_image_t *i
 #define COVER_TONE_MAX_ROWS 20000
 #define COVER_TONE_PRUNE_EVERY 256
 
-static void cover_tone_key(char *out, size_t out_size, uint64_t id) {
-	snprintf(out, out_size, "%016llx|%d|%d", (unsigned long long)id, COVER_PAGE_LIGHT_FROM, COVER_TONE_EPOCH);
-}
+static void cover_tone_key(char *out, size_t out_size, uint64_t id) { snprintf(out, out_size, "%016llx|%d|%d", (unsigned long long)id, COVER_PAGE_LIGHT_FROM, COVER_TONE_EPOCH); }
 
 static bool cover_tone_load(uint64_t id, cover_image_t *img) {
 	char key[64];
@@ -2549,8 +2519,7 @@ static bool cover_tone_load(uint64_t id, cover_image_t *img) {
 	bool hit = false;
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT tone, luma, light FROM cover_colours WHERE key = ?1", -1,
-									   &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "SELECT tone, luma, light FROM cover_colours WHERE key = ?1", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		if (sqlite3_step(stmt) == SQLITE_ROW) {
 			img->tone = (uint32_t)sqlite3_column_int64(stmt, 0);
@@ -2571,9 +2540,7 @@ static void cover_tone_store(uint64_t id, const cover_image_t *img) {
 	cover_tone_key(key, sizeof(key), id);
 	pthread_mutex_lock(&thumb_db_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (thumb_db && sqlite3_prepare_v2(thumb_db,
-									   "INSERT OR REPLACE INTO cover_colours(key, tone, luma, light) VALUES(?1, ?2, ?3, ?4)",
-									   -1, &stmt, NULL) == SQLITE_OK) {
+	if (thumb_db && sqlite3_prepare_v2(thumb_db, "INSERT OR REPLACE INTO cover_colours(key, tone, luma, light) VALUES(?1, ?2, ?3, ?4)", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, key, -1, SQLITE_STATIC);
 		sqlite3_bind_int64(stmt, 2, img->tone);
 		sqlite3_bind_int(stmt, 3, img->tone_luma);
@@ -2583,11 +2550,10 @@ static void cover_tone_store(uint64_t id, const cover_image_t *img) {
 
 		// A row is a few dozen bytes, so the table keeps many more pictures
 		// than player_covers does; past that the oldest rows go.
-		if (++stores % COVER_TONE_PRUNE_EVERY == 0 &&
-			sqlite3_prepare_v2(thumb_db,
-							   "DELETE FROM cover_colours WHERE rowid IN"
-							   " (SELECT rowid FROM cover_colours ORDER BY rowid DESC LIMIT -1 OFFSET ?1)",
-							   -1, &stmt, NULL) == SQLITE_OK) {
+		if (++stores % COVER_TONE_PRUNE_EVERY == 0 && sqlite3_prepare_v2(thumb_db,
+																		 "DELETE FROM cover_colours WHERE rowid IN"
+																		 " (SELECT rowid FROM cover_colours ORDER BY rowid DESC LIMIT -1 OFFSET ?1)",
+																		 -1, &stmt, NULL) == SQLITE_OK) {
 			sqlite3_bind_int(stmt, 1, COVER_TONE_MAX_ROWS);
 			sqlite3_step(stmt);
 			sqlite3_finalize(stmt);

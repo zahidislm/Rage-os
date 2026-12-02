@@ -37,13 +37,11 @@ typedef struct {
 // tiles change does not have to build its grid again.
 void gridpage_set_tile(lv_obj_t *grid, int index, const lv_image_dsc_t *icon, const char *label);
 
-lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns, int rows,
-					bool clear_corner_buttons);
+lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns, int rows, bool clear_corner_buttons);
 
 // Puts a different set of tiles on a grid gridpage_build() made, with the same
 // arguments as it took: for a page whose tiles the user arranges.
-void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns,
-						  int rows, bool clear_corner_buttons);
+void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns, int rows, bool clear_corner_buttons);
 
 // Lets a grid built with more entries than `columns` x `rows` scroll to the
 // rest, the tiles keeping the size that grid gives them.
@@ -57,8 +55,7 @@ void gridpage_hint_scroll(lv_obj_t *grid);
 // What a section page shows instead of its tiles while its index is empty: a
 // picture, a line saying a scan is needed and a Scan button calling `scan_cb`.
 // Hidden until gridpage_show_empty() is told otherwise.
-lv_obj_t *gridpage_empty_panel(lv_obj_t *screen, gui_config_t *cfg, const lv_image_dsc_t *icon, const char *text,
-							   lv_event_cb_t scan_cb);
+lv_obj_t *gridpage_empty_panel(lv_obj_t *screen, gui_config_t *cfg, const lv_image_dsc_t *icon, const char *text, lv_event_cb_t scan_cb);
 
 // Either the tiles or the panel.
 void gridpage_show_empty(lv_obj_t *grid, lv_obj_t *panel, bool empty);

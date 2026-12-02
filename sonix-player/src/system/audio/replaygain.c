@@ -46,25 +46,17 @@ static int clamp_step(int value, int lo, int hi, int step) {
 	return value / step * step;
 }
 
-int replaygain_preamp(void) {
-	return clamp_step((int)config_get_int("audio", "replaygain_preamp", 0), REPLAYGAIN_PREAMP_MIN,
-					  REPLAYGAIN_PREAMP_MAX, REPLAYGAIN_PREAMP_STEP);
-}
+int replaygain_preamp(void) { return clamp_step((int)config_get_int("audio", "replaygain_preamp", 0), REPLAYGAIN_PREAMP_MIN, REPLAYGAIN_PREAMP_MAX, REPLAYGAIN_PREAMP_STEP); }
 
 void replaygain_set_preamp(int tenths) {
-	config_set_int("audio", "replaygain_preamp",
-				   clamp_step(tenths, REPLAYGAIN_PREAMP_MIN, REPLAYGAIN_PREAMP_MAX, REPLAYGAIN_PREAMP_STEP));
+	config_set_int("audio", "replaygain_preamp", clamp_step(tenths, REPLAYGAIN_PREAMP_MIN, REPLAYGAIN_PREAMP_MAX, REPLAYGAIN_PREAMP_STEP));
 	config_save();
 }
 
-int replaygain_fallback(void) {
-	return clamp_step((int)config_get_int("audio", "replaygain_fallback", 0), REPLAYGAIN_FALLBACK_MIN,
-					  REPLAYGAIN_FALLBACK_MAX, REPLAYGAIN_FALLBACK_STEP);
-}
+int replaygain_fallback(void) { return clamp_step((int)config_get_int("audio", "replaygain_fallback", 0), REPLAYGAIN_FALLBACK_MIN, REPLAYGAIN_FALLBACK_MAX, REPLAYGAIN_FALLBACK_STEP); }
 
 void replaygain_set_fallback(int tenths) {
-	config_set_int("audio", "replaygain_fallback",
-				   clamp_step(tenths, REPLAYGAIN_FALLBACK_MIN, REPLAYGAIN_FALLBACK_MAX, REPLAYGAIN_FALLBACK_STEP));
+	config_set_int("audio", "replaygain_fallback", clamp_step(tenths, REPLAYGAIN_FALLBACK_MIN, REPLAYGAIN_FALLBACK_MAX, REPLAYGAIN_FALLBACK_STEP));
 	config_save();
 }
 
@@ -81,7 +73,7 @@ void replaygain_load(const song_metadata_t *meta) {
 
 	if (mode == REPLAYGAIN_TRACK_WHEN_SHUFFLED) {
 		playback_mode_t playback_mode = (playback_mode_t)config_get_int("player", "playback_mode", 0);
-		if ( playback_mode == PLAYBACK_MODE_SHUFFLE || playback_mode == PLAYBACK_MODE_SHUFFLE_REPEAT ) {
+		if (playback_mode == PLAYBACK_MODE_SHUFFLE || playback_mode == PLAYBACK_MODE_SHUFFLE_REPEAT) {
 			mode = REPLAYGAIN_TRACK;
 		} else {
 			mode = REPLAYGAIN_ALBUM;
@@ -150,8 +142,7 @@ void replaygain_load(const song_metadata_t *meta) {
 	current_db = db;
 	active = (q != 32768);
 
-	printf("replaygain: %s %+.2f dB (peak %.4f)\n", fallback ? "fallback" : mode == REPLAYGAIN_ALBUM ? "album" : "track",
-		   db, peak);
+	printf("replaygain: %s %+.2f dB (peak %.4f)\n", fallback ? "fallback" : mode == REPLAYGAIN_ALBUM ? "album" : "track", db, peak);
 }
 
 bool replaygain_active(void) { return active != 0; }

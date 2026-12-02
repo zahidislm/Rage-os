@@ -204,7 +204,7 @@ typedef struct {
 	char codec[BT_CODEC_NAME_MAX];
 	unsigned rate; // Hz, 0 when bluealsa has not said
 	unsigned channels;
-	unsigned bits; // 0 for a format word this build does not name
+	unsigned bits;	  // 0 for a format word this build does not name
 	unsigned bitrate; // encoded codec bit/s, 0 when the daemon does not report it
 } btstack_stream_t;
 

@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 #include "spotify.h"
-#include "src/gui/shell/gui.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/gui.h"
 #include "src/gui/shell/sx_toast.h"
 #include "src/system/core/config.h"
 #include "src/system/core/json.h"

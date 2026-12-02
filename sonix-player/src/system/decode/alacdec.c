@@ -24,9 +24,7 @@ struct alacdec {
 	int raw_capacity;
 };
 
-static uint32_t be32(const unsigned char *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
-}
+static uint32_t be32(const unsigned char *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3]; }
 
 // alac_set_info() expects 24 bytes of QuickTime headers (`frma`, `alac`, the
 // sizes) that it skips without looking, and only then the ALACSpecificConfig.

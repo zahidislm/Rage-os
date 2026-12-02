@@ -7,18 +7,18 @@
 
 #include "lvgl/lvgl.h"
 
+#include "src/gui/fonts/fonts.h"
 #include "src/gui/nowplaying/cover.h"
 #include "src/gui/nowplaying/coverloader.h"
-#include "src/gui/fonts/fonts.h"
-#include "src/gui/shell/icons.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/icons.h"
 #include "src/gui/shell/scrolltext.h"
 #include "src/gui/shell/theme.h"
-#include "src/system/device/clock.h"
 #include "src/system/core/config.h"
-#include "src/system/playback/device_state.h"
+#include "src/system/device/clock.h"
 #include "src/system/device/power.h"
 #include "src/system/device/screensaverpics.h"
+#include "src/system/playback/device_state.h"
 
 // Movement that turns a press into a drag, and how long the slide that follows
 // the release lasts. The dismiss threshold itself is a quarter of the screen,
@@ -27,11 +27,11 @@
 #define DRAG_ENGAGE_PX 8
 #define DISMISS_ANIM_MS 180
 
-static lv_obj_t *saver;		 // the whole thing, full screen on the top layer
-static lv_obj_t *cover_img;	 // the artwork, filling what is above the strip
+static lv_obj_t *saver;				// the whole thing, full screen on the top layer
+static lv_obj_t *cover_img;			// the artwork, filling what is above the strip
 static lv_obj_t *cover_placeholder; // the note, for a track that has none
-static lv_obj_t *info_strip; // the blurred block along the bottom
-static lv_obj_t *cover_box;	 // the artwork's frame, everything above the strip
+static lv_obj_t *info_strip;		// the blurred block along the bottom
+static lv_obj_t *cover_box;			// the artwork's frame, everything above the strip
 static lv_obj_t *title_label;
 static lv_obj_t *artist_label;
 static lv_obj_t *clock_label;
@@ -335,8 +335,7 @@ static void refresh_content(void) {
 	// compares against is exactly what ended up on screen. A live stream has no
 	// file, so the station name stands in; without it every radio would look
 	// identical to the tick and a change of station would never redraw.
-	snprintf(shown_file, sizeof(shown_file), "%s",
-			 state.live ? state.metadata.title : state.current_file);
+	snprintf(shown_file, sizeof(shown_file), "%s", state.live ? state.metadata.title : state.current_file);
 
 	// The placeholder behind a missing cover says what kind of thing is
 	// playing: a note for a track, a radio for a stream.
@@ -349,8 +348,7 @@ static void refresh_content(void) {
 		scrolltext_set(artist_label, state.metadata.artist);
 	} else if (state.current_file[0]) {
 		const char *slash = strrchr(state.current_file, '/');
-		scrolltext_set(title_label, state.metadata.title[0] ? state.metadata.title
-															: (slash ? slash + 1 : state.current_file));
+		scrolltext_set(title_label, state.metadata.title[0] ? state.metadata.title : (slash ? slash + 1 : state.current_file));
 		const char *artist = metadata_shown_artist(&state.metadata);
 		scrolltext_set(artist_label, artist);
 	} else {
@@ -377,8 +375,7 @@ static void refresh_content(void) {
 	// screen, so that one keeps the default height and takes the top of the
 	// picture instead.
 	int strip_from_backdrop = backdrop ? (int)backdrop->header.h : 0;
-	set_strip_height(strip_from_backdrop > 0 && strip_from_backdrop < screen_h ? strip_from_backdrop
-																			  : DEFAULT_STRIP_H);
+	set_strip_height(strip_from_backdrop > 0 && strip_from_backdrop < screen_h ? strip_from_backdrop : DEFAULT_STRIP_H);
 
 	const lv_image_dsc_t *cover = shown_cover;
 	if (cover) {
@@ -615,9 +612,7 @@ void screensaver_init(gui_config_t *cfg) {
 
 	screensaver_set_card_root(cfg->sd_root_path);
 	enabled = config_get_bool("screen", "screensaver", false);
-	source = config_get_int("screen", "screensaver_source", SCREENSAVER_SOURCE_ALBUM) == SCREENSAVER_SOURCE_IMAGES
-				 ? SCREENSAVER_SOURCE_IMAGES
-				 : SCREENSAVER_SOURCE_ALBUM;
+	source = config_get_int("screen", "screensaver_source", SCREENSAVER_SOURCE_ALBUM) == SCREENSAVER_SOURCE_IMAGES ? SCREENSAVER_SOURCE_IMAGES : SCREENSAVER_SOURCE_ALBUM;
 	cover_box_h = screen_h - strip_h;
 
 	saver = lv_obj_create(lv_layer_top());

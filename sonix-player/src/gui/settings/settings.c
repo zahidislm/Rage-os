@@ -6,28 +6,28 @@
 
 #include "lvgl/lvgl.h"
 
+#include "src/gui/fonts/fonts.h"
+#include "src/gui/nowplaying/player.h"
 #include "src/gui/settings/appearance.h"
 #include "src/gui/settings/ccsettings.h"
-#include "src/gui/shell/confirm.h"
 #include "src/gui/settings/devoptions.h"
+#include "src/gui/settings/kblayoutpage.h"
 #include "src/gui/settings/language.h"
 #include "src/gui/settings/musicsettings.h"
-#include "src/gui/fonts/fonts.h"
-#include "src/gui/settings/kblayoutpage.h"
-#include "src/gui/shell/keyboard.h"
-#include "src/gui/nowplaying/player.h"
 #include "src/gui/settings/powersettings.h"
 #include "src/gui/settings/remap.h"
 #include "src/gui/settings/screensaver.h"
+#include "src/gui/settings/systempage.h"
+#include "src/gui/settings/timeset.h"
+#include "src/gui/shell/confirm.h"
+#include "src/gui/shell/keyboard.h"
 #include "src/gui/shell/settingsrow.h"
 #include "src/gui/shell/switcher.h"
 #include "src/gui/shell/sx_card.h"
 #include "src/gui/shell/sx_styles.h"
-#include "src/gui/settings/systempage.h"
 #include "src/gui/shell/theme.h"
-#include "src/gui/settings/timeset.h"
-#include "src/system/core/config.h"
 #include "src/system/audio/headset.h"
+#include "src/system/core/config.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/power.h"
 #include "src/system/device/screenshot.h"
@@ -154,8 +154,7 @@ static const struct {
 	int seconds;
 	const char *label;
 } SCREEN_OFF[] = {
-	{0, "power_never"},		 {15, "power_15_seconds"}, {30, "power_30_seconds"},
-	{60, "power_1_minute"},	 {120, "power_2_minutes"}, {300, "power_5_minutes"},
+	{0, "power_never"}, {15, "power_15_seconds"}, {30, "power_30_seconds"}, {60, "power_1_minute"}, {120, "power_2_minutes"}, {300, "power_5_minutes"},
 };
 #define SCREEN_OFF_COUNT ((int)(sizeof(SCREEN_OFF) / sizeof(SCREEN_OFF[0])))
 #define SCREEN_OFF_DEFAULT 30
@@ -191,9 +190,7 @@ static long brightness_floor(long max) {
 	return floor > 0 ? floor : 1;
 }
 
-static void brightness_show_value(long value, long max) {
-	lv_label_set_text_fmt(brightness_value, "%d%%", (int)((value * 100 + max / 2) / max));
-}
+static void brightness_show_value(long value, long max) { lv_label_set_text_fmt(brightness_value, "%d%%", (int)((value * 100 + max / 2) / max)); }
 
 // Live while dragging: the panel follows the finger.
 static void brightness_changed_cb(lv_event_t *e) {
@@ -300,8 +297,7 @@ static void build_screen_page(gui_config_t *cfg) {
 	// How long the panel waits before it goes dark. Straight under the
 	// brightness: both are about the panel, and the one that switches it off is
 	// the first thing looked for after the one that sets how bright it is.
-	settingsrow_slider(container, "power_screen_off", SCREEN_OFF_COUNT, &screen_off_value, &screen_off_slider,
-					   screen_off_changed_cb);
+	settingsrow_slider(container, "power_screen_off", SCREEN_OFF_COUNT, &screen_off_value, &screen_off_slider, screen_off_changed_cb);
 	lv_slider_set_value(screen_off_slider, screen_off_index(), LV_ANIM_OFF);
 	lv_label_set_text(screen_off_value, tr(SCREEN_OFF[screen_off_index()].label));
 
@@ -320,12 +316,9 @@ static void build_screen_page(gui_config_t *cfg) {
 	// the moment the panel lights back up. A swipe up puts it away. The pills
 	// say where the picture comes from -- the record being played, or the
 	// card's own Screensaver folder.
-	settingsrow_toggle_pills(container, "screensaver", screensaver_toggle_cb, &screensaver_switch,
-							 &screensaver_pills);
-	screensaver_album_pill =
-		settingsrow_pill(screensaver_pills, "screensaver_source_album", SCREENSAVER_SOURCE_ALBUM, screensaver_source_cb);
-	screensaver_images_pill =
-		settingsrow_pill(screensaver_pills, "screensaver_source_images", SCREENSAVER_SOURCE_IMAGES, screensaver_source_cb);
+	settingsrow_toggle_pills(container, "screensaver", screensaver_toggle_cb, &screensaver_switch, &screensaver_pills);
+	screensaver_album_pill = settingsrow_pill(screensaver_pills, "screensaver_source_album", SCREENSAVER_SOURCE_ALBUM, screensaver_source_cb);
+	screensaver_images_pill = settingsrow_pill(screensaver_pills, "screensaver_source_images", SCREENSAVER_SOURCE_IMAGES, screensaver_source_cb);
 	screensaver_refresh();
 
 	// Upside down, for holding the player the other way up.
@@ -431,8 +424,7 @@ static void build_other_page(gui_config_t *cfg) {
 
 	settingsrow_add(container, "remap_buttons", NULL, switch_screen_cb, remap_screen);
 
-	settingsrow_slider(container, "settings_volume_steps", VOLUME_STEP_MAX - VOLUME_STEP_MIN + 1, &volume_step_value,
-					   &volume_step_slider, volume_step_changed_cb);
+	settingsrow_slider(container, "settings_volume_steps", VOLUME_STEP_MAX - VOLUME_STEP_MIN + 1, &volume_step_value, &volume_step_slider, volume_step_changed_cb);
 	int step = volume_step_setting();
 	lv_slider_set_value(volume_step_slider, step - VOLUME_STEP_MIN, LV_ANIM_OFF);
 	lv_label_set_text_fmt(volume_step_value, "%d", step);
@@ -455,8 +447,7 @@ static void build_other_page(gui_config_t *cfg) {
 	// Screenshots: the option carries the key combination inside its card,
 	// under its name. Without it the switch would enable something without
 	// saying how to use it.
-	settingsrow_switch_card(container, "devoptions_enable_screenshots", "devoptions_screenshot_keys", &screenshot_switch,
-							screenshot_toggled_cb);
+	settingsrow_switch_card(container, "devoptions_enable_screenshots", "devoptions_screenshot_keys", &screenshot_switch, screenshot_toggled_cb);
 	if (screenshot_enabled()) {
 		lv_obj_add_state(screenshot_switch, LV_STATE_CHECKED);
 	}

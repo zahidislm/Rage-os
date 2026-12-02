@@ -303,8 +303,7 @@ static bool square_by_area(const uint8_t *rgb, int w, int x0, int y0, int src, i
 			uint16_t *dst = out + (size_t)y * side;
 			const uint32_t half = 1u << (2 * AREA_SHIFT - 1);
 			for (int x = 0; x < side; x++) {
-				dst[x] = pack565((acc[x * 3] + half) >> (2 * AREA_SHIFT), (acc[x * 3 + 1] + half) >> (2 * AREA_SHIFT),
-								 (acc[x * 3 + 2] + half) >> (2 * AREA_SHIFT));
+				dst[x] = pack565((acc[x * 3] + half) >> (2 * AREA_SHIFT), (acc[x * 3 + 1] + half) >> (2 * AREA_SHIFT), (acc[x * 3 + 2] + half) >> (2 * AREA_SHIFT));
 			}
 		}
 	}

@@ -20,8 +20,8 @@ typedef struct {
 	const char *service;
 	const char *file_name;
 	cardimport_validate_fn validate;
-	bool pending;  // to be looked for
-	bool asked;	   // by the page: an offline outcome is said, not kept quiet
+	bool pending; // to be looked for
+	bool asked;	  // by the page: an offline outcome is said, not kept quiet
 	bool running;
 	bool has_last;
 	bool undelivered; // nobody was listening yet (an attempt at start-up)
@@ -178,7 +178,7 @@ static void attempt(entry_t *e, const char *card, bool asked, unsigned long epoc
 	}
 	char message[256] = "";
 	cardimport_result_t result;
-	char(*lines)[CARDIMPORT_LINE_MAX] = calloc(CARDIMPORT_MAX_LINES, CARDIMPORT_LINE_MAX);
+	char (*lines)[CARDIMPORT_LINE_MAX] = calloc(CARDIMPORT_MAX_LINES, CARDIMPORT_LINE_MAX);
 	struct stat identity = {0};
 	char original[CARDIMPORT_MAX_BYTES];
 	size_t original_size = 0;
@@ -196,15 +196,14 @@ static void attempt(entry_t *e, const char *card, bool asked, unsigned long epoc
 		// occasion, as for a request that went unanswered.
 		result = CARDIMPORT_OFFLINE;
 	} else {
-		result = e->validate((const char(*)[CARDIMPORT_LINE_MAX])lines, count, message, sizeof(message));
+		result = e->validate((const char (*)[CARDIMPORT_LINE_MAX])lines, count, message, sizeof(message));
 	}
 	if (lines) {
 		memset(lines, 0, (size_t)CARDIMPORT_MAX_LINES * CARDIMPORT_LINE_MAX);
 		free(lines);
 	}
 	const char *file = strrchr(path, '/') + 1;
-	printf("cardimport: %s: %s (%d line%s): %s\n", e->service, file, count, count == 1 ? "" : "s",
-		   result_name(result));
+	printf("cardimport: %s: %s (%d line%s): %s\n", e->service, file, count, count == 1 ? "" : "s", result_name(result));
 	// The outcomes decided here, before any service had a word: said with
 	// the file's name, so the user knows which file and what happens to it.
 	if (!message[0] && result == CARDIMPORT_OFFLINE) {

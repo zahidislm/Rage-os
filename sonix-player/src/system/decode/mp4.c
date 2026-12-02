@@ -18,8 +18,8 @@
 
 #define MAX_TRACKS 8
 #define MAX_CHAPTERS 2000
-#define MAX_RUNS 200000	   // ceiling on stsc/stts entries held in memory
-#define SIZE_WINDOW 1024   // sample sizes cached at a time
+#define MAX_RUNS 200000	 // ceiling on stsc/stts entries held in memory
+#define SIZE_WINDOW 1024 // sample sizes cached at a time
 #define MAX_SMALL_BOX (4 * 1024 * 1024)
 // A supported ALAC access unit holds at most 65536 stereo 24-bit samples
 // (under 400 KiB); AAC packets are smaller. Reject corrupt multi-megabyte
@@ -102,10 +102,10 @@ typedef struct {
 // offsets stay in the file and are read one fragment at a time, so a long file
 // costs 24 bytes of RAM per fragment rather than 8 per sample.
 struct fragment {
-	uint64_t moof;	 // where the `moof` box starts
-	uint64_t start;	 // ticks before this fragment, in the track's timescale
-	uint32_t first;	 // index of its first sample
-	uint32_t count;	 // its samples (of the audio track)
+	uint64_t moof;	// where the `moof` box starts
+	uint64_t start; // ticks before this fragment, in the track's timescale
+	uint32_t first; // index of its first sample
+	uint32_t count; // its samples (of the audio track)
 };
 
 struct frag_sample {
@@ -120,7 +120,7 @@ struct mp4_file {
 
 	track_t tracks[MAX_TRACKS];
 	int track_count;
-	int audio; // index into tracks, -1 when none
+	int audio;				  // index into tracks, -1 when none
 	uint32_t movie_timescale; // mvhd
 	char itunsmpb[160];		  // ----:iTunSMPB, whole
 
@@ -229,9 +229,7 @@ static bool read_at(const mp4_file_t *m, uint64_t off, void *buf, size_t len) {
 	return true;
 }
 
-static uint32_t be32(const unsigned char *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
+static uint32_t be32(const unsigned char *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 static uint16_t be16(const unsigned char *p) { return (uint16_t)(((uint32_t)p[0] << 8) | p[1]); }
 static uint64_t be64(const unsigned char *p) { return ((uint64_t)be32(p) << 32) | be32(p + 4); }
 
@@ -423,13 +421,11 @@ static void parse_esds(track_t *t, const unsigned char *b, size_t len) {
 // The rate and channel count as the AudioSpecificConfig states them: the sample
 // entry's own 16.16 rate field cannot hold 88200 and up, and lies about SBR.
 static void parse_asc(track_t *t) {
-	static const uint32_t RATES[] = {96000, 88200, 64000, 48000, 44100, 32000, 24000,
-									 22050, 16000, 12000, 11025, 8000,  7350};
+	static const uint32_t RATES[] = {96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350};
 	if (t->asc_len < 2) {
 		return;
 	}
-	uint32_t bits = ((uint32_t)t->asc[0] << 24) | ((uint32_t)t->asc[1] << 16) |
-					((uint32_t)(t->asc_len > 2 ? t->asc[2] : 0) << 8) | (t->asc_len > 3 ? t->asc[3] : 0);
+	uint32_t bits = ((uint32_t)t->asc[0] << 24) | ((uint32_t)t->asc[1] << 16) | ((uint32_t)(t->asc_len > 2 ? t->asc[2] : 0) << 8) | (t->asc_len > 3 ? t->asc[3] : 0);
 	int used = 0;
 	uint32_t aot = bits >> 27;
 	used = 5;
@@ -615,16 +611,7 @@ static void set_description(mp4_file_t *m, const unsigned char *value, size_t le
 }
 
 static const char *const GENRES[] = {
-	"Blues", "Classic Rock", "Country", "Dance", "Disco", "Funk", "Grunge", "Hip-Hop", "Jazz", "Metal",
-	"New Age", "Oldies", "Other", "Pop", "R&B", "Rap", "Reggae", "Rock", "Techno", "Industrial",
-	"Alternative", "Ska", "Death Metal", "Pranks", "Soundtrack", "Euro-Techno", "Ambient", "Trip-Hop",
-	"Vocal", "Jazz+Funk", "Fusion", "Trance", "Classical", "Instrumental", "Acid", "House", "Game",
-	"Sound Clip", "Gospel", "Noise", "AlternRock", "Bass", "Soul", "Punk", "Space", "Meditative",
-	"Instrumental Pop", "Instrumental Rock", "Ethnic", "Gothic", "Darkwave", "Techno-Industrial",
-	"Electronic", "Pop-Folk", "Eurodance", "Dream", "Southern Rock", "Comedy", "Cult", "Gangsta",
-	"Top 40", "Christian Rap", "Pop/Funk", "Jungle", "Native American", "Cabaret", "New Wave",
-	"Psychadelic", "Rave", "Showtunes", "Trailer", "Lo-Fi", "Tribal", "Acid Punk", "Acid Jazz",
-	"Polka", "Retro", "Musical", "Rock & Roll", "Hard Rock", "Audiobook",
+	"Blues", "Classic Rock", "Country", "Dance", "Disco", "Funk", "Grunge", "Hip-Hop", "Jazz", "Metal", "New Age", "Oldies", "Other", "Pop", "R&B", "Rap", "Reggae", "Rock", "Techno", "Industrial", "Alternative", "Ska", "Death Metal", "Pranks", "Soundtrack", "Euro-Techno", "Ambient", "Trip-Hop", "Vocal", "Jazz+Funk", "Fusion", "Trance", "Classical", "Instrumental", "Acid", "House", "Game", "Sound Clip", "Gospel", "Noise", "AlternRock", "Bass", "Soul", "Punk", "Space", "Meditative", "Instrumental Pop", "Instrumental Rock", "Ethnic", "Gothic", "Darkwave", "Techno-Industrial", "Electronic", "Pop-Folk", "Eurodance", "Dream", "Southern Rock", "Comedy", "Cult", "Gangsta", "Top 40", "Christian Rap", "Pop/Funk", "Jungle", "Native American", "Cabaret", "New Wave", "Psychadelic", "Rave", "Showtunes", "Trailer", "Lo-Fi", "Tribal", "Acid Punk", "Acid Jazz", "Polka", "Retro", "Musical", "Rock & Roll", "Hard Rock", "Audiobook",
 };
 
 static void parse_ilst(mp4_file_t *m, const box_t *ilst) {
@@ -683,10 +670,8 @@ static void parse_ilst(mp4_file_t *m, const box_t *ilst) {
 			} else if (name[0] && value[0] && (strcasecmp(name, "SERIES-PART") == 0 || strcasecmp(name, "SERIES_PART") == 0)) {
 				snprintf(m->series_part, sizeof(m->series_part), "%.*s", (int)sizeof(m->series_part) - 1, value);
 			} else if (name[0] && value[0] && m->freeform_count < MAX_FREEFORM) {
-				snprintf(m->freeform[m->freeform_count].name, sizeof(m->freeform[0].name), "%.*s",
-						 (int)sizeof(m->freeform[0].name) - 1, name);
-				snprintf(m->freeform[m->freeform_count].value, sizeof(m->freeform[0].value), "%.*s",
-						 (int)sizeof(m->freeform[0].value) - 1, value);
+				snprintf(m->freeform[m->freeform_count].name, sizeof(m->freeform[0].name), "%.*s", (int)sizeof(m->freeform[0].name) - 1, name);
+				snprintf(m->freeform[m->freeform_count].value, sizeof(m->freeform[0].value), "%.*s", (int)sizeof(m->freeform[0].value) - 1, value);
 				m->freeform_count++;
 			}
 			continue;
@@ -1187,8 +1172,7 @@ static void parse_boxes(mp4_file_t *m, uint64_t start, uint64_t end, track_t *cu
 			uint64_t child = box.content;
 			if (box.body_size >= 8 && read_at(m, box.content, probe, 8)) {
 				uint32_t maybe = be32(probe + 4);
-				if (maybe != FOURCC('h', 'd', 'l', 'r') && maybe != FOURCC('i', 'l', 's', 't') &&
-					maybe != FOURCC('k', 'e', 'y', 's')) {
+				if (maybe != FOURCC('h', 'd', 'l', 'r') && maybe != FOURCC('i', 'l', 's', 't') && maybe != FOURCC('k', 'e', 'y', 's')) {
 					child += 4;
 				}
 			} else {
@@ -1422,8 +1406,7 @@ static bool frame_location(mp4_file_t *m, int track_index, uint32_t index, uint6
 // where a sample's bytes are follow ISO/IEC 14496-12 8.8: a base offset from
 // the `tfhd` (explicit, else the start of the moof), a data offset per `trun`
 // relative to it, and runs without one continuing where the last one ended.
-static bool parse_moof(const mp4_file_t *m, uint64_t moof_off, const box_t *moof, struct frag_sample *out,
-					   uint32_t capacity, uint32_t *count_out, uint64_t *ticks_out, uint64_t *end_out) {
+static bool parse_moof(const mp4_file_t *m, uint64_t moof_off, const box_t *moof, struct frag_sample *out, uint32_t capacity, uint32_t *count_out, uint64_t *ticks_out, uint64_t *end_out) {
 	const track_t *t = &m->tracks[m->audio];
 	size_t len = 0;
 	unsigned char *b = load_box(m, moof, &len);
@@ -1712,8 +1695,7 @@ static bool frag_load(mp4_file_t *m, int64_t n) {
 	box_t box;
 	uint32_t count = 0;
 	uint64_t ticks = 0;
-	if (!read_box(m, f->moof, UINT64_MAX, &box) ||
-		!parse_moof(m, f->moof, &box, m->cur, m->cur_capacity, &count, &ticks, NULL) || count != f->count) {
+	if (!read_box(m, f->moof, UINT64_MAX, &box) || !parse_moof(m, f->moof, &box, m->cur, m->cur_capacity, &count, &ticks, NULL) || count != f->count) {
 		m->cur_frag = -1;
 		return false;
 	}
@@ -1726,10 +1708,7 @@ static bool frag_location(mp4_file_t *m, uint32_t index, uint64_t *offset, uint3
 	if (index >= m->frag_samples && !frag_wait_for(m, index)) {
 		return false;
 	}
-	int64_t n = (m->cur_frag >= 0 && index >= m->frags[m->cur_frag].first &&
-				 index < m->frags[m->cur_frag].first + m->frags[m->cur_frag].count)
-					? m->cur_frag
-					: frag_find(m, index);
+	int64_t n = (m->cur_frag >= 0 && index >= m->frags[m->cur_frag].first && index < m->frags[m->cur_frag].first + m->frags[m->cur_frag].count) ? m->cur_frag : frag_find(m, index);
 	if (n < 0 || !frag_load(m, n)) {
 		return false;
 	}
@@ -1805,9 +1784,7 @@ bool mp4_probe(const char *path) {
 	bool ok = false;
 	if (read(fd, head, 8) == 8) {
 		uint32_t type = be32(head + 4);
-		ok = type == FOURCC('f', 't', 'y', 'p') || type == FOURCC('m', 'o', 'o', 'v') ||
-			 type == FOURCC('s', 'k', 'i', 'p') || type == FOURCC('w', 'i', 'd', 'e') ||
-			 type == FOURCC('f', 'r', 'e', 'e') || type == FOURCC('m', 'd', 'a', 't');
+		ok = type == FOURCC('f', 't', 'y', 'p') || type == FOURCC('m', 'o', 'o', 'v') || type == FOURCC('s', 'k', 'i', 'p') || type == FOURCC('w', 'i', 'd', 'e') || type == FOURCC('f', 'r', 'e', 'e') || type == FOURCC('m', 'd', 'a', 't');
 	}
 	close(fd);
 	return ok;
@@ -1839,8 +1816,7 @@ mp4_file_t *mp4_open(const char *path) {
 
 	for (int i = 0; i < m->track_count; i++) {
 		track_t *t = &m->tracks[i];
-		if (t->handler == FOURCC('s', 'o', 'u', 'n') && t->codec != MP4_CODEC_NONE && t->asc_len > 0 &&
-			(t->sample_count > 0 || m->fragmented)) {
+		if (t->handler == FOURCC('s', 'o', 'u', 'n') && t->codec != MP4_CODEC_NONE && t->asc_len > 0 && (t->sample_count > 0 || m->fragmented)) {
 			m->audio = i;
 			break;
 		}
@@ -1968,13 +1944,9 @@ const unsigned char *mp4_audio_config(const mp4_file_t *m, int *len) {
 	return m->tracks[m->audio].asc;
 }
 
-int mp4_audio_channels(const mp4_file_t *m) {
-	return (m && m->audio >= 0) ? (int)m->tracks[m->audio].ch : 0;
-}
+int mp4_audio_channels(const mp4_file_t *m) { return (m && m->audio >= 0) ? (int)m->tracks[m->audio].ch : 0; }
 
-int mp4_audio_sample_rate(const mp4_file_t *m) {
-	return (m && m->audio >= 0) ? (int)m->tracks[m->audio].sr : 0;
-}
+int mp4_audio_sample_rate(const mp4_file_t *m) { return (m && m->audio >= 0) ? (int)m->tracks[m->audio].sr : 0; }
 
 bool mp4_audio_gapless(const mp4_file_t *m, uint64_t *priming, uint64_t *length, uint32_t *timescale) {
 	if (!m || m->audio < 0) {
@@ -2040,8 +2012,7 @@ double mp4_duration_seconds(const mp4_file_t *m) {
 		}
 		// A segment index, when it covers more than what has arrived: DASH
 		// segments carry one each, describing only themselves.
-		if (m->sidx_ticks && m->sidx_timescale &&
-			(double)m->sidx_ticks / m->sidx_timescale > (double)m->frag_ticks / t->timescale) {
+		if (m->sidx_ticks && m->sidx_timescale && (double)m->sidx_ticks / m->sidx_timescale > (double)m->frag_ticks / t->timescale) {
 			return (double)m->sidx_ticks / (double)m->sidx_timescale;
 		}
 		return (double)m->frag_ticks / (double)t->timescale;

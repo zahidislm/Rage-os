@@ -22,16 +22,16 @@
 
 typedef struct {
 	char path[512]; // absolute: its file in the Podcast folder when it has one,
-					// otherwise the file it last played from; "" if unknown
+	// otherwise the file it last played from; "" if unknown
 	char title[PODCAST_TITLE_MAX];
-	char show[PODCAST_TITLE_MAX];		// the podcast's name
-	char image[PODCAST_URL_MAX];		// the podcast's artwork address, for an episode of the catalogue
-	long long feed_id;					// 0 for a file copied by hand
-	long long episode_id;				// 0 for a file copied by hand
-	double position;					// seconds; 0 when finished or never started
-	double duration;					// seconds; 0 when not known yet
+	char show[PODCAST_TITLE_MAX]; // the podcast's name
+	char image[PODCAST_URL_MAX];  // the podcast's artwork address, for an episode of the catalogue
+	long long feed_id;			  // 0 for a file copied by hand
+	long long episode_id;		  // 0 for a file copied by hand
+	double position;			  // seconds; 0 when finished or never started
+	double duration;			  // seconds; 0 when not known yet
 	bool played;
-	long long touched;					// grows at every write: higher is more recent
+	long long touched; // grows at every write: higher is more recent
 } podcaststate_t;
 
 // The `touched` of the episode playing now, which is newer than anything

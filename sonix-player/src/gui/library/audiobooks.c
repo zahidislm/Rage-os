@@ -750,7 +750,8 @@ static void play_book(const char *book) {
 }
 
 void audiobooks_resume_book(const char *book) {
-	if (book && book[0] && gui_card_available()) play_book(book);
+	if (book && book[0] && gui_card_available())
+		play_book(book);
 }
 
 void audiobooks_play_at(const char *book, const char *file, double seconds) {
@@ -1122,9 +1123,9 @@ static lv_obj_t *empty_icon;
 static lv_obj_t *empty_title;
 static lv_obj_t *empty_text;
 static lv_obj_t *empty_button;
-static lv_obj_t *scan_box;	 // holds the scan card, under the header
+static lv_obj_t *scan_box; // holds the scan card, under the header
 static lv_obj_t *scan_card;
-static lv_obj_t *scan_note;	 // "Found: 2"
+static lv_obj_t *scan_note; // "Found: 2"
 static lv_obj_t *scan_bar;
 static lv_timer_t *card_timer; // looks for the card while the page says it is missing
 
@@ -1387,9 +1388,7 @@ static char **folder_names;
 static int folder_count;
 static bool folder_shown; // the rows on the page are those of folder_at
 
-static void folder_absolute(const char *rel, char *out, size_t size) {
-	snprintf(out, size, "%s%s%s", card_root ? card_root : "", rel[0] ? "/" : "", rel);
-}
+static void folder_absolute(const char *rel, char *out, size_t size) { snprintf(out, size, "%s%s%s", card_root ? card_root : "", rel[0] ? "/" : "", rel); }
 
 static bool folder_exists(const char *rel) {
 	char path[768];
@@ -1423,9 +1422,7 @@ static void folder_names_free(void) {
 	folder_count = 0;
 }
 
-static int folder_name_cmp(const void *a, const void *b) {
-	return strcasecmp(*(const char *const *)a, *(const char *const *)b);
-}
+static int folder_name_cmp(const void *a, const void *b) { return strcasecmp(*(const char *const *)a, *(const char *const *)b); }
 
 // The subfolders of `folder_at`: not the hidden ones (the player's own .local
 // among them) and not the ones a desktop leaves behind, as the scans skip
@@ -1727,9 +1724,7 @@ static void duration_pick_cb(lv_event_t *e) {
 	refresh_settings_page();
 }
 
-static void stop_chapter_cb(lv_event_t *e) {
-	audiobook_set_stop_at_chapter_end(lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED));
-}
+static void stop_chapter_cb(lv_event_t *e) { audiobook_set_stop_at_chapter_end(lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED)); }
 
 static void sleep_toggle_cb(lv_event_t *e) {
 	(void)e;

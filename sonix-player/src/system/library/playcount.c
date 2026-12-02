@@ -34,7 +34,8 @@ static double now_seconds(void) {
 
 static bool listened_enough(double length, double listened) {
 	double threshold = length / 2.0;
-	if (threshold > 240.0) threshold = 240.0;
+	if (threshold > 240.0)
+		threshold = 240.0;
 	return listened >= threshold;
 }
 
@@ -69,8 +70,7 @@ void playcount_note_playback(const playcount_playback_t *now) {
 	play.last_tick = t;
 	play.last_position = now->position;
 
-	if (!play.counted && !play.skip && now->duration >= 30.0 &&
-		listened_enough(now->duration, play.listened)) {
+	if (!play.counted && !play.skip && now->duration >= 30.0 && listened_enough(now->duration, play.listened)) {
 		play.counted = true;
 		library_note_play(play.file);
 	}

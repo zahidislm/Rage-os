@@ -128,7 +128,6 @@ void alsa_controls_reapply(void);
 void alsa_suspend_mute(void);
 void alsa_suspend_restore(void);
 
-
 // The hardware control is an attenuation: 0 is loudest, 255 is silent. Nothing
 // outside this file should have to know that, so the UI and the key handlers
 // work in plain percent, 0 = silent and 100 = loudest.

@@ -94,9 +94,7 @@ static bool still_wanted(const char *path) {
 	return same;
 }
 
-static uint32_t be32(const unsigned char *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
+static uint32_t be32(const unsigned char *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 
 // Where a FLAC stream's frames begin: past every metadata block, the picture
 // included. `at` is where "fLaC" is. Picture blocks are noted in `holes`, all
@@ -120,9 +118,7 @@ static off_t flac_audio_start(int fd, off_t at, off_t size, holes_t *holes) {
 	return pos < size ? pos : size;
 }
 
-static off_t syncsafe(const unsigned char *p) {
-	return ((off_t)(p[0] & 0x7F) << 21) | ((off_t)(p[1] & 0x7F) << 14) | ((off_t)(p[2] & 0x7F) << 7) | (p[3] & 0x7F);
-}
+static off_t syncsafe(const unsigned char *p) { return ((off_t)(p[0] & 0x7F) << 21) | ((off_t)(p[1] & 0x7F) << 14) | ((off_t)(p[2] & 0x7F) << 7) | (p[3] & 0x7F); }
 
 // The pictures of an ID3v2 tag whose ten-byte header is `h`, ending at `end`:
 // APIC frames, PIC in version 2.2. A tag unsynchronised as a whole is left
@@ -216,8 +212,7 @@ static bool mp4_child(int fd, off_t pos, off_t end, const char *want, off_t *sta
 // The cover of an MP4, which lives in moov/udta/meta/ilst/covr.
 static void mp4_pictures(int fd, off_t moov_start, off_t moov_end, holes_t *holes) {
 	off_t a, b, c, d, e, f, g, k;
-	if (!holes->want || !mp4_child(fd, moov_start, moov_end, "udta", &a, &b) ||
-		!mp4_child(fd, a, b, "meta", &c, &d)) {
+	if (!holes->want || !mp4_child(fd, moov_start, moov_end, "udta", &a, &b) || !mp4_child(fd, a, b, "meta", &c, &d)) {
 		return;
 	}
 	// meta is a full box: a version and flags come before its children.
@@ -414,8 +409,7 @@ static void *worker_main(void *arg) {
 		pthread_mutex_unlock(&lock);
 
 		if (finished && skipped_kb > 0) {
-			fprintf(stderr, "readahead: '%s', %ld KB in %ld ms, cover already known (%ld KB left on the card)\n",
-					path, kb, now_ms() - began, skipped_kb);
+			fprintf(stderr, "readahead: '%s', %ld KB in %ld ms, cover already known (%ld KB left on the card)\n", path, kb, now_ms() - began, skipped_kb);
 		} else if (finished) {
 			fprintf(stderr, "readahead: '%s', %ld KB in %ld ms\n", path, kb, now_ms() - began);
 		}

@@ -96,10 +96,7 @@ static int fake_wifi_get_networks(wifi_network_t *out, int max) {
 		int signal;
 		bool secured;
 		bool saved;
-	} NETS[] = {{"Home_5G", -52, true, true},
-				{"Home_2G", -58, true, true},
-				{"Sonix-Guest", -67, false, false},
-				{"MTS_Router_7B", -79, true, false}};
+	} NETS[] = {{"Home_5G", -52, true, true}, {"Home_2G", -58, true, true}, {"Sonix-Guest", -67, false, false}, {"MTS_Router_7B", -79, true, false}};
 	int n = 0;
 	for (size_t i = 0; i < sizeof(NETS) / sizeof(NETS[0]) && n < max; i++) {
 		wifi_network_t *net = &out[n++];
@@ -559,27 +556,16 @@ static void link_line(const wifi_status_t *status, char *out, size_t size) {
 }
 
 // The plaque: the network joined, or being joined, with its figures.
-static bool status_has_current(const wifi_status_t *status) {
-	return status->ssid[0] &&
-		   (status->state == WIFI_STATE_CONNECTED || status->state == WIFI_STATE_CONNECTING);
-}
+static bool status_has_current(const wifi_status_t *status) { return status->ssid[0] && (status->state == WIFI_STATE_CONNECTED || status->state == WIFI_STATE_CONNECTING); }
 
-static bool current_status_changed(const wifi_status_t *status) {
-	return !drawn_current_valid || status->state != drawn_current_status.state ||
-		   strcmp(status->ssid, drawn_current_status.ssid) != 0 ||
-		   status->signal != drawn_current_status.signal ||
-		   status->freq_mhz != drawn_current_status.freq_mhz ||
-		   status->link_mbps != drawn_current_status.link_mbps;
-}
+static bool current_status_changed(const wifi_status_t *status) { return !drawn_current_valid || status->state != drawn_current_status.state || strcmp(status->ssid, drawn_current_status.ssid) != 0 || status->signal != drawn_current_status.signal || status->freq_mhz != drawn_current_status.freq_mhz || status->link_mbps != drawn_current_status.link_mbps; }
 
 static void refresh_current_card(const wifi_status_t *status, bool force) {
 	bool show = wifi_get_enabled() && wifi_available() && status_has_current(status);
 	force = force || !drawn_current_valid || !drawn_current_shown;
 	bool title_changed = force || strcmp(current_ssid, status->ssid) != 0;
 	bool state_changed = force || status->state != drawn_current_status.state;
-	bool link_changed = state_changed || status->signal != drawn_current_status.signal ||
-						status->freq_mhz != drawn_current_status.freq_mhz ||
-						status->link_mbps != drawn_current_status.link_mbps;
+	bool link_changed = state_changed || status->signal != drawn_current_status.signal || status->freq_mhz != drawn_current_status.freq_mhz || status->link_mbps != drawn_current_status.link_mbps;
 	lv_obj_set_hidden(current_card, !show);
 	drawn_current_status = *status;
 	drawn_current_valid = true;
@@ -773,8 +759,7 @@ static void poll_cb(lv_timer_t *timer) {
 		}
 	}
 	if (scan_icon) {
-		lv_obj_set_style_image_opa(scan_icon,
-								   !ready ? LV_OPA_20 : (wifi_scan_running() ? LV_OPA_50 : LV_OPA_COVER), 0);
+		lv_obj_set_style_image_opa(scan_icon, !ready ? LV_OPA_20 : (wifi_scan_running() ? LV_OPA_50 : LV_OPA_COVER), 0);
 	}
 
 	char ssid[WIFI_SSID_MAX];
@@ -933,8 +918,7 @@ static void build_password_page(gui_config_t *cfg) {
 	lv_obj_center(password_eye_icon);
 	password_eye_refresh();
 
-	password_keyboard = keyboard_create(password_screen, cfg->screen_width, keyboard_h, password_field, NULL, "ok",
-										password_accept_cb, NULL);
+	password_keyboard = keyboard_create(password_screen, cfg->screen_width, keyboard_h, password_field, NULL, "ok", password_accept_cb, NULL);
 
 	switcher_attach_back_gesture(password_screen);
 }

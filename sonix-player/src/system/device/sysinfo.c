@@ -152,8 +152,7 @@ void sysinfo_load(void) {
 	json_string_field(buf, "ota-repo", ota_repo, sizeof(ota_repo));
 
 	const sysinfo_model_t *model = sysinfo_model();
-	printf("sysinfo: device '%s' (%s), system '%s', build '%s'\n", device_name,
-		   model ? "known" : "NOT a model this build knows", os_version, build_version);
+	printf("sysinfo: device '%s' (%s), system '%s', build '%s'\n", device_name, model ? "known" : "NOT a model this build knows", os_version, build_version);
 }
 
 const char *sysinfo_os_version(void) { return os_version; }

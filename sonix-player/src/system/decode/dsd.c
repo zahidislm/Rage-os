@@ -26,14 +26,14 @@ struct dsd_file {
 	int fd;
 
 	int channels;
-	uint32_t rate;	 // the DSD rate
-	int multiple;	 // 64 / 128 / 256
-	bool lsb_first;	 // .dsf writes the earliest bit in bit 0
-	bool planar;	 // .dsf: blocks per channel; .dff: byte-interleaved
-	uint32_t block;	 // .dsf block size per channel
+	uint32_t rate;	// the DSD rate
+	int multiple;	// 64 / 128 / 256
+	bool lsb_first; // .dsf writes the earliest bit in bit 0
+	bool planar;	// .dsf: blocks per channel; .dff: byte-interleaved
+	uint32_t block; // .dsf block size per channel
 	uint64_t data_offset;
-	uint64_t data_bytes;	// total, all channels
-	uint64_t bytes_per_ch;	// audio bytes per channel, padding excluded
+	uint64_t data_bytes;   // total, all channels
+	uint64_t bytes_per_ch; // audio bytes per channel, padding excluded
 
 	uint64_t pos_bytes; // per channel, where the next read starts
 	int out_rate;
@@ -80,13 +80,9 @@ static bool read_at(int fd, uint64_t off, void *buf, size_t len) {
 	return true;
 }
 
-static uint32_t le32(const unsigned char *p) {
-	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
+static uint32_t le32(const unsigned char *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 static uint64_t le64(const unsigned char *p) { return (uint64_t)le32(p) | ((uint64_t)le32(p + 4) << 32); }
-static uint32_t be32d(const unsigned char *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
+static uint32_t be32d(const unsigned char *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 static uint64_t be64d(const unsigned char *p) { return ((uint64_t)be32d(p) << 32) | be32d(p + 4); }
 
 static bool parse_dsf(dsd_file_t *d) {
@@ -238,8 +234,7 @@ static bool fill_channels(dsd_file_t *d) {
 			}
 			for (int b = 0; b < blocks; b++) {
 				for (int c = 0; c < d->channels; c++) {
-					memcpy(d->chan[c] + (size_t)b * d->block,
-						   d->raw + ((size_t)b * d->channels + c) * d->block, d->block);
+					memcpy(d->chan[c] + (size_t)b * d->block, d->raw + ((size_t)b * d->channels + c) * d->block, d->block);
 				}
 			}
 			want = (int)span;
@@ -594,8 +589,7 @@ dsd_file_t *dsd_open(const char *path) {
 		return NULL;
 	}
 
-	printf("dsd: %s DSD%d %u Hz %d ch -> DoP %d Hz\n", d->planar ? "dsf" : "dff", d->multiple, d->rate,
-		   d->channels, d->out_rate);
+	printf("dsd: %s DSD%d %u Hz %d ch -> DoP %d Hz\n", d->planar ? "dsf" : "dff", d->multiple, d->rate, d->channels, d->out_rate);
 	return d;
 }
 
@@ -635,8 +629,7 @@ uint64_t dsd_read(dsd_file_t *d, uint64_t frames, int32_t *out) {
 		if (take > available) {
 			take = available;
 		}
-		memcpy(out + written * (uint64_t)d->channels, d->pcm + (size_t)d->pcm_read * d->channels,
-			   (size_t)take * d->channels * sizeof(int32_t));
+		memcpy(out + written * (uint64_t)d->channels, d->pcm + (size_t)d->pcm_read * d->channels, (size_t)take * d->channels * sizeof(int32_t));
 		d->pcm_read += (int)take;
 		written += take;
 	}

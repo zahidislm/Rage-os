@@ -159,8 +159,7 @@ static bool register_profile(bool *already) {
 	if (already) {
 		*already = false;
 	}
-	dbus_writer_t *w =
-		dbus_call_begin(conn, BLUEZ_NAME, PROFILE_MANAGER_PATH, PROFILE_MANAGER, "RegisterProfile", "osa{sv}");
+	dbus_writer_t *w = dbus_call_begin(conn, BLUEZ_NAME, PROFILE_MANAGER_PATH, PROFILE_MANAGER, "RegisterProfile", "osa{sv}");
 	dbus_w_path(w, PROFILE_PATH);
 	dbus_w_string(w, SONIXLINK_BT_UUID);
 	dbus_array_t options;
@@ -193,8 +192,7 @@ static void teardown(void) {
 		return;
 	}
 	if (registered && dbus_alive(conn)) {
-		dbus_writer_t *w =
-			dbus_call_begin(conn, BLUEZ_NAME, PROFILE_MANAGER_PATH, PROFILE_MANAGER, "UnregisterProfile", "o");
+		dbus_writer_t *w = dbus_call_begin(conn, BLUEZ_NAME, PROFILE_MANAGER_PATH, PROFILE_MANAGER, "UnregisterProfile", "o");
 		dbus_w_path(w, PROFILE_PATH);
 		dbus_call_send(conn, 2000, NULL, 0);
 	}
@@ -236,8 +234,7 @@ static void *worker_func(void *unused) {
 				registered = register_profile(NULL);
 				checked_ms = now_ms();
 				if (registered) {
-					printf("sonixlink: Bluetooth service registered (%s, RFCOMM channel %d)\n", SONIXLINK_BT_UUID,
-					   RFCOMM_CHANNEL);
+					printf("sonixlink: Bluetooth service registered (%s, RFCOMM channel %d)\n", SONIXLINK_BT_UUID, RFCOMM_CHANNEL);
 				} else {
 					teardown();
 				}

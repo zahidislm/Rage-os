@@ -25,9 +25,7 @@ int hook_clicks_timeout(const hook_clicks_t *h, uint32_t now_ms) {
 	return reached(now_ms, h->due) ? 0 : (int)(h->due - now_ms);
 }
 
-bool hook_clicks_expired(const hook_clicks_t *h, uint32_t now_ms) {
-	return hook_clicks_pending(h) && reached(now_ms, h->due);
-}
+bool hook_clicks_expired(const hook_clicks_t *h, uint32_t now_ms) { return hook_clicks_pending(h) && reached(now_ms, h->due); }
 
 hook_gesture_t hook_clicks_take(hook_clicks_t *h) {
 	if (!hook_clicks_pending(h)) {

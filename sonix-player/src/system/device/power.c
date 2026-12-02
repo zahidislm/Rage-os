@@ -33,9 +33,9 @@
 #include "src/system/device/led.h"
 #include "src/system/device/sysinfo.h"
 #include "src/system/device/usb.h"
-#include "src/system/listenbrainz/listenbrainz.h"
 #include "src/system/library/audiobookdb.h"
 #include "src/system/library/library.h"
+#include "src/system/listenbrainz/listenbrainz.h"
 #include "src/system/net/wifi.h"
 #include "src/system/net/wifitransfer.h"
 #include "src/system/playback/device_state.h"
@@ -47,15 +47,15 @@
 #include "src/system/streaming/provider.h"
 #include "src/system/streaming/radio.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
-#include <time.h>
-#include <dirent.h>
-#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 // How often the power state machine polls. Kept short so a power-button press
@@ -141,16 +141,15 @@ static uint32_t g_screen_off_at; // lv_tick when the panel last went dark
 // (the count advances and the device suspends), while a playing track or a
 // cable just unplugged clear it. The short gap between one track and the next
 // (gapless load) is far too brief to reach the timeout.
-static uint32_t g_mem_active_ms;   // last activity tick, for standby purposes
-static bool g_usb_present_last;    // cable state on the previous tick, to spot a change
-static bool g_usb_present_known;   // false until the cable has been read at least once
-
+static uint32_t g_mem_active_ms; // last activity tick, for standby purposes
+static bool g_usb_present_last;	 // cable state on the previous tick, to spot a change
+static bool g_usb_present_known; // false until the cable has been read at least once
 
 static long g_hw_brightness = -1;	   // last brightness value actually written to sysfs
 static uint32_t g_last_playing_ms;	   // last tick audio was PLAYING (suspend clock)
 static uint32_t g_ignore_button_until; // tick until which power presses are absorbed
-static uint32_t g_last_active_boot_ms;	// last activity, on a clock that counts suspended time
-static bool g_bt_powered_down;			// the boot-time stack has already been put down
+static uint32_t g_last_active_boot_ms; // last activity, on a clock that counts suspended time
+static bool g_bt_powered_down;		   // the boot-time stack has already been put down
 
 // Cross-thread fields: written by input threads, read by the state machine.
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -350,17 +349,16 @@ static bool g_screen_view_hold; // see power_hold_screen_for_view
 #define DRIVER_LIMIT_NODE "/sys/class/power_supply/mp2731-charger/charge_limit_percent"
 #define DRIVER_HELD_NODE "/sys/class/power_supply/mp2731-charger/charge_limit_held"
 
-static const char *g_charge_node;	 // the writable node, NULL if there is none
-static int g_charge_limit = 100;	 // 100 = charge to full
+static const char *g_charge_node; // the writable node, NULL if there is none
+static int g_charge_limit = 100;  // 100 = charge to full
 static bool g_charging_suspended;
-static bool g_driver_limit;			 // the driver keeps the limit (DRIVER_LIMIT_NODE)
+static bool g_driver_limit; // the driver keeps the limit (DRIVER_LIMIT_NODE)
 
 // Set while something has deliberately forbidden charging regardless of the
 // battery level -- DAC mode with the charger switched off. Kept separate from
 // g_charging_suspended, which is the automatic limit doing its job: the tick
 // must not undo a choice the user made.
 static bool g_charging_blocked;
-
 
 static void find_charge_node(void) {
 	static bool searched;
@@ -500,7 +498,6 @@ void power_set_charging_allowed(bool allowed) {
 
 	printf("power: charging %s\n", allowed ? "allowed again" : "forbidden");
 	apply_charge_limit(); // one place decides, including this
-
 }
 
 // ---------------------------------------------------------------------------
@@ -533,7 +530,6 @@ void power_set_auto_off(bool enabled, uint32_t minutes) {
 	g_auto_off_ms = minutes * 60u * 1000u;
 }
 
-
 static bool g_double_tap_wake; // rearmed at every blank; see power_set_double_tap_wake
 
 // ---------------------------------------------------------------------------
@@ -553,8 +549,8 @@ static bool g_double_tap_wake; // rearmed at every blank; see power_set_double_t
 
 #define HEADSET_SETTLE_MS 1500
 
-static int g_headset_sleeping;			// set across the `mem` write
-static uint32_t g_headset_settled_at;	// CLOCK_MONOTONIC, ms; 0 before any wake
+static int g_headset_sleeping;		  // set across the `mem` write
+static uint32_t g_headset_settled_at; // CLOCK_MONOTONIC, ms; 0 before any wake
 
 static uint32_t monotonic_ms(void) {
 	struct timespec ts;
@@ -657,11 +653,7 @@ static bool wifi_in_use(void) {
 	// A scan or a connect in flight counts as use: parking the radio out from
 	// under wpa_supplicant mid-association leaves the driver to sort out a
 	// teardown it did not expect.
-	return wifi_busy() || wifi_scan_running() || streaming_playback_active() || airplay_get_enabled() ||
-		   dlna_get_enabled() || sonixlink_get_enabled() ||
-		   wifitransfer_get_enabled() || stream_provider_any_network_wanted() ||
-		   podcastcache_downloading_id() > 0 || podcastcache_network_wanted() || podcastdl_busy() ||
-		   listenbrainz_network_wanted() || ota_busy();
+	return wifi_busy() || wifi_scan_running() || streaming_playback_active() || airplay_get_enabled() || dlna_get_enabled() || sonixlink_get_enabled() || wifitransfer_get_enabled() || stream_provider_any_network_wanted() || podcastcache_downloading_id() > 0 || podcastcache_network_wanted() || podcastdl_busy() || listenbrainz_network_wanted() || ota_busy();
 }
 
 // Pushes the next suspend attempt out by the anti-hammer delay. A radio that has
@@ -690,10 +682,7 @@ static void park_wifi_now(void) {
 //
 // SonixLink switched on counts, as it does for the Wi-Fi radio: a phone can
 // reach it over Bluetooth, and a parked radio is one the phone cannot find.
-static bool bluetooth_in_use(void) {
-	return bluetooth_audio_active() || bluetooth_connected_device(NULL) || bluetooth_scan_running() ||
-		   bluetooth_busy() || sonixlink_get_enabled();
-}
+static bool bluetooth_in_use(void) { return bluetooth_audio_active() || bluetooth_connected_device(NULL) || bluetooth_scan_running() || bluetooth_busy() || sonixlink_get_enabled(); }
 
 // Whether the player has anything on. This is what holds the shutdown timer at
 // zero, so it is a list of things the player is DOING, which is not the same
@@ -709,15 +698,13 @@ static bool bluetooth_in_use(void) {
 // user doing something, and switching off under their fingers is not what a
 // shutdown timer is for.
 static bool player_is_busy(bool playing, uint32_t input_idle) {
-	return playing ||							   // a track or a station
-		   input_idle < power_tick_ms() * 4 ||	   // a key just pressed
-		   usbdac_is_active() ||				   // a computer feeding the DAC
-		   usb_storage_active() ||				   // the card exported over USB
-		   library_scan_running() || library_playlist_stage_busy() || // local database writes
-		   audiobookdb_scan_running() || wifitransfer_running() || dlna_running() || airplay_running() ||
-		   sonixlink_is_connected() || // a phone driving the player, not a switch left on
-		   stream_provider_any_downloading() || podcastcache_downloading_id() > 0 ||
-		   ota_busy(); // a firmware update being fetched
+	return playing ||																												  // a track or a station
+		   input_idle < power_tick_ms() * 4 ||																						  // a key just pressed
+		   usbdac_is_active() ||																									  // a computer feeding the DAC
+		   usb_storage_active() ||																									  // the card exported over USB
+		   library_scan_running() || library_playlist_stage_busy() ||																  // local database writes
+		   audiobookdb_scan_running() || wifitransfer_running() || dlna_running() || airplay_running() || sonixlink_is_connected() || // a phone driving the player, not a switch left on
+		   stream_provider_any_downloading() || podcastcache_downloading_id() > 0 || ota_busy();									  // a firmware update being fetched
 }
 
 static void park_bluetooth_now(void) {
@@ -743,9 +730,7 @@ static void park_bluetooth_now(void) {
 // park the Wi-Fi radio out from under a live pair of headphones. The cost is
 // the Wi-Fi radio staying associated while headphones are connected and quiet;
 // the alternative is dropping the link the user is wearing.
-static bool wifi_wanted(void) {
-	return wifi_in_use() || bluetooth_busy() || bluetooth_audio_active() || bluetooth_connected_device(NULL);
-}
+static bool wifi_wanted(void) { return wifi_in_use() || bluetooth_busy() || bluetooth_audio_active() || bluetooth_connected_device(NULL); }
 
 // A minute after a radio stops being wanted, it goes off. Not "unless something
 // is playing", not "unless the Standby toggle is on" -- a radio with nothing on
@@ -852,8 +837,8 @@ static bool g_mem_enabled;
 // standby is never left silently disabled for the rest of the session.
 static bool g_mem_blocked_this_dark;
 static uint32_t g_mem_after_ms;
-static int g_mem_instant_wakes;		// consecutive 0-1 s wakes: something wakes it at once
-static int g_mem_instant_wakes_max; // past this many, standby blocks itself
+static int g_mem_instant_wakes;		   // consecutive 0-1 s wakes: something wakes it at once
+static int g_mem_instant_wakes_max;	   // past this many, standby blocks itself
 static uint32_t g_mem_last_attempt_ms; // to avoid hammering while a condition blocks
 static char g_mem_skip_logged[96];	   // the last skip reason already written to the log
 
@@ -1105,8 +1090,7 @@ static void suspend_to_ram(void) {
 		return;
 	const char *path = g_cfg.power_state_path;
 
-	printf("power: mem: starting the sequence (screen off for %u s)\n",
-		   (unsigned)((lv_tick_get() - g_screen_off_at) / 1000));
+	printf("power: mem: starting the sequence (screen off for %u s)\n", (unsigned)((lv_tick_get() - g_screen_off_at) / 1000));
 
 	// 0. Where the music had got to, while the engine still knows: the freeze
 	//    below closes the track context, and a battery that runs flat during
@@ -1221,8 +1205,7 @@ static void suspend_to_ram(void) {
 	// itself and leaves the device usable -- the diagnosis in the log is worth
 	// more than an identical second attempt.
 	if (rc != 0) {
-		printf("power: mem: the suspend FAILED (%s) -- no further attempts while the screen stays off\n",
-			   strerror(write_errno));
+		printf("power: mem: the suspend FAILED (%s) -- no further attempts while the screen stays off\n", strerror(write_errno));
 		log_suspend_stats();
 		g_mem_blocked_this_dark = true;
 		rtc_alarm_disarm(); // no stray alarm left over from a sleep that never began
@@ -1232,8 +1215,7 @@ static void suspend_to_ram(void) {
 		// be chance; several in a row is a wake source that has to be found
 		// rather than fought.
 		g_mem_instant_wakes++;
-		printf("power: mem: instant wake (%d of %d tolerated)\n", g_mem_instant_wakes,
-			   g_mem_instant_wakes_max);
+		printf("power: mem: instant wake (%d of %d tolerated)\n", g_mem_instant_wakes, g_mem_instant_wakes_max);
 		if (g_mem_instant_wakes >= g_mem_instant_wakes_max) {
 			printf("power: mem: too many instant wakes -- no further attempts while the screen stays off\n");
 			log_suspend_stats();
@@ -1464,9 +1446,7 @@ static void standby_register(lv_timer_t *timer, uint32_t slow_ms) {
 
 void power_pause_in_standby(lv_timer_t *timer) { standby_register(timer, 0); }
 
-void power_slow_in_standby(lv_timer_t *timer, uint32_t standby_period_ms) {
-	standby_register(timer, standby_period_ms ? standby_period_ms : 1);
-}
+void power_slow_in_standby(lv_timer_t *timer, uint32_t standby_period_ms) { standby_register(timer, standby_period_ms ? standby_period_ms : 1); }
 
 // LVGL's input-read timers, one per input device.
 static void indev_timers_set_paused(bool paused) {
@@ -1835,12 +1815,10 @@ static void power_timer_cb(lv_timer_t *timer) {
 	uint32_t off_idle_wall = boottime_ms() - g_last_active_boot_ms;
 
 	// 4. auto screen-off after the configured input-idle timeout
-	if (g_screen_on && g_cfg.screen_off_enabled && !g_screen_on_hold && !g_screen_view_hold &&
-		input_idle >= g_cfg.screen_off_timeout_ms) {
+	if (g_screen_on && g_cfg.screen_off_enabled && !g_screen_on_hold && !g_screen_view_hold && input_idle >= g_cfg.screen_off_timeout_ms) {
 		// Say why. A screen that goes dark on its own is indistinguishable
 		// from a crash unless the log records that it was the idle timer.
-		printf("power: screen off after %u ms without input (timeout %u ms)\n", input_idle,
-			   g_cfg.screen_off_timeout_ms);
+		printf("power: screen off after %u ms without input (timeout %u ms)\n", input_idle, g_cfg.screen_off_timeout_ms);
 		power_screen_off();
 	}
 
@@ -1868,7 +1846,6 @@ static void power_timer_cb(lv_timer_t *timer) {
 	//     percentage, or the PMIC by its own two switches on the R1
 	apply_charge_limit();
 	axpcharge_tick();
-
 }
 
 void power_notify_activity(void) {
@@ -2006,7 +1983,6 @@ void power_init(const power_config_t *cfg, lv_display_t *disp) {
 	screen_power(true); // make sure the panel is unblanked (in case a prior run left it off)
 	backlight_write(g_cfg.brightness);
 
-
 	uint32_t now = lv_tick_get();
 	g_last_button_activity_ms = now;
 	g_last_playing_ms = now;
@@ -2036,9 +2012,7 @@ void power_init(const power_config_t *cfg, lv_display_t *disp) {
 
 	g_power_timer = lv_timer_create(power_timer_cb, POWER_TICK_MS, NULL);
 
-	printf("power: initialized (max_brightness=%ld, on=%ld, screen_off=%s/%ums, mem=%s/%lus)\n", g_max_brightness,
-		   g_cfg.brightness, g_cfg.screen_off_enabled ? "on" : "off", g_cfg.screen_off_timeout_ms,
-		   g_mem_enabled ? "TEST" : "no", (unsigned long)mem_secs);
+	printf("power: initialized (max_brightness=%ld, on=%ld, screen_off=%s/%ums, mem=%s/%lus)\n", g_max_brightness, g_cfg.brightness, g_cfg.screen_off_enabled ? "on" : "off", g_cfg.screen_off_timeout_ms, g_mem_enabled ? "TEST" : "no", (unsigned long)mem_secs);
 }
 
 bool power_radios_parked(void) { return g_wifi_parked || g_bt_parked; }

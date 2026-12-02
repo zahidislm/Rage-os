@@ -21,9 +21,7 @@ typedef struct {
 	int palette_entries;
 } png_info_t;
 
-static uint32_t be32(const uint8_t *p) {
-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-}
+static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 
 static int paeth(int a, int b, int c) {
 	int p = a + b - c;
@@ -39,17 +37,17 @@ static int paeth(int a, int b, int c) {
 // into the box-average accumulators; every k-th row it emits one output row.
 typedef struct {
 	png_info_t info;
-	int k;		  // downscale factor
+	int k; // downscale factor
 	int out_w, out_h;
 
 	uint8_t *row;	   // current filtered scanline, info.channels * width
 	uint8_t *prev_row; // previous unfiltered scanline
 	size_t row_bytes;
 
-	uint32_t *acc;	// out_w * 3 accumulators
+	uint32_t *acc; // out_w * 3 accumulators
 	int rows_in_acc;
-	int src_row;	// next source row index
-	int out_row;	// next output row index
+	int src_row; // next source row index
+	int out_row; // next output row index
 
 	uint8_t *out; // out_w * out_h * 3
 } png_stream_t;
@@ -260,11 +258,11 @@ uint8_t *png_scaled_decode(const uint8_t *data, size_t size, int min_box, int *o
 		k = 1;
 	}
 
-	// The same ceiling as the JPEG path. The caller already doubles min_box for
-	// quality headroom, but on a huge source that headroom yields an output of
-	// many megabytes. Past this short side the factor is raised further, never
-	// going below half of min_box -- that is, the box actually asked for.
-	#define PNG_OUT_MAX_SHORT 1024
+// The same ceiling as the JPEG path. The caller already doubles min_box for
+// quality headroom, but on a huge source that headroom yields an output of
+// many megabytes. Past this short side the factor is raised further, never
+// going below half of min_box -- that is, the box actually asked for.
+#define PNG_OUT_MAX_SHORT 1024
 	while (short_side / k > PNG_OUT_MAX_SHORT && short_side / (k + 1) >= min_box / 2) {
 		k++;
 	}
@@ -338,9 +336,7 @@ uint8_t *png_scaled_decode(const uint8_t *data, size_t size, int min_box, int *o
 				size_t in_bytes = in_left;
 				size_t out_bytes = TINFL_LZ_DICT_SIZE - window_pos;
 
-				tinfl_status status =
-					tinfl_decompress(inflator, in, &in_bytes, window, window + window_pos, &out_bytes,
-									 (!last_chunk ? TINFL_FLAG_HAS_MORE_INPUT : 0) | TINFL_FLAG_PARSE_ZLIB_HEADER);
+				tinfl_status status = tinfl_decompress(inflator, in, &in_bytes, window, window + window_pos, &out_bytes, (!last_chunk ? TINFL_FLAG_HAS_MORE_INPUT : 0) | TINFL_FLAG_PARSE_ZLIB_HEADER);
 
 				in += in_bytes;
 				in_left -= in_bytes;

@@ -33,12 +33,12 @@ typedef enum {
 // once.
 typedef struct {
 	char ssid[WIFI_SSID_MAX];
-	int signal;	 // dBm as reported by the scan, 0 when unknown
-	int bars;	 // 0..3, what the status bar and the row draw
+	int signal;	  // dBm as reported by the scan, 0 when unknown
+	int bars;	  // 0..3, what the status bar and the row draw
 	bool secured; // needs a passphrase
-	bool saved;	 // wpa_supplicant already has it
+	bool saved;	  // wpa_supplicant already has it
 	bool current; // the one currently joined
-	int id;		 // wpa_supplicant network id, -1 when not saved
+	int id;		  // wpa_supplicant network id, -1 when not saved
 } wifi_network_t;
 
 typedef struct {

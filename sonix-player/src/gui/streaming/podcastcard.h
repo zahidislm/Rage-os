@@ -28,14 +28,14 @@
 #define PODCASTCARD_SLOT_LISTENING 104 // four, for the episodes being listened to
 
 typedef struct {
-	char name[256];		// the folder's name; "" for the files straight in Podcast
-	char folder[600];	// absolute
-	char first[600];	// one of its episodes: the file the cover is looked up from
+	char name[256];	  // the folder's name; "" for the files straight in Podcast
+	char folder[600]; // absolute
+	char first[600];  // one of its episodes: the file the cover is looked up from
 	int episodes;
-	int unheard;		// not heard to the end
-	bool fresh;			// one or more never started
-	bool downloaded;	// holds episodes Sonix downloaded (a .tags beside them)
-	long long feed_id;	// the catalogue's podcast those downloads belong to; 0 when none
+	int unheard;	   // not heard to the end
+	bool fresh;		   // one or more never started
+	bool downloaded;   // holds episodes Sonix downloaded (a .tags beside them)
+	long long feed_id; // the catalogue's podcast those downloads belong to; 0 when none
 } podcastcard_show_t;
 
 void podcastcard_init(gui_config_t *cfg);

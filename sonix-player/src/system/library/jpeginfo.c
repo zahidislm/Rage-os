@@ -21,9 +21,7 @@ static bool is_frame_marker(unsigned char m) {
 	return m >= 0xC0 && m <= 0xCF;
 }
 
-static bool is_progressive_marker(unsigned char m) {
-	return m == 0xC2 || m == 0xC6 || m == 0xCA || m == 0xCE;
-}
+static bool is_progressive_marker(unsigned char m) { return m == 0xC2 || m == 0xC6 || m == 0xCA || m == 0xCE; }
 
 bool jpeg_info_parse(const unsigned char *data, size_t size, jpeg_info_t *out) {
 	if (!data || !out) {

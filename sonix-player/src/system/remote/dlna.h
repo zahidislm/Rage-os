@@ -72,8 +72,8 @@ bool dlna_running(void);
 const char *dlna_name(void);
 
 typedef struct {
-	bool connected;	   // a controller has sent something
-	bool fetching;	   // the track is downloading
+	bool connected; // a controller has sent something
+	bool fetching;	// the track is downloading
 	char title[DLNA_TEXT_MAX];
 	char artist[DLNA_TEXT_MAX];
 	char album[DLNA_TEXT_MAX];
@@ -97,7 +97,7 @@ unsigned dlna_serial(void);
 
 typedef enum {
 	DLNA_CMD_NONE = 0,
-	DLNA_CMD_PLAY,	 // `path` is ready to play, from `position`
+	DLNA_CMD_PLAY, // `path` is ready to play, from `position`
 	DLNA_CMD_PAUSE,
 	DLNA_CMD_RESUME,
 	DLNA_CMD_STOP,

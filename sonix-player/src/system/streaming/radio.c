@@ -3,11 +3,11 @@
 
 #include <errno.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <stdint.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -369,22 +369,8 @@ static const struct {
 	const char code[3];
 	const char *name;
 } COUNTRY_NAMES[] = {
-	{"AE", "United Arab Emirates"}, {"BN", "Brunei"},		  {"BO", "Bolivia"},
-	{"BQ", "Caribbean Netherlands"}, {"BS", "Bahamas"},		  {"CD", "DR Congo"},
-	{"CF", "Central African Republic"}, {"CG", "Congo"},	  {"CV", "Cape Verde"},
-	{"CZ", "Czechia"},				{"DO", "Dominican Republic"}, {"FK", "Falkland Islands"},
-	{"FM", "Micronesia"},			{"FO", "Faroe Islands"},  {"GB", "United Kingdom"},
-	{"GM", "Gambia"},				{"HK", "Hong Kong"},	  {"IR", "Iran"},
-	{"KM", "Comoros"},				{"KP", "North Korea"},	  {"KR", "South Korea"},
-	{"KY", "Cayman Islands"},		{"LA", "Laos"},			  {"MD", "Moldova"},
-	{"MF", "Saint Martin"},			{"MH", "Marshall Islands"}, {"MK", "North Macedonia"},
-	{"MO", "Macao"},				{"MV", "Maldives"},		  {"NE", "Niger"},
-	{"NL", "Netherlands"},			{"PH", "Philippines"},	  {"PS", "Palestine"},
-	{"RU", "Russia"},				{"SD", "Sudan"},		  {"SY", "Syria"},
-	{"SZ", "Eswatini"},				{"TC", "Turks and Caicos Islands"}, {"TL", "Timor-Leste"},
-	{"TW", "Taiwan"},				{"TZ", "Tanzania"},		  {"US", "United States"},
-	{"VA", "Vatican City"},			{"VE", "Venezuela"},	  {"VG", "British Virgin Islands"},
-	{"VI", "US Virgin Islands"},	{"VN", "Vietnam"},
+	{"AE", "United Arab Emirates"}, {"BN", "Brunei"},		{"BO", "Bolivia"},	 {"BQ", "Caribbean Netherlands"},  {"BS", "Bahamas"},			{"CD", "DR Congo"}, {"CF", "Central African Republic"}, {"CG", "Congo"}, {"CV", "Cape Verde"}, {"CZ", "Czechia"}, {"DO", "Dominican Republic"}, {"FK", "Falkland Islands"}, {"FM", "Micronesia"}, {"FO", "Faroe Islands"}, {"GB", "United Kingdom"}, {"GM", "Gambia"}, {"HK", "Hong Kong"}, {"IR", "Iran"}, {"KM", "Comoros"}, {"KP", "North Korea"}, {"KR", "South Korea"}, {"KY", "Cayman Islands"}, {"LA", "Laos"}, {"MD", "Moldova"}, {"MF", "Saint Martin"}, {"MH", "Marshall Islands"}, {"MK", "North Macedonia"}, {"MO", "Macao"}, {"MV", "Maldives"}, {"NE", "Niger"}, {"NL", "Netherlands"}, {"PH", "Philippines"}, {"PS", "Palestine"}, {"RU", "Russia"}, {"SD", "Sudan"}, {"SY", "Syria"}, {"SZ", "Eswatini"}, {"TC", "Turks and Caicos Islands"}, {"TL", "Timor-Leste"}, {"TW", "Taiwan"}, {"TZ", "Tanzania"},
+	{"US", "United States"},		{"VA", "Vatican City"}, {"VE", "Venezuela"}, {"VG", "British Virgin Islands"}, {"VI", "US Virgin Islands"}, {"VN", "Vietnam"},
 };
 
 static void country_label(const char *name, const char *code, char *out, size_t size) {
@@ -618,9 +604,7 @@ static void run_search_job(const char *text, int offset) {
 
 	char *body = api_get(path);
 	if (!body) {
-		snprintf(path, sizeof(path),
-				 "/json/stations/byname/%s?order=clickcount&reverse=true&limit=%d&offset=%d",
-				 encoded, RADIO_PAGE_SIZE, offset);
+		snprintf(path, sizeof(path), "/json/stations/byname/%s?order=clickcount&reverse=true&limit=%d&offset=%d", encoded, RADIO_PAGE_SIZE, offset);
 		body = api_get(path);
 	}
 	publish_stations(body);
@@ -661,9 +645,7 @@ static void run_stations_job(radio_browse_t browse, const char *value, int offse
 		} else if (browse == RADIO_BROWSE_GENRES) {
 			simple = "bytagexact";
 		}
-		snprintf(path, sizeof(path),
-				 "/json/stations/%s/%s?order=clickcount&reverse=true&limit=%d&offset=%d",
-				 simple, encoded, RADIO_PAGE_SIZE, offset);
+		snprintf(path, sizeof(path), "/json/stations/%s/%s?order=clickcount&reverse=true&limit=%d&offset=%d", simple, encoded, RADIO_PAGE_SIZE, offset);
 		fprintf(stderr, "radio: the search endpoint did not answer; trying /%s\n", simple);
 		body = api_get(path);
 	}
@@ -713,13 +695,9 @@ static void queue_job(job_kind_t kind, radio_browse_t browse, const char *value,
 
 void radio_request_terms(radio_browse_t kind) { queue_job(JOB_TERMS, kind, NULL, 0); }
 
-void radio_request_stations(radio_browse_t kind, const char *value, int offset) {
-	queue_job(JOB_STATIONS, kind, value, offset);
-}
+void radio_request_stations(radio_browse_t kind, const char *value, int offset) { queue_job(JOB_STATIONS, kind, value, offset); }
 
-void radio_request_search(const char *text, int offset) {
-	queue_job(JOB_SEARCH, RADIO_BROWSE_LANGUAGES, text, offset);
-}
+void radio_request_search(const char *text, int offset) { queue_job(JOB_SEARCH, RADIO_BROWSE_LANGUAGES, text, offset); }
 
 radio_job_t radio_job_state(void) {
 	pthread_mutex_lock(&job_lock);
@@ -975,9 +953,7 @@ static bool store_get(const char *table, const char *order, int index, radio_sta
 	}
 
 	char sql[256];
-	snprintf(sql, sizeof(sql),
-			 "SELECT uuid,name,url,favicon,codec,bitrate,country,tags FROM %s ORDER BY %s LIMIT 1 OFFSET %d",
-			 table, order, index);
+	snprintf(sql, sizeof(sql), "SELECT uuid,name,url,favicon,codec,bitrate,country,tags FROM %s ORDER BY %s LIMIT 1 OFFSET %d", table, order, index);
 
 	sqlite3_stmt *stmt = NULL;
 	if (sqlite3_prepare_v2(store, sql, -1, &stmt, NULL) != SQLITE_OK) {
@@ -1031,8 +1007,7 @@ bool radio_fav_contains(const char *uuid) {
 	pthread_mutex_lock(&store_lock);
 	bool found = false;
 	sqlite3_stmt *stmt = NULL;
-	if (store && sqlite3_prepare_v2(store, "SELECT 1 FROM FAVOURITES WHERE uuid=?", -1, &stmt, NULL) ==
-					 SQLITE_OK) {
+	if (store && sqlite3_prepare_v2(store, "SELECT 1 FROM FAVOURITES WHERE uuid=?", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, uuid, -1, SQLITE_TRANSIENT);
 		found = sqlite3_step(stmt) == SQLITE_ROW;
 		sqlite3_finalize(stmt);
@@ -1054,8 +1029,7 @@ void radio_fav_remove(const char *uuid) {
 
 	pthread_mutex_lock(&store_lock);
 	sqlite3_stmt *stmt = NULL;
-	if (store && sqlite3_prepare_v2(store, "DELETE FROM FAVOURITES WHERE uuid=?", -1, &stmt, NULL) ==
-					 SQLITE_OK) {
+	if (store && sqlite3_prepare_v2(store, "DELETE FROM FAVOURITES WHERE uuid=?", -1, &stmt, NULL) == SQLITE_OK) {
 		sqlite3_bind_text(stmt, 1, uuid, -1, SQLITE_TRANSIENT);
 		sqlite3_step(stmt);
 		sqlite3_finalize(stmt);
@@ -1215,8 +1189,7 @@ void radio_custom_reload(void) {
 
 	// Only the lines somebody meant as a station and got wrong are counted:
 	// blanks and comments are how the file is meant to be written.
-	fprintf(stderr, "radio: %s -- %d stations, %d headings, %d unreadable lines\n", path, custom_count, headings,
-			bad);
+	fprintf(stderr, "radio: %s -- %d stations, %d headings, %d unreadable lines\n", path, custom_count, headings, bad);
 	pthread_mutex_unlock(&custom_lock);
 }
 
@@ -1462,11 +1435,11 @@ static bool content_type_is_playlist(const char *ct) {
 	if (!ct || !ct[0]) {
 		return false;
 	}
-	return strcasestr(ct, "mpegurl") != NULL	   // audio/x-mpegurl, .m3u
-		   || strcasestr(ct, "scpls") != NULL	   // audio/x-scpls, .pls
-		   || strcasestr(ct, "pls") != NULL		   // audio/pls
-		   || strcasestr(ct, "xspf") != NULL	   //
-		   || strcasestr(ct, "ms-asf") != NULL;	   // video/x-ms-asf, .asx
+	return strcasestr(ct, "mpegurl") != NULL	// audio/x-mpegurl, .m3u
+		   || strcasestr(ct, "scpls") != NULL	// audio/x-scpls, .pls
+		   || strcasestr(ct, "pls") != NULL		// audio/pls
+		   || strcasestr(ct, "xspf") != NULL	//
+		   || strcasestr(ct, "ms-asf") != NULL; // video/x-ms-asf, .asx
 }
 
 // Pulls the first playable address out of playlist text. Handles the two
@@ -1502,8 +1475,7 @@ static bool playlist_first_url(const char *text, char *out, size_t out_size) {
 			// line, so find it rather than special-case the formats.
 			const char *http = NULL;
 			for (size_t i = 0; i + 7 <= len; i++) {
-				if (strncasecmp(begin + i, "http://", 7) == 0 ||
-					(i + 8 <= len && strncasecmp(begin + i, "https://", 8) == 0)) {
+				if (strncasecmp(begin + i, "http://", 7) == 0 || (i + 8 <= len && strncasecmp(begin + i, "https://", 8) == 0)) {
 					http = begin + i;
 					len -= i;
 					break;
@@ -1513,8 +1485,7 @@ static bool playlist_first_url(const char *text, char *out, size_t out_size) {
 				// An XML attribute would leave a closing quote or bracket on
 				// the end; cut at the first character no URL contains.
 				size_t take = 0;
-				while (take < len && http[take] != '"' && http[take] != '\'' && http[take] != '<' &&
-					   http[take] != '>' && http[take] != ' ') {
+				while (take < len && http[take] != '"' && http[take] != '\'' && http[take] != '<' && http[take] != '>' && http[take] != ' ') {
 					take++;
 				}
 				if (take > 0 && take < out_size) {
@@ -1721,7 +1692,7 @@ typedef struct {
 	long long taken;
 
 	bool ended; // the source has nothing more to give
-	bool stop;  // the decode loop is finished with it
+	bool stop;	// the decode loop is finished with it
 
 	// Exactly one of the two: a plain connection, or a list of segments.
 	http_stream_t *stream;
@@ -1788,8 +1759,7 @@ static void *radio_buffer_main(void *arg) {
 		// has already passed.
 		int to_end = b->capacity - tail;
 		int want = room < to_end ? room : to_end;
-		int got = b->stream ? http_stream_read(b->stream, b->data + tail, want)
-							: hls_read(b->hls, b->data + tail, want);
+		int got = b->stream ? http_stream_read(b->stream, b->data + tail, want) : hls_read(b->hls, b->data + tail, want);
 
 		pthread_mutex_lock(&b->lock);
 		if (got > 0) {
@@ -1948,9 +1918,7 @@ static void radio_buffer_prefill(radio_buffer_t *b, unsigned mine, int bytes, in
 	printf("radio: %d KB buffered before the first frame\n", level / 1024);
 }
 
-static bool is_png(const unsigned char *b, size_t len) {
-	return len >= 8 && b[0] == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
-}
+static bool is_png(const unsigned char *b, size_t len) { return len >= 8 && b[0] == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G'; }
 
 // The biggest picture inside a Windows icon that is a PNG, which is how icons
 // of any size have been made for years; the older bitmap kind is not drawn.
@@ -2084,8 +2052,7 @@ typedef struct {
 // The write is blocking, and that is the point: it is what paces the decode
 // loop to real time. The stream is pulled in ahead of it by the filling thread,
 // which is why a pause on the network no longer stops the loop here.
-static bool radio_push_pcm(radio_out_t *out, short *pcm, short *stereo, int frames, int rate, int channels,
-						   int bitrate_kbps, const char *codec_name) {
+static bool radio_push_pcm(radio_out_t *out, short *pcm, short *stereo, int frames, int rate, int channels, int bitrate_kbps, const char *codec_name) {
 	if (frames <= 0 || rate <= 0 || channels <= 0) {
 		return true;
 	}
@@ -2278,8 +2245,7 @@ static radio_codec_t codec_from_content_type(const char *ct) {
 static int radio_skip_id3(const drmp3_uint8 *data, int len) {
 	int off = 0;
 	while (off + 10 <= len && data[off] == 'I' && data[off + 1] == 'D' && data[off + 2] == '3') {
-		int size = ((data[off + 6] & 0x7F) << 21) | ((data[off + 7] & 0x7F) << 14) | ((data[off + 8] & 0x7F) << 7) |
-				   (data[off + 9] & 0x7F);
+		int size = ((data[off + 6] & 0x7F) << 21) | ((data[off + 7] & 0x7F) << 14) | ((data[off + 8] & 0x7F) << 7) | (data[off + 9] & 0x7F);
 		int step = 10 + size;
 		if (step <= 0 || off + step > len) {
 			break;
@@ -2408,8 +2374,7 @@ static bool play_hls(const char *url, unsigned mine) {
 	hls_t *h = hls_open(url, why, sizeof(why));
 	if (!h) {
 		pthread_mutex_lock(&now_lock);
-		snprintf(now_state.error, sizeof(now_state.error), "%.*s", (int)sizeof(now_state.error) - 1,
-				 why[0] ? why : tr("radio_unreadable"));
+		snprintf(now_state.error, sizeof(now_state.error), "%.*s", (int)sizeof(now_state.error) - 1, why[0] ? why : tr("radio_unreadable"));
 		now_state.playing = false;
 		now_state.connecting = false;
 		now_touch();
@@ -2444,8 +2409,7 @@ static bool play_hls(const char *url, unsigned mine) {
 		aac = aacdec_open_adts();
 		if (!aac) {
 			pthread_mutex_lock(&now_lock);
-			snprintf(now_state.error, sizeof(now_state.error), "%s",
-					 tr("radio_aac_unsupported"));
+			snprintf(now_state.error, sizeof(now_state.error), "%s", tr("radio_aac_unsupported"));
 			now_state.playing = false;
 			now_state.connecting = false;
 			now_touch();
@@ -2526,8 +2490,7 @@ static bool play_hls(const char *url, unsigned mine) {
 		}
 		ever_decoded = true;
 
-		if (!radio_push_pcm(&out, pcm, stereo, frames, rate, channels, 0,
-							codec == HLS_CODEC_AAC ? "AAC" : "MP3")) {
+		if (!radio_push_pcm(&out, pcm, stereo, frames, rate, channels, 0, codec == HLS_CODEC_AAC ? "AAC" : "MP3")) {
 			clean = true;
 			break;
 		}
@@ -2675,8 +2638,7 @@ done_flac:
 
 // Decodes one connection's worth of stream. Returns true if it ended cleanly
 // or was stopped, false if it broke and is worth reconnecting.
-static bool play_one_connection(const char *url, unsigned mine, char *redirect, size_t redirect_size,
-								bool *redirect_hls) {
+static bool play_one_connection(const char *url, unsigned mine, char *redirect, size_t redirect_size, bool *redirect_hls) {
 	redirect[0] = '\0';
 
 	http_stream_t stream;
@@ -2699,8 +2661,7 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 
 	// On stderr rather than stdout, which is buffered when the player's output
 	// is redirected to a file.
-	fprintf(stderr, "radio: connected (%s%s)\n", stream.content_type[0] ? stream.content_type : "?",
-			stream.icy_metaint ? ", icy metadata" : "");
+	fprintf(stderr, "radio: connected (%s%s)\n", stream.content_type[0] ? stream.content_type : "?", stream.icy_metaint ? ", icy metadata" : "");
 
 	// The address looked like a stream but the server is handing out a
 	// playlist. Read the little of it there is, take the address out and tell
@@ -2746,8 +2707,7 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 			snprintf(redirect, redirect_size, "%s", next);
 		} else {
 			pthread_mutex_lock(&now_lock);
-			snprintf(now_state.error, sizeof(now_state.error), "%s",
-					 tr("radio_playlist_empty"));
+			snprintf(now_state.error, sizeof(now_state.error), "%s", tr("radio_playlist_empty"));
 			now_touch();
 			pthread_mutex_unlock(&now_lock);
 		}
@@ -2795,16 +2755,12 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 		// RADIO_SILENCE_TIMEOUT seconds. Stop and say so rather than reconnect,
 		// which would only repeat it.
 		if (!ever_decoded && difftime(time(NULL), opened_at) >= RADIO_SILENCE_TIMEOUT) {
-			fprintf(stderr, "radio: %d s connected with no decodable audio (%s)\n", RADIO_SILENCE_TIMEOUT,
-					stream.content_type[0] ? stream.content_type : "no content-type");
+			fprintf(stderr, "radio: %d s connected with no decodable audio (%s)\n", RADIO_SILENCE_TIMEOUT, stream.content_type[0] ? stream.content_type : "no content-type");
 			pthread_mutex_lock(&now_lock);
 			if (stream.content_type[0] && strcasestr(stream.content_type, "mpeg") == NULL) {
-				snprintf(now_state.error, sizeof(now_state.error),
-						 tr("radio_format_unsupported"),
-						 stream.content_type);
+				snprintf(now_state.error, sizeof(now_state.error), tr("radio_format_unsupported"), stream.content_type);
 			} else {
-				snprintf(now_state.error, sizeof(now_state.error), "%s",
-						 tr("radio_not_mp3"));
+				snprintf(now_state.error, sizeof(now_state.error), "%s", tr("radio_not_mp3"));
 			}
 			now_state.playing = false;
 			now_state.connecting = false;
@@ -2895,8 +2851,7 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 			int frames = aacdec_pull(aac, pcm, RADIO_PCM_CAPACITY);
 			if (frames > 0) {
 				ever_decoded = true;
-				if (!radio_push_pcm(&out, pcm, stereo, frames, aacdec_sample_rate(aac), aacdec_channels(aac), 0,
-									"AAC")) {
+				if (!radio_push_pcm(&out, pcm, stereo, frames, aacdec_sample_rate(aac), aacdec_channels(aac), 0, "AAC")) {
 					clean = true; // no point reconnecting: the DAC said no
 					goto done;
 				}
@@ -2925,8 +2880,7 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 				}
 				ever_decoded = true;
 
-				if (!radio_push_pcm(&out, pcm, stereo, frames, info.sample_rate, info.channels, info.bitrate_kbps,
-									"MP3")) {
+				if (!radio_push_pcm(&out, pcm, stereo, frames, info.sample_rate, info.channels, info.bitrate_kbps, "MP3")) {
 					clean = true; // no point reconnecting: the DAC said no
 					goto done;
 				}
@@ -2950,8 +2904,7 @@ static bool play_one_connection(const char *url, unsigned mine, char *redirect, 
 			// reason.
 			fprintf(stderr, "radio: this stream is neither MP3, AAC nor FLAC\n");
 			pthread_mutex_lock(&now_lock);
-			snprintf(now_state.error, sizeof(now_state.error), "%s",
-					 tr("radio_format_unsupported_generic"));
+			snprintf(now_state.error, sizeof(now_state.error), "%s", tr("radio_format_unsupported_generic"));
 			now_touch();
 			pthread_mutex_unlock(&now_lock);
 			clean = true;

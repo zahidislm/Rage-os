@@ -93,12 +93,7 @@ bool aacdec_available(void) {
 		return false;
 	}
 
-	load_ok = bind_symbol((void **)&api.open, "aacDecoder_Open") && bind_symbol((void **)&api.close, "aacDecoder_Close") &&
-			  bind_symbol((void **)&api.config_raw, "aacDecoder_ConfigRaw") &&
-			  bind_symbol((void **)&api.fill, "aacDecoder_Fill") &&
-			  bind_symbol((void **)&api.decode, "aacDecoder_DecodeFrame") &&
-			  bind_symbol((void **)&api.set_param, "aacDecoder_SetParam") &&
-			  bind_symbol((void **)&api.stream_info, "aacDecoder_GetStreamInfo");
+	load_ok = bind_symbol((void **)&api.open, "aacDecoder_Open") && bind_symbol((void **)&api.close, "aacDecoder_Close") && bind_symbol((void **)&api.config_raw, "aacDecoder_ConfigRaw") && bind_symbol((void **)&api.fill, "aacDecoder_Fill") && bind_symbol((void **)&api.decode, "aacDecoder_DecodeFrame") && bind_symbol((void **)&api.set_param, "aacDecoder_SetParam") && bind_symbol((void **)&api.stream_info, "aacDecoder_GetStreamInfo");
 
 	if (!load_ok) {
 		dlclose(lib_handle);

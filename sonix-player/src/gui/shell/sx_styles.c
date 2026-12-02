@@ -218,12 +218,10 @@ void sx_set_recolor(lv_obj_t *img, lv_color_t color) {
 		return;
 	}
 	lv_style_value_t v;
-	if (lv_obj_get_local_style_prop(img, LV_STYLE_IMAGE_RECOLOR, &v, 0) != LV_STYLE_RES_FOUND ||
-		!lv_color_eq(v.color, color)) {
+	if (lv_obj_get_local_style_prop(img, LV_STYLE_IMAGE_RECOLOR, &v, 0) != LV_STYLE_RES_FOUND || !lv_color_eq(v.color, color)) {
 		lv_obj_set_style_image_recolor(img, color, 0);
 	}
-	if (lv_obj_get_local_style_prop(img, LV_STYLE_IMAGE_RECOLOR_OPA, &v, 0) != LV_STYLE_RES_FOUND ||
-		v.num != LV_OPA_COVER) {
+	if (lv_obj_get_local_style_prop(img, LV_STYLE_IMAGE_RECOLOR_OPA, &v, 0) != LV_STYLE_RES_FOUND || v.num != LV_OPA_COVER) {
 		lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 	}
 }

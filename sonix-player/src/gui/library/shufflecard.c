@@ -43,8 +43,7 @@ static void counts_refresh(void) {
 	bool open = library_is_open();
 	unsigned tracks_rev = library_revision(LIBRARY_LIST_TRACKS);
 	unsigned albums_rev = library_revision(LIBRARY_LIST_ALBUMS);
-	if (tracks_n >= 0 && open == counted_open && tracks_rev == counted_tracks_rev &&
-		albums_rev == counted_albums_rev) {
+	if (tracks_n >= 0 && open == counted_open && tracks_rev == counted_tracks_rev && albums_rev == counted_albums_rev) {
 		return;
 	}
 	counted_open = open;
@@ -55,8 +54,7 @@ static void counts_refresh(void) {
 	if (tracks_n > 0) {
 		// One handle over the albums' row ids: four bytes a record, let go of
 		// at once.
-		library_index_t *ix =
-			library_index_open(LIBRARY_LIST_ALBUMS, LIBRARY_FILTER_NONE, NULL, LIBRARY_ORDER_DEFAULT, false);
+		library_index_t *ix = library_index_open(LIBRARY_LIST_ALBUMS, LIBRARY_FILTER_NONE, NULL, LIBRARY_ORDER_DEFAULT, false);
 		albums_n = ix ? library_index_count(ix) : 0;
 		library_index_close(ix);
 	}

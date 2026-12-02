@@ -4,15 +4,15 @@
 
 #include "lvgl/lvgl.h"
 
-#include "src/gui/nowplaying/coverflow.h"
 #include "src/gui/fonts/fonts.h"
+#include "src/gui/nowplaying/coverflow.h"
 #include "src/gui/nowplaying/player.h"
+#include "src/gui/shell/icons.h"
 #include "src/gui/shell/settingsrow.h"
-#include "src/gui/shell/sx_card.h"
 #include "src/gui/shell/switcher.h"
+#include "src/gui/shell/sx_card.h"
 #include "src/gui/shell/sx_styles.h"
 #include "src/gui/shell/sx_tokens.h"
-#include "src/gui/shell/icons.h"
 #include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/usb.h"
@@ -161,8 +161,7 @@ static void add_tile(lv_obj_t *grid, const grid_entry_t *entry, int width, int h
 	}
 }
 
-void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns,
-						  int rows, bool clear_corner_buttons) {
+void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns, int rows, bool clear_corner_buttons) {
 	if (!grid) {
 		return;
 	}
@@ -180,8 +179,7 @@ void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t 
 	refresh_subtitles(grid);
 }
 
-lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns,
-						 int rows, bool clear_corner_buttons) {
+lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns, int rows, bool clear_corner_buttons) {
 	lv_obj_add_style(screen, &theme_style_screen, 0);
 
 	int top = clear_corner_buttons ? settingsrow_content_top(cfg) : cfg->top_bar_height;
@@ -287,8 +285,7 @@ typedef struct {
 // How often a panel saying "no card" looks for the card again.
 #define CARD_CHECK_MS 1000
 
-lv_obj_t *gridpage_empty_panel(lv_obj_t *screen, gui_config_t *cfg, const lv_image_dsc_t *icon, const char *text,
-							   lv_event_cb_t scan_cb) {
+lv_obj_t *gridpage_empty_panel(lv_obj_t *screen, gui_config_t *cfg, const lv_image_dsc_t *icon, const char *text, lv_event_cb_t scan_cb) {
 	int top = settingsrow_content_top(cfg);
 
 	lv_obj_t *panel = lv_obj_create(screen);

@@ -42,8 +42,7 @@ unsigned btrate_follow(unsigned track_rate, bool dsd, const unsigned *rates, int
 	return 0;
 }
 
-unsigned btrate_wanted(bt_rate_mode_t mode, const char *codec, unsigned track_rate, bool dsd, const unsigned *rates,
-					   int count) {
+unsigned btrate_wanted(bt_rate_mode_t mode, const char *codec, unsigned track_rate, bool dsd, const unsigned *rates, int count) {
 	switch (mode) {
 	case BT_RATE_FOLLOW:
 		return btrate_follow(track_rate, dsd, rates, count);

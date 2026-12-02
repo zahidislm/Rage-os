@@ -51,7 +51,7 @@ typedef struct {
 	bool has_stream;
 	bool alac; // an MP4 whose audio is Apple Lossless
 	int sample_rate;
-	int bits_per_sample; // 0 for a lossy stream, which has no depth of its own
+	int bits_per_sample;  // 0 for a lossy stream, which has no depth of its own
 	uint32_t duration_ms; // 0 when the header does not say
 } song_metadata_t;
 

@@ -130,9 +130,7 @@ const char *podcastcache_dir(void);
 // episodes at once, and sixty downloads on the thread that has to start
 // playback do not fit. Other episodes' covers are fetched when their turn comes
 // (ensure_cover, from the loader).
-void podcastcache_write_sidecars(long long episode_id, const char *mime, const char *title, const char *feed_title,
-								 long long feed_id, const char *feed_author, const char *feed_image,
-								 const char *cover_url, bool fetch_cover_now);
+void podcastcache_write_sidecars(long long episode_id, const char *mime, const char *title, const char *feed_title, long long feed_id, const char *feed_author, const char *feed_image, const char *cover_url, bool fetch_cover_now);
 
 // The episode cover, fetched when the episode's turn comes: if the jpg beside
 // the file is not there yet, it is downloaded now from the tags' cover_url (or

@@ -114,7 +114,8 @@ static float next_starting_hue(void) {
 		// Leave a gap around the last opening colour so a new palette is
 		// apparent even when the next random sample would be very close.
 		starting_hue += .125f + .75f * sample;
-		if (starting_hue >= 1) starting_hue -= 1;
+		if (starting_hue >= 1)
+			starting_hue -= 1;
 	}
 	return starting_hue;
 }
@@ -186,22 +187,25 @@ static void advance_motion(float elapsed) {
 	shape_phase += (.0032f + .0013f * mid) * step;
 	tunnel_travel += (.017f + .009f * bass + .008f * pulse) * step;
 	hue += elapsed / 48000.0f;
-	if (phase >= 1) phase -= 1;
-	if (drift >= 1) drift -= 1;
-	if (twist >= 1) twist -= 1;
-	if (shape_phase >= 1) shape_phase -= 1;
-	if (hue >= 1) hue -= 1;
-	if (tunnel_travel >= 1) tunnel_travel -= 1;
+	if (phase >= 1)
+		phase -= 1;
+	if (drift >= 1)
+		drift -= 1;
+	if (twist >= 1)
+		twist -= 1;
+	if (shape_phase >= 1)
+		shape_phase -= 1;
+	if (hue >= 1)
+		hue -= 1;
+	if (tunnel_travel >= 1)
+		tunnel_travel -= 1;
 }
 
-static unsigned rgb565(unsigned r, unsigned g, unsigned b) {
-	return (r << 11) | (g << 5) | b;
-}
+static unsigned rgb565(unsigned r, unsigned g, unsigned b) { return (r << 11) | (g << 5) | b; }
 
 static uint16_t filament_color(float tone, float saturation, float level) {
 	tone -= floorf(tone);
-	lv_color_t rgb = lv_color_hsv_to_rgb((uint16_t)(tone * 360), (uint8_t)(saturation * 100),
-										 (uint8_t)(level * 100));
+	lv_color_t rgb = lv_color_hsv_to_rgb((uint16_t)(tone * 360), (uint8_t)(saturation * 100), (uint8_t)(level * 100));
 	return lv_color_to_u16(rgb);
 }
 
@@ -220,8 +224,7 @@ static void point(int x, int y, uint16_t ink) {
 }
 
 static void line(int x, int y, int end_x, int end_y, uint16_t ink) {
-	if ((x < 0 && end_x < 0) || (x >= width && end_x >= width) ||
-		(y < 0 && end_y < 0) || (y >= height && end_y >= height)) {
+	if ((x < 0 && end_x < 0) || (x >= width && end_x >= width) || (y < 0 && end_y < 0) || (y >= height && end_y >= height)) {
 		return;
 	}
 	int dx = abs(end_x - x), dy = -abs(end_y - y);
@@ -247,9 +250,7 @@ typedef struct {
 } subpixel_point_t;
 
 static void point_coverage(bool steep, int axis, int across, uint16_t ink, unsigned coverage) {
-	unsigned color = rgb565(((ink >> 11) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS,
-							(((ink >> 5) & 63) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS,
-							((ink & 31) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS);
+	unsigned color = rgb565(((ink >> 11) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS, (((ink >> 5) & 63) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS, ((ink & 31) * coverage + SUBPIXEL / 2) >> SUBPIXEL_BITS);
 	if (color) {
 		point(steep ? across : axis, steep ? axis : across, (uint16_t)color);
 	}
@@ -264,8 +265,7 @@ static void line_aa(subpixel_point_t start, subpixel_point_t end, uint16_t ink) 
 	int u = steep ? start.x : start.y, v = steep ? end.x : end.y;
 	int limit = steep ? height : width;
 	int across_limit = steep ? width : height;
-	if (!ink || a == b || (u <= -SUBPIXEL && v <= -SUBPIXEL) ||
-		(u >= across_limit * SUBPIXEL && v >= across_limit * SUBPIXEL)) {
+	if (!ink || a == b || (u <= -SUBPIXEL && v <= -SUBPIXEL) || (u >= across_limit * SUBPIXEL && v >= across_limit * SUBPIXEL)) {
 		return;
 	}
 	if (a > b) {
@@ -281,8 +281,10 @@ static void line_aa(subpixel_point_t start, subpixel_point_t end, uint16_t ink) 
 	if (last < 0 || first >= limit) {
 		return;
 	}
-	if (first < 0) first = 0;
-	if (last >= limit) last = limit - 1;
+	if (first < 0)
+		first = 0;
+	if (last >= limit)
+		last = limit - 1;
 
 	int slope = (v - u) * SUBPIXEL / (b - a);
 	int minor = u * SUBPIXEL + slope * (first * SUBPIXEL - a);
@@ -290,8 +292,10 @@ static void line_aa(subpixel_point_t start, subpixel_point_t end, uint16_t ink) 
 		int center = i * SUBPIXEL;
 		int left = center - SUBPIXEL / 2;
 		int right = center + SUBPIXEL / 2;
-		if (left < a) left = a;
-		if (right > b) right = b;
+		if (left < a)
+			left = a;
+		if (right > b)
+			right = b;
 		unsigned weight = (unsigned)(right - left);
 		int sample = (minor + slope * ((right + left) / 2 - center)) >> SUBPIXEL_BITS;
 		int cross = sample >> SUBPIXEL_BITS;
@@ -444,19 +448,16 @@ static void draw_ribbons(bool soft) {
 				float angular = t * zigzag_depth * zigzag(t * teeth + tooth_phase, peak, rise, fall);
 				detail += zigzag_mix * (angular - detail);
 			}
-			float angle = base + bend[i] * (.72f + .52f * lean) +
-						  fold * .17f * t * flare[i] + detail;
+			float angle = base + bend[i] * (.72f + .52f * lean) + fold * .17f * t * flare[i] + detail;
 			subpixel_point_t p = polar_point(distance, angle);
 			if (soft) {
 				float spread = .5f + .5f * wave(lane * 2 + drift + t * .87f);
 				int radius = 2 + (int)(flare[i] * (4 + 9 * spread + 6 * bass + 3 * pulse));
-				glow_segment(previous.x >> SUBPIXEL_BITS, previous.y >> SUBPIXEL_BITS,
-							 p.x >> SUBPIXEL_BITS, p.y >> SUBPIXEL_BITS, radius, halo);
+				glow_segment(previous.x >> SUBPIXEL_BITS, previous.y >> SUBPIXEL_BITS, p.x >> SUBPIXEL_BITS, p.y >> SUBPIXEL_BITS, radius, halo);
 			} else if (sharp_antialias.enabled) {
 				line_aa(previous, p, core);
 			} else {
-				line(previous.x >> SUBPIXEL_BITS, previous.y >> SUBPIXEL_BITS,
-					 p.x >> SUBPIXEL_BITS, p.y >> SUBPIXEL_BITS, core);
+				line(previous.x >> SUBPIXEL_BITS, previous.y >> SUBPIXEL_BITS, p.x >> SUBPIXEL_BITS, p.y >> SUBPIXEL_BITS, core);
 			}
 			previous = p;
 		}
@@ -492,8 +493,7 @@ static void draw_sparks(float step) {
 		subpixel_point_t end = polar_point(spark->distance, spark->angle);
 		float intensity = spark->glow * fminf(spark->age * .33f, 1.0f);
 		uint16_t ink = filament_color(hue + .18f + .15f * spark->angle, .60f, intensity);
-		line(start.x >> SUBPIXEL_BITS, start.y >> SUBPIXEL_BITS,
-			 end.x >> SUBPIXEL_BITS, end.y >> SUBPIXEL_BITS, ink);
+		line(start.x >> SUBPIXEL_BITS, start.y >> SUBPIXEL_BITS, end.x >> SUBPIXEL_BITS, end.y >> SUBPIXEL_BITS, ink);
 		spark->glow *= 1.0f / (1.0f + .075f * step);
 	}
 }
@@ -633,10 +633,14 @@ static void frame_cb(lv_timer_t *t) {
 	read_levels(now);
 	advance_motion(elapsed);
 	fade_trails();
-	if (tunnel_layer.enabled) draw_tunnel();
-	if (soft_layer.enabled) draw_ribbons(true);
-	if (sharp_layer.enabled) draw_ribbons(false);
-	if (spark_layer.enabled) draw_sparks((float)elapsed / FRAME_MS * (motion_speed.percent * .01f));
+	if (tunnel_layer.enabled)
+		draw_tunnel();
+	if (soft_layer.enabled)
+		draw_ribbons(true);
+	if (sharp_layer.enabled)
+		draw_ribbons(false);
+	if (spark_layer.enabled)
+		draw_sparks((float)elapsed / FRAME_MS * (motion_speed.percent * .01f));
 	lv_obj_invalidate(image);
 
 	uint32_t controls_elapsed = lv_tick_elaps(controls_at);
@@ -648,8 +652,7 @@ static void frame_cb(lv_timer_t *t) {
 			set_controls_opacity(LV_OPA_TRANSP);
 		}
 	} else if (controls_elapsed >= CONTROLS_MS) {
-		set_controls_opacity((lv_opa_t)((CONTROLS_MS + CONTROLS_FADE_MS - controls_elapsed) *
-									  LV_OPA_COVER / CONTROLS_FADE_MS));
+		set_controls_opacity((lv_opa_t)((CONTROLS_MS + CONTROLS_FADE_MS - controls_elapsed) * LV_OPA_COVER / CONTROLS_FADE_MS));
 	}
 }
 
@@ -739,8 +742,7 @@ void visualiser_open(gui_config_t *cfg) {
 		return;
 	}
 	picture = (lv_image_dsc_t){
-		.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
-				   .w = width, .h = height, .stride = width * 2},
+		.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565, .w = width, .h = height, .stride = width * 2},
 		.data_size = (uint32_t)(width * height * 2),
 		.data = (const uint8_t *)pixels,
 	};

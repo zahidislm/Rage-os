@@ -1,10 +1,10 @@
 #include "alsa-controls.h"
 
 #include "src/system/audio/audio.h"
-#include "src/system/bluetooth/bluetooth.h"
-#include "src/system/core/config.h"
 #include "src/system/audio/swvolume.h"
 #include "src/system/audio/usbaudio.h"
+#include "src/system/bluetooth/bluetooth.h"
+#include "src/system/core/config.h"
 #include "src/system/core/utils.h"
 #include "src/system/device/sysinfo.h"
 
@@ -146,7 +146,7 @@ bool alsa_board_is_cs43131(void) {
 
 static bool lineout_on;
 static int lineout_saved_percent = -1;
-static int lineout_jack; // the jack the mode was switched on for
+static int lineout_jack;				 // the jack the mode was switched on for
 static int current_balance_lineout = -1; // last value written to "Balance Lineout En"
 
 static void apply_volume_hw(int percent);
@@ -174,31 +174,29 @@ static int high_gain; // 0 = low gain (default, like the stock player)
 // under HDB at every index, which is the gain switch and all of it.
 //
 // index 0 = 255 in both: zero volume is an explicit mute, not interpolated.
-static const int HIBY_HW_MDB[101] = {
-	255, 188, 178, 168, 158, 154, 150, 146, 142, 138, //
-	136, 134, 132, 130, 128, 126, 124, 122, 120, 118, //
-	116, 114, 112, 110, 108, 106, 104, 102, 100, 98,  //
-	96,  94,  92,  90,  88,  86,  84,  82,  80,  78,   //
-	76,  74,  72,  70,  68,  67,  66,  65,  64,  63,   //
-	62,  61,  60,  59,  58,  57,  56,  55,  54,  53,   //
-	52,  51,  50,  49,  48,  47,  46,  45,  44,  43,   //
-	42,  41,  40,  39,  38,  37,  36,  35,  34,  33,   //
-	32,  31,  30,  29,  28,  27,  26,  25,  24,  23,   //
-	22,  21,  20,  19,  18,  17,  16,  15,  14,  13,   //
-	12};
+static const int HIBY_HW_MDB[101] = {255, 188, 178, 168, 158, 154, 150, 146, 142, 138, //
+									 136, 134, 132, 130, 128, 126, 124, 122, 120, 118, //
+									 116, 114, 112, 110, 108, 106, 104, 102, 100, 98,  //
+									 96,  94,  92,	90,	 88,  86,  84,	82,	 80,  78,  //
+									 76,  74,  72,	70,	 68,  67,  66,	65,	 64,  63,  //
+									 62,  61,  60,	59,	 58,  57,  56,	55,	 54,  53,  //
+									 52,  51,  50,	49,	 48,  47,  46,	45,	 44,  43,  //
+									 42,  41,  40,	39,	 38,  37,  36,	35,	 34,  33,  //
+									 32,  31,  30,	29,	 28,  27,  26,	25,	 24,  23,  //
+									 22,  21,  20,	19,	 18,  17,  16,	15,	 14,  13,  //
+									 12};
 
-static const int HIBY_HW_HDB[101] = {
-	255, 176, 166, 156, 146, 142, 138, 134, 130, 126, //
-	124, 122, 120, 118, 116, 114, 112, 110, 108, 106, //
-	104, 102, 100, 98,  96,  94,  92,  90,  88,  86,   //
-	84,  82,  80,  78,  76,  74,  72,  70,  68,  66,   //
-	64,  62,  60,  58,  56,  55,  54,  53,  52,  51,   //
-	50,  49,  48,  47,  46,  45,  44,  43,  42,  41,   //
-	40,  39,  38,  37,  36,  35,  34,  33,  32,  31,   //
-	30,  29,  28,  27,  26,  25,  24,  23,  22,  21,   //
-	20,  19,  18,  17,  16,  15,  14,  13,  12,  11,   //
-	10,  9,   8,   7,   6,   5,   4,   3,   2,   1,     //
-	0};
+static const int HIBY_HW_HDB[101] = {255, 176, 166, 156, 146, 142, 138, 134, 130, 126, //
+									 124, 122, 120, 118, 116, 114, 112, 110, 108, 106, //
+									 104, 102, 100, 98,	 96,  94,  92,	90,	 88,  86,  //
+									 84,  82,  80,	78,	 76,  74,  72,	70,	 68,  66,  //
+									 64,  62,  60,	58,	 56,  55,  54,	53,	 52,  51,  //
+									 50,  49,  48,	47,	 46,  45,  44,	43,	 42,  41,  //
+									 40,  39,  38,	37,	 36,  35,  34,	33,	 32,  31,  //
+									 30,  29,  28,	27,	 26,  25,  24,	23,	 22,  21,  //
+									 20,  19,  18,	17,	 16,  15,  14,	13,	 12,  11,  //
+									 10,  9,   8,	7,	 6,	  5,   4,	3,	 2,	  1,   //
+									 0};
 
 static long percent_to_raw(int percent) {
 	if (percent < 0) {
@@ -217,7 +215,6 @@ long alsa_volume_gain_db100(int percent) {
 	// One raw step of the CS43198 is 0.5 dB.
 	return -percent_to_raw(percent) * 50;
 }
-
 
 // Every mixer control the card publishes, with its range and its value now.
 //
@@ -274,8 +271,7 @@ void alsa_list_controls(char *out, size_t out_size) {
 		char line[160];
 		if (snd_ctl_elem_info_get_type(info) == SND_CTL_ELEM_TYPE_INTEGER) {
 			long now = snd_ctl_elem_read(ctl, value) < 0 ? -1 : snd_ctl_elem_value_get_integer(value, 0);
-			snprintf(line, sizeof(line), "  %s = %ld (%ld..%ld)\n", name, now,
-					 snd_ctl_elem_info_get_min(info), snd_ctl_elem_info_get_max(info));
+			snprintf(line, sizeof(line), "  %s = %ld (%ld..%ld)\n", name, now, snd_ctl_elem_info_get_min(info), snd_ctl_elem_info_get_max(info));
 		} else {
 			snprintf(line, sizeof(line), "  %s\n", name);
 		}
@@ -662,7 +658,7 @@ void alsa_controls_reapply(void) {
 	int nos = get_dac_nos();
 	int percent = current_percent;
 
-	current_output = -1; // force the route to be written again
+	current_output = -1;		  // force the route to be written again
 	current_balance_lineout = -1; // and the line-out flag with it
 	current_filter = -1;
 	current_dre = -1;
@@ -687,8 +683,7 @@ void alsa_controls_reapply(void) {
 
 	// stderr because printf is block-buffered into the log file, and this line
 	// has to reach the log when it happens, not when the buffer fills.
-	fprintf(stderr, "alsa: controls re-applied after resume (route, %d%%, filter %d, DRE %d, NOS %d)\n", percent,
-			filter, dre, nos);
+	fprintf(stderr, "alsa: controls re-applied after resume (route, %d%%, filter %d, DRE %d, NOS %d)\n", percent, filter, dre, nos);
 }
 
 // Writes the route to the mixer forcing a real transition, by writing a
@@ -891,9 +886,7 @@ static const char *const LIMIT_KEYS[VOLUME_OUTPUT_COUNT] = {
 	[VOLUME_OUTPUT_USB] = "volume_limit_usb",
 };
 
-static int limit_clamp_value(int percent) {
-	return percent < VOLUME_LIMIT_MIN ? VOLUME_LIMIT_MIN : (percent > 100 ? 100 : percent);
-}
+static int limit_clamp_value(int percent) { return percent < VOLUME_LIMIT_MIN ? VOLUME_LIMIT_MIN : (percent > 100 ? 100 : percent); }
 
 // Read on first use rather than at init: the first level is applied by
 // audio_init(), after the config is loaded but before anything here is set up.
@@ -1003,9 +996,7 @@ volume_output_t volume_profile_output(void) { return profile_out; }
 
 bool volume_profile_is_bluetooth(void) { return profile_out == VOLUME_OUTPUT_BLUETOOTH; }
 
-int volume_profile_level(bool bluetooth) {
-	return bluetooth ? level[VOLUME_OUTPUT_BLUETOOTH] : level[VOLUME_OUTPUT_PHONES];
-}
+int volume_profile_level(bool bluetooth) { return bluetooth ? level[VOLUME_OUTPUT_BLUETOOTH] : level[VOLUME_OUTPUT_PHONES]; }
 
 static void write_profiles(void) {
 	for (int i = 0; i < VOLUME_OUTPUT_COUNT; i++) {
@@ -1159,8 +1150,7 @@ static void apply_volume_hw(int percent) {
 	// the next person reading a log has no way to tell why. On stderr for that
 	// same reason -- see the note in alsa_set_dsd_gain_index().
 	if (current_dop == 1 && dsd_gain_index > 0) {
-		fprintf(stderr, "set volume to %d%% (raw %ld, -%.1f dB, dsd +%d dB)\n", percent, current_volume,
-				current_volume * 0.5, dsd_gain_index);
+		fprintf(stderr, "set volume to %d%% (raw %ld, -%.1f dB, dsd +%d dB)\n", percent, current_volume, current_volume * 0.5, dsd_gain_index);
 	} else {
 		printf("set volume to %d%% (raw %ld, -%.1f dB)\n", percent, current_volume, current_volume * 0.5);
 	}
@@ -1294,7 +1284,6 @@ void set_high_gain(int enabled) {
 }
 
 int get_high_gain(void) { return high_gain; }
-
 
 // Which jack is occupied right now: reads the same switch nodes the output
 // route detection uses. Balanced wins when both report plugged.

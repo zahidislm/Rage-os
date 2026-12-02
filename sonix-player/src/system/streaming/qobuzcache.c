@@ -10,11 +10,11 @@
 
 #include <pthread.h>
 
+#include "src/system/core/lang.h"
+#include "src/system/core/utils.h"
 #include "src/system/decode/growfile.h"
 #include "src/system/net/http.h"
 #include "src/system/streaming/streamturn.h"
-#include "src/system/core/utils.h"
-#include "src/system/core/lang.h"
 
 #define FETCH_TIMEOUT_SECS 20
 #define FETCH_CHUNK 32768
@@ -91,9 +91,7 @@ void qobuzcache_path(long track_id, const char *mime, char *out, size_t size) {
 // finishes. The track is written straight to its final name (the decoder opens
 // it while it grows, and a rename partway would swap the file under it), so
 // completeness has to be recorded somewhere else.
-static void marker_path(const char *path, char *out, size_t size) {
-	snprintf(out, size, "%.500s.incompleto", path);
-}
+static void marker_path(const char *path, char *out, size_t size) { snprintf(out, size, "%.500s.incompleto", path); }
 
 bool qobuzcache_has(long track_id, const char *mime, char *out, size_t size) {
 	char path[512];
@@ -860,8 +858,7 @@ bool qobuzcache_start(long track_id, const char *url, const char *mime, int dura
 
 	if (!http_stream_open(&d->stream, url, FETCH_TIMEOUT_SECS)) {
 		const char *why = http_last_error();
-		fprintf(stderr, "qobuzcache: %ld does not open%s%s\n", track_id, why && why[0] ? ": " : "",
-				why && why[0] ? why : "");
+		fprintf(stderr, "qobuzcache: %ld does not open%s%s\n", track_id, why && why[0] ? ": " : "", why && why[0] ? why : "");
 		set_error(why && why[0] ? why : tr("qobuz_cannot_reach_qobuz"));
 		clear_active(d->track_id);
 		busy_release();
@@ -982,8 +979,7 @@ bool qobuzcache_start(long track_id, const char *url, const char *mime, int dura
 			if (want > d->total) {
 				want = d->total;
 			}
-			printf("qobuzcache: %ld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", track_id,
-				   required / 1024, measured / 1024, want / 1024, d->total / 1024);
+			printf("qobuzcache: %ld needs %.0f KB/s, the network gives %.0f -> starting with %ld KB of %ld\n", track_id, required / 1024, measured / 1024, want / 1024, d->total / 1024);
 
 			// If the wait is measured in seconds, tell the user.
 			int wait_secs = (int)((want - d->done) / measured);
@@ -1023,8 +1019,7 @@ bool qobuzcache_start(long track_id, const char *url, const char *mime, int dura
 	}
 	pthread_detach(thread);
 
-	printf("qobuzcache: %ld starts at %ld KB of %ld KB\n", track_id, started_done / 1024,
-		   started_total > 0 ? started_total / 1024 : 0);
+	printf("qobuzcache: %ld starts at %ld KB of %ld KB\n", track_id, started_done / 1024, started_total > 0 ? started_total / 1024 : 0);
 	return true;
 }
 
@@ -1034,12 +1029,9 @@ bool qobuzcache_start(long track_id, const char *url, const char *mime, int dura
 
 const char *qobuzcache_dir(void) { return cache_dir[0] ? cache_dir : NULL; }
 
-bool qobuzcache_owns(const char *path) {
-	return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0;
-}
+bool qobuzcache_owns(const char *path) { return path && cache_dir[0] && strncmp(path, cache_dir, strlen(cache_dir)) == 0; }
 
-void qobuzcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist,
-							   const char *album, const char *album_id, int track_number, const char *cover_url) {
+void qobuzcache_write_sidecars(long track_id, const char *mime, const char *title, const char *artist, const char *album, const char *album_id, int track_number, const char *cover_url) {
 	if (!qobuzcache_ready()) {
 		return;
 	}

@@ -63,10 +63,10 @@ const char *sysinfo_ota_repo(void);
 // of this table, by exact match, when the name is missing (panel_size() in
 // main.c).
 typedef struct {
-	const char *name;		 // as written in system-info.json
-	int panel_width;		 // the panel, on the device and on the simulator alike
+	const char *name; // as written in system-info.json
+	int panel_width;  // the panel, on the device and on the simulator alike
 	int panel_height;
-	const char *update_stem; // "<stem>.upt" is the update file this player accepts
+	const char *update_stem;   // "<stem>.upt" is the update file this player accepts
 	const char *serial_prefix; // what the number on the box starts with
 	bool pmic_charger;		   // charged by the AXP2101 alone, no MP2731 (axpcharge.h)
 	bool cs43131;			   // one CS43131, 3.5 mm only, no HBC3000 (alsa-controls.h)
@@ -99,10 +99,10 @@ const char *sysinfo_serial_number(void);
 // ---------------------------------------------------------------------------
 
 typedef struct {
-	bool present;	 // false when no card is mounted
-	uint64_t total;	 // bytes
-	uint64_t used;	 // bytes
-	uint64_t free;	 // bytes available to this process, not counting reserved
+	bool present;	  // false when no card is mounted
+	uint64_t total;	  // bytes
+	uint64_t used;	  // bytes
+	uint64_t free;	  // bytes available to this process, not counting reserved
 	int used_percent; // 0..100, rounded
 } sysinfo_storage_t;
 

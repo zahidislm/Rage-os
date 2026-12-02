@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "src/system/device/power.h"
 #include "src/system/core/utils.h"
+#include "src/system/device/power.h"
 
 // One slot's worth of state. `generation` is what makes abandoning safe: the
 // worker records the generation it started with and throws its result away if
@@ -47,8 +47,7 @@ typedef struct {
 	cover_image_t second;
 } dual_job_t;
 
-typedef bool (*dual_loader_t)(const char *path, int w, int h, cover_image_t *first_out, int second_w,
-							  int second_h, cover_image_t *second_out);
+typedef bool (*dual_loader_t)(const char *path, int w, int h, cover_image_t *first_out, int second_w, int second_h, cover_image_t *second_out);
 
 // The "what is it" job: the same newest-wins discipline as the others, with
 // one number for an answer instead of two pictures.
@@ -168,9 +167,7 @@ static void *worker(void *arg) {
 		// the screen off the thread goes back to the bottom of the pile.
 		pthread_mutex_lock(&lock);
 
-		while (next_pending() < 0 && !(player_id_job.pending && !player_id_job.running) &&
-			   !(player_job.pending && !player_job.running) && !(saver_job.pending && !saver_job.running) &&
-			   !prefetch_job.pending) {
+		while (next_pending() < 0 && !(player_id_job.pending && !player_id_job.running) && !(player_job.pending && !player_job.running) && !(saver_job.pending && !saver_job.running) && !prefetch_job.pending) {
 			pthread_cond_wait(&wakeup, &lock);
 		}
 
@@ -245,8 +242,7 @@ static void *worker(void *arg) {
 
 		prepare_job_priority();
 		cover_image_t image;
-		bool found = share_w > 0 ? cover_load_shared(path, share_w, share_h, size, &image)
-								  : cover_thumb_load(path, false, size, &image);
+		bool found = share_w > 0 ? cover_load_shared(path, share_w, share_h, size, &image) : cover_thumb_load(path, false, size, &image);
 
 		pthread_mutex_lock(&lock);
 		slot->running = false;
@@ -408,8 +404,7 @@ static void dual_discard(dual_job_t *job) {
 	memset(&job->second, 0, sizeof(job->second));
 }
 
-static void dual_request(dual_job_t *job, const char *path, int first_w, int first_h, int second_w,
-						 int second_h) {
+static void dual_request(dual_job_t *job, const char *path, int first_w, int first_h, int second_w, int second_h) {
 	if (!path) {
 		return;
 	}
@@ -474,13 +469,9 @@ static bool dual_take(dual_job_t *job, cover_image_t *first, cover_image_t *seco
 	return found;
 }
 
-void coverloader_request_player(const char *path, int cover_w, int cover_h, int backdrop_w, int backdrop_h) {
-	dual_request(&player_job, path, cover_w, cover_h, backdrop_w, backdrop_h);
-}
+void coverloader_request_player(const char *path, int cover_w, int cover_h, int backdrop_w, int backdrop_h) { dual_request(&player_job, path, cover_w, cover_h, backdrop_w, backdrop_h); }
 
-bool coverloader_take_player(cover_image_t *cover, cover_image_t *backdrop, bool *finished) {
-	return dual_take(&player_job, cover, backdrop, finished);
-}
+bool coverloader_take_player(cover_image_t *cover, cover_image_t *backdrop, bool *finished) { return dual_take(&player_job, cover, backdrop, finished); }
 
 void coverloader_request_player_id(const char *path) {
 	pthread_mutex_lock(&lock);
@@ -525,13 +516,9 @@ void coverloader_prefetch_player(const char *path, int cover_w, int cover_h) {
 	pthread_mutex_unlock(&lock);
 }
 
-void coverloader_request_screensaver(const char *path, int w, int h, int strip_w, int strip_h) {
-	dual_request(&saver_job, path, w, h, strip_w, strip_h);
-}
+void coverloader_request_screensaver(const char *path, int w, int h, int strip_w, int strip_h) { dual_request(&saver_job, path, w, h, strip_w, strip_h); }
 
-bool coverloader_take_screensaver(cover_image_t *image, cover_image_t *strip, bool *finished) {
-	return dual_take(&saver_job, image, strip, finished);
-}
+bool coverloader_take_screensaver(cover_image_t *image, cover_image_t *strip, bool *finished) { return dual_take(&saver_job, image, strip, finished); }
 
 void coverloader_release_screensaver(void) {
 	pthread_mutex_lock(&lock);

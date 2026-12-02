@@ -7,8 +7,8 @@
 
 #include "src/gui/fonts/fonts.h"
 #include "src/gui/shell/gui.h"
-#include "src/gui/shell/theme.h"
 #include "src/gui/shell/sx_tokens.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/firmware.h"
 #include "src/system/device/ota.h"
@@ -263,8 +263,7 @@ static void inline_text(const char *p, const char *end, char *out, size_t size) 
 		if (*p == '[' || (*p == '!' && end - p >= 2 && p[1] == '[')) {
 			const char *open = *p == '!' ? p + 1 : p;
 			const char *close = memchr(open, ']', (size_t)(end - open));
-			const char *stop = close && close + 1 < end && close[1] == '(' ? memchr(close, ')', (size_t)(end - close))
-																		: NULL;
+			const char *stop = close && close + 1 < end && close[1] == '(' ? memchr(close, ')', (size_t)(end - close)) : NULL;
 			if (stop) {
 				if (*p == '[') {
 					for (const char *c = open + 1; c < close && o + 1 < size; c++) {
@@ -571,8 +570,7 @@ static void check_finished(ota_result_t r) {
 		show_release();
 		break;
 	case OTA_UP_TO_DATE:
-		snprintf(text, sizeof(text), tr("system_update_up_to_date"),
-				 ota_installed_version()[0] ? ota_installed_version() : "?");
+		snprintf(text, sizeof(text), tr("system_update_up_to_date"), ota_installed_version()[0] ? ota_installed_version() : "?");
 		show_notice(text);
 		break;
 	case OTA_NO_NETWORK:

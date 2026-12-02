@@ -42,8 +42,7 @@ struct sockaddr_l2 {
 // first -- the reverse of how it is written.
 static bool parse_mac(const char *text, uint8_t out[6]) {
 	int values[6];
-	if (!text ||
-		sscanf(text, "%x:%x:%x:%x:%x:%x", &values[0], &values[1], &values[2], &values[3], &values[4], &values[5]) != 6) {
+	if (!text || sscanf(text, "%x:%x:%x:%x:%x:%x", &values[0], &values[1], &values[2], &values[3], &values[4], &values[5]) != 6) {
 		return false;
 	}
 	for (int i = 0; i < 6; i++) {
@@ -70,8 +69,7 @@ static uint16_t to_le16(uint16_t v) {
 // message type and carries its own header.
 // ---------------------------------------------------------------------------
 
-static const uint8_t AAP_HANDSHAKE[] = {0x00, 0x00, 0x04, 0x00, 0x01, 0x00, 0x02, 0x00,
-										0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const uint8_t AAP_HANDSHAKE[] = {0x00, 0x00, 0x04, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
 // "Send me everything." The four 0xFF are a filter mask whose bits nobody has
 // decoded; all of them on is what an iPhone ends up sending and what every
@@ -111,10 +109,10 @@ static bool stopping;
 static char want_mac[MAC_LEN]; // the device to talk to, "" for none
 static char want_name[NAME_LEN];
 static char have_mac[MAC_LEN];
-static int failures;					   // consecutive connect failures for have_mac
-static airpods_noise_t pending_noise;	   // a mode asked for, waiting for the session
-static int pending_cycle = -1;			   // a long-press set asked for, -1 for none
-static airpods_state_t g_state; // what the last packets said
+static int failures;				  // consecutive connect failures for have_mac
+static airpods_noise_t pending_noise; // a mode asked for, waiting for the session
+static int pending_cycle = -1;		  // a long-press set asked for, -1 for none
+static airpods_state_t g_state;		  // what the last packets said
 
 static uint32_t now_ms(void) {
 	struct timespec ts;
@@ -208,7 +206,6 @@ static const model_entry_t *entry_from_number(const char *number) {
 	}
 	return NULL;
 }
-
 
 // The fallback, for headphones that never send the metadata packet: what
 // Bluetooth calls them. Apple's default name carries the family ("Mattia's
@@ -327,10 +324,7 @@ static void parse_battery(const uint8_t *data, size_t len) {
 	}
 
 	pthread_mutex_lock(&lock);
-	bool changed = memcmp(&g_state.left, &left, sizeof(left)) != 0 ||
-				   memcmp(&g_state.right, &right, sizeof(right)) != 0 ||
-				   memcmp(&g_state.single, &single, sizeof(single)) != 0 ||
-				   memcmp(&g_state.charging_case, &box, sizeof(box)) != 0 || !g_state.have_battery;
+	bool changed = memcmp(&g_state.left, &left, sizeof(left)) != 0 || memcmp(&g_state.right, &right, sizeof(right)) != 0 || memcmp(&g_state.single, &single, sizeof(single)) != 0 || memcmp(&g_state.charging_case, &box, sizeof(box)) != 0 || !g_state.have_battery;
 	g_state.left = left;
 	g_state.right = right;
 	g_state.single = single;
@@ -342,8 +336,7 @@ static void parse_battery(const uint8_t *data, size_t len) {
 	pthread_mutex_unlock(&lock);
 
 	if (changed) {
-		printf("airpods: battery L=%d%% R=%d%% case=%d%%\n", left.known ? left.percent : -1,
-			   right.known ? right.percent : -1, box.known ? box.percent : -1);
+		printf("airpods: battery L=%d%% R=%d%% case=%d%%\n", left.known ? left.percent : -1, right.known ? right.percent : -1, box.known ? box.percent : -1);
 	}
 }
 
@@ -514,8 +507,7 @@ static void parse_metadata(const uint8_t *data, size_t len) {
 		// cannot be built up one mode at a time, because a set of one is
 		// below the minimum the headphones accept.
 		if (!g_state.cycle_known) {
-			g_state.noise_cycle = AIRPODS_CYCLE_CANCELLATION | AIRPODS_CYCLE_TRANSPARENCY |
-								  (entry->adaptive ? AIRPODS_CYCLE_ADAPTIVE : 0);
+			g_state.noise_cycle = AIRPODS_CYCLE_CANCELLATION | AIRPODS_CYCLE_TRANSPARENCY | (entry->adaptive ? AIRPODS_CYCLE_ADAPTIVE : 0);
 		}
 	}
 	if (changed) {
@@ -665,8 +657,7 @@ static void run_session(int fd, const char *mac) {
 		pending_noise = AIRPODS_NOISE_UNKNOWN;
 		pthread_mutex_unlock(&lock);
 		if (asked != AIRPODS_NOISE_UNKNOWN) {
-			uint8_t command[] = {0x04, 0x00, 0x04, 0x00, 0x09, 0x00, AAP_SETTING_NOISE, byte_from_noise(asked),
-								 0x00, 0x00, 0x00};
+			uint8_t command[] = {0x04, 0x00, 0x04, 0x00, 0x09, 0x00, AAP_SETTING_NOISE, byte_from_noise(asked), 0x00, 0x00, 0x00};
 			if (!send_all(fd, command, sizeof(command))) {
 				break;
 			}
@@ -678,8 +669,7 @@ static void run_session(int fd, const char *mac) {
 		pending_cycle = -1;
 		pthread_mutex_unlock(&lock);
 		if (cycle >= 0) {
-			uint8_t command[] = {0x04, 0x00, 0x04, 0x00, 0x09, 0x00, AAP_SETTING_NOISE_CYCLE, (uint8_t)cycle,
-								 0x00, 0x00, 0x00};
+			uint8_t command[] = {0x04, 0x00, 0x04, 0x00, 0x09, 0x00, AAP_SETTING_NOISE_CYCLE, (uint8_t)cycle, 0x00, 0x00, 0x00};
 			if (!send_all(fd, command, sizeof(command))) {
 				break;
 			}
@@ -825,7 +815,6 @@ static bool fake_session(void) {
 		airpods_feed_packet(setting, sizeof(setting));
 	}
 
-
 	for (;;) {
 		pthread_mutex_lock(&lock);
 		bool done = stopping;
@@ -874,8 +863,7 @@ static void *airpods_worker(void *unused) {
 				snprintf(g_state.name, sizeof(g_state.name), "%s", default_name(g_state.model));
 				// Until the metadata says otherwise: a Pro or a Max has the
 				// two modes, and the adaptive one is not assumed.
-				g_state.has_noise_control =
-					g_state.model == AIRPODS_MODEL_PRO || g_state.model == AIRPODS_MODEL_MAX;
+				g_state.has_noise_control = g_state.model == AIRPODS_MODEL_PRO || g_state.model == AIRPODS_MODEL_MAX;
 				g_state.serial++;
 				pthread_mutex_unlock(&lock);
 
@@ -969,4 +957,3 @@ bool airpods_get(airpods_state_t *out) {
 	pthread_mutex_unlock(&lock);
 	return connected;
 }
-

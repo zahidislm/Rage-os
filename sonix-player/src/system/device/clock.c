@@ -630,8 +630,7 @@ void clock_init(void) {
 	// timezone, and the rest of this file, and of the player, works in UTC
 	// without knowing it.
 	long saved_offset = config_get_int("clock", "utc_offset_minutes", TZ_OFFSET_UNKNOWN);
-	if (saved_offset != TZ_OFFSET_UNKNOWN && saved_offset >= -TZ_MAX_OFFSET_SECONDS / 60 &&
-		saved_offset <= TZ_MAX_OFFSET_SECONDS / 60) {
+	if (saved_offset != TZ_OFFSET_UNKNOWN && saved_offset >= -TZ_MAX_OFFSET_SECONDS / 60 && saved_offset <= TZ_MAX_OFFSET_SECONDS / 60) {
 		tz_offset_minutes = (int)saved_offset;
 		tz_dst = config_get_bool("clock", "dst", false);
 	}
@@ -674,8 +673,7 @@ void clock_init(void) {
 	time_t rtc_now = read_rtc();
 	time_t remembered = (time_t)config_get_int("clock", "last_seen", 0);
 
-	printf("clock: at boot system=%ld rtc=%ld remembered=%ld\n", (long)system_now, (long)rtc_now,
-		   (long)remembered);
+	printf("clock: at boot system=%ld rtc=%ld remembered=%ld\n", (long)system_now, (long)rtc_now, (long)remembered);
 
 	time_t best = system_now;
 	const char *source = "system clock";
@@ -696,8 +694,7 @@ void clock_init(void) {
 	if (best > system_now + RESYNC_THRESHOLD_SECONDS) {
 		struct timeval tv = {.tv_sec = best, .tv_usec = 0};
 		if (settimeofday(&tv, NULL) == 0) {
-			printf("clock: started from %s (%+ld s on the system clock)\n", source,
-				   (long)(best - system_now));
+			printf("clock: started from %s (%+ld s on the system clock)\n", source, (long)(best - system_now));
 		} else {
 			fprintf(stderr, "clock: could not set the system clock from %s\n", source);
 			best = system_now;

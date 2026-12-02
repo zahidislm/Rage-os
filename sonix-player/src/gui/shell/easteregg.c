@@ -88,9 +88,7 @@ static void qr_release(void) {
 
 static void heart_scale_cb(void *obj, int32_t value) { lv_image_set_scale((lv_obj_t *)obj, (uint32_t)value); }
 
-static void heart_opa_cb(void *obj, int32_t value) {
-	lv_obj_set_style_image_opa((lv_obj_t *)obj, (lv_opa_t)value, 0);
-}
+static void heart_opa_cb(void *obj, int32_t value) { lv_obj_set_style_image_opa((lv_obj_t *)obj, (lv_opa_t)value, 0); }
 
 static void heart_faded_cb(lv_anim_t *a) {
 	(void)a;

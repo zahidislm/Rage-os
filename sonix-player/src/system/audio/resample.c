@@ -154,9 +154,7 @@ void resample_reset(resampler_t *r) {
 	memset(r->line, 0, sizeof(r->line));
 }
 
-int resample_out_max(const resampler_t *r, int in_frames) {
-	return (int)(((long long)in_frames * r->l) / r->m) + 2;
-}
+int resample_out_max(const resampler_t *r, int in_frames) { return (int)(((long long)in_frames * r->l) / r->m) + 2; }
 
 static inline int32_t saturate24(int64_t v) {
 	if (v > 0x7fffff) {

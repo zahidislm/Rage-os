@@ -30,20 +30,20 @@
 #define CUE_MAX_TRACKS 99
 
 typedef struct {
-	int number;			// the TRACK number as written
+	int number; // the TRACK number as written
 	char title[160];
 	char performer[160];
-	uint64_t begin_ms;	// from INDEX 01 (INDEX 00 is the pre-gap: ignore it)
-	uint64_t end_ms;	// where the next track starts; 0 on the last track
+	uint64_t begin_ms; // from INDEX 01 (INDEX 00 is the pre-gap: ignore it)
+	uint64_t end_ms;   // where the next track starts; 0 on the last track
 } cue_track_t;
 
 typedef struct {
-	char audio_path[512];	// absolute path of the file FILE points at
-	char album[160];		// the sheet's TITLE
-	char performer[160];	// the sheet's PERFORMER
-	char genre[96];			// from REM GENRE, empty if absent
-	int year;				// from REM DATE, 0 if absent
-	int disc;				// from REM DISCNUMBER, 0 if absent
+	char audio_path[512]; // absolute path of the file FILE points at
+	char album[160];	  // the sheet's TITLE
+	char performer[160];  // the sheet's PERFORMER
+	char genre[96];		  // from REM GENRE, empty if absent
+	int year;			  // from REM DATE, 0 if absent
+	int disc;			  // from REM DISCNUMBER, 0 if absent
 	int track_count;
 	// A sheet over a disc already split one file per track: only the first
 	// file's track is here. The library and the browser take the files as

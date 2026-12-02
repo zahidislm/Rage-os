@@ -27,13 +27,18 @@ lv_obj_t *listenbrainzsettings_screen(void) { return page; }
 static void refresh(void) {
 	listenbrainz_status_t st;
 	listenbrainz_get_status(&st);
-	if (st.enabled) lv_obj_add_state(enabled_switch, LV_STATE_CHECKED);
-	else lv_obj_remove_state(enabled_switch, LV_STATE_CHECKED);
+	if (st.enabled)
+		lv_obj_add_state(enabled_switch, LV_STATE_CHECKED);
+	else
+		lv_obj_remove_state(enabled_switch, LV_STATE_CHECKED);
 	lv_label_set_text(account_value, st.user[0] ? st.user : tr("listenbrainz_token_required"));
 	const char *state = tr("listenbrainz_off");
-	if (st.state == LISTENBRAINZ_CHECKING) state = tr("listenbrainz_checking");
-	else if (st.state == LISTENBRAINZ_CONNECTED) state = tr("listenbrainz_connected");
-	else if (st.state == LISTENBRAINZ_REFUSED) state = st.detail[0] ? st.detail : tr("listenbrainz_refused");
+	if (st.state == LISTENBRAINZ_CHECKING)
+		state = tr("listenbrainz_checking");
+	else if (st.state == LISTENBRAINZ_CONNECTED)
+		state = tr("listenbrainz_connected");
+	else if (st.state == LISTENBRAINZ_REFUSED)
+		state = st.detail[0] ? st.detail : tr("listenbrainz_refused");
 	lv_label_set_text(status_value, state);
 	lv_label_set_text_fmt(queue_value, "%d", st.queued);
 	lv_label_set_text(note, tr("listenbrainz_token_note"));
@@ -47,7 +52,8 @@ static void refresh(void) {
 				lv_obj_add_state(enabled_switch, LV_STATE_CHECKED);
 			}
 			enable_after_token = false;
-			if (lv_screen_active() == token_screen) back_btn_cb(NULL);
+			if (lv_screen_active() == token_screen)
+				back_btn_cb(NULL);
 			toast_success("listenbrainz_saved");
 		} else {
 			enable_after_token = false;
@@ -104,8 +110,7 @@ static void token_accept_cb(lv_event_t *e) {
 	const char *value = lv_textarea_get_text(token_field);
 	bool valid = value && strlen(value) >= 10 && strlen(value) <= 200;
 	for (const unsigned char *p = (const unsigned char *)value; valid && *p; p++) {
-		valid = ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') ||
-			*p == '-' || *p == '.' || *p == '_' || *p == '~');
+		valid = ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '.' || *p == '_' || *p == '~');
 	}
 	if (!valid) {
 		toast_error("listenbrainz_invalid");
@@ -182,7 +187,8 @@ static void tick_cb(lv_timer_t *timer) {
 	(void)timer;
 	listenbrainz_status_t st;
 	listenbrainz_get_status(&st);
-	if (lv_screen_active() == page || waiting_for_token) refresh();
+	if (lv_screen_active() == page || waiting_for_token)
+		refresh();
 }
 
 void listenbrainzsettings_init(gui_config_t *cfg) {
