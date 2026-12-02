@@ -123,9 +123,11 @@ static pthread_mutex_t job_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t io_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wakeup = PTHREAD_COND_INITIALIZER;
 
-static bool attached;		 // state_lock
-static bool io_allowed;		 // io_lock: the files may be opened
-static char covers_dir[512]; // io_lock
+static bool attached;		   // state_lock
+static bool io_allowed;		   // io_lock: the files may be opened
+static char covers_dir[512];   // io_lock
+static int read_fd_small = -1; // io_lock
+static int read_fd_large = -1; // io_lock
 
 // The tones, by album id: open addressing, linear probing, at most half full.
 // Sixteen bytes an album.
@@ -186,6 +188,7 @@ static int fill_sweeps;
 static int pause_count;
 static uint32_t pause_since_ms;
 static volatile uint32_t ui_busy_until_ms;
+static volatile bool ui_active;
 static pthread_t ui_thread;
 static volatile bool ui_thread_known;
 #define PAUSE_LAPSE_MS 30000
@@ -215,12 +218,16 @@ typedef struct {
 	uint32_t ticket;
 	int64_t id;
 	int size;
+	int target_side;
 	covertone_thumb_cb cb;
 	void *user;
 	ticket_state_t state;
 	bool cancelled;
 	bool posted;
-	uint16_t *pixels; // big_alloc'd, COVERTONE_THUMB_BYTES(size)
+	bool caller_buf;
+	bool defer_busy;
+	bool ok;
+	uint16_t *pixels; // caller's buffer when caller_buf, else big_alloc'd
 } ticket_t;
 
 #define TICKET_MAX 16
@@ -478,6 +485,44 @@ static bool pack_path(int side, char *out, size_t size) {
 	return snprintf(out, size, "%s/thumbs%d.sxt", covers_dir, side) < (int)size;
 }
 
+// Persistent read descriptors, guarded by io_lock and closed on detach/reset.
+static int *read_fd_slot(int side) { return side == COVERTONE_THUMB_SMALL ? &read_fd_small : &read_fd_large; }
+
+static void pack_close_read_locked(int side) {
+	int *fdp = read_fd_slot(side);
+	if (*fdp >= 0) {
+		close(*fdp);
+		*fdp = -1;
+	}
+}
+
+static void pack_close_reads_locked(void) {
+	pack_close_read_locked(COVERTONE_THUMB_SMALL);
+	pack_close_read_locked(COVERTONE_THUMB_LARGE);
+}
+
+static int pack_open_read_locked(int side) {
+	int *fdp = read_fd_slot(side);
+	if (*fdp >= 0) {
+		return *fdp;
+	}
+	char path[600];
+	if (!pack_path(side, path, sizeof(path))) {
+		return -1;
+	}
+	int fd = open(path, O_RDONLY);
+	if (fd < 0) {
+		return -1;
+	}
+	uint8_t want[PACK_HEADER], have[PACK_HEADER];
+	pack_header_fill(want, side);
+	if (pread(fd, have, sizeof(have), 0) != (ssize_t)sizeof(have) || memcmp(want, have, sizeof(want)) != 0) {
+		close(fd);
+		return -1;
+	}
+	*fdp = fd;
+	return fd;
+}
 // Opens the file of `side` for writing, making it (and its folder) when it is
 // not there and starting it again when its header is not this format's. With
 // io_lock held. *restarted says the slots it held are gone.
@@ -502,6 +547,7 @@ static int pack_open_write(int side, bool *restarted) {
 		printf("covertone: %s is not in this format; starting it again\n", path);
 		*restarted = true;
 	}
+	pack_close_read_locked(side);
 	if (ftruncate(fd, 0) != 0 || pwrite(fd, want, sizeof(want), 0) != (ssize_t)sizeof(want)) {
 		close(fd);
 		return -1;
@@ -548,17 +594,13 @@ static bool pack_read(int side, int32_t slot, int64_t id, uint16_t *pixels) {
 		return false;
 	}
 	bool ok = false;
-	char path[600];
 	pthread_mutex_lock(&io_lock);
-	int fd = pack_path(side, path, sizeof(path)) ? open(path, O_RDONLY) : -1;
+	int fd = pack_open_read_locked(side);
 	if (fd >= 0) {
-		uint8_t want[PACK_HEADER], have[PACK_HEADER];
-		pack_header_fill(want, side);
 		off_t at = slot_offset(side, slot);
 		slot_header_t header;
 		size_t bytes = COVERTONE_THUMB_BYTES(side);
-		ok = pread(fd, have, sizeof(have), 0) == (ssize_t)sizeof(have) && memcmp(want, have, sizeof(want)) == 0 && pread(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header) && header.id == id && header.side == side && header.magic == SLOT_MAGIC && pread(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes && header.sum == pixels_sum(pixels, (size_t)side * side);
-		close(fd);
+		ok = pread(fd, &header, sizeof(header), at) == (ssize_t)sizeof(header) && header.id == id && header.side == side && header.magic == SLOT_MAGIC && pread(fd, pixels, bytes, at + SLOT_HEADER) == (ssize_t)bytes;
 	}
 	pthread_mutex_unlock(&io_lock);
 	return ok;
@@ -593,6 +635,7 @@ static void pack_trim(int side, int32_t highest) {
 		struct stat st;
 		off_t want = slot_offset(side, highest + 1);
 		if (fstat(fd, &st) == 0 && st.st_size > want && st.st_size >= PACK_HEADER) {
+			pack_close_read_locked(side);
 			if (ftruncate(fd, want) == 0) {
 				printf("covertone: %s cut back to %d slot(s)\n", path, highest + 1);
 			}
@@ -1111,14 +1154,22 @@ static void ui_watch_cb(lv_timer_t *timer) {
 		busy = true;
 	}
 	if (busy) {
+		ui_active = true;
 		ui_busy_until_ms = mono_ms() + UI_BUSY_HOLD_MS;
 	} else {
+		if (ui_active) {
+			ui_active = false;
+			pthread_mutex_lock(&state_lock);
+			pthread_cond_signal(&wakeup);
+			pthread_mutex_unlock(&state_lock);
+		}
 		lv_timer_pause(timer); // the hold set last runs out by itself
 	}
 }
 
 static void ui_press_cb(lv_event_t *e) {
 	(void)e;
+	ui_active = true;
 	ui_busy_until_ms = mono_ms() + UI_BUSY_HOLD_MS;
 	if (ui_watch_timer && lv_timer_get_paused(ui_watch_timer)) {
 		lv_timer_resume(ui_watch_timer);
@@ -1334,18 +1385,35 @@ static void deliver_cb(void *user) {
 	memset(t, 0, sizeof(*t));
 	pthread_mutex_unlock(&state_lock);
 
+	int out_side = copy.target_side > 0 ? copy.target_side : copy.size;
+	if (copy.caller_buf) {
+		if (!copy.cb) {
+			return;
+		}
+		if (!copy.cancelled && copy.ok && copy.pixels) {
+			lv_image_dsc_t dsc;
+			dsc_fill(&dsc, out_side, copy.pixels);
+			copy.cb(copy.id, out_side, &dsc, copy.user);
+		} else {
+			copy.cb(copy.id, out_side, NULL, copy.user);
+		}
+		return;
+	}
 	if (copy.cancelled || !copy.cb) {
 		if (copy.pixels) {
 			big_free(copy.pixels, COVERTONE_THUMB_BYTES(copy.size));
 		}
 		return;
 	}
-	if (copy.pixels) {
+	if (copy.ok && copy.pixels) {
 		lv_image_dsc_t dsc;
-		dsc_fill(&dsc, copy.size, copy.pixels);
-		copy.cb(copy.id, copy.size, &dsc, copy.user);
+		dsc_fill(&dsc, out_side, copy.pixels);
+		copy.cb(copy.id, out_side, &dsc, copy.user);
 	} else {
-		copy.cb(copy.id, copy.size, NULL, copy.user);
+		if (copy.pixels) {
+			big_free(copy.pixels, COVERTONE_THUMB_BYTES(copy.size));
+		}
+		copy.cb(copy.id, out_side, NULL, copy.user);
 	}
 }
 
@@ -1360,10 +1428,7 @@ static void tickets_post_locked(void) {
 	}
 }
 
-uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb, void *user) {
-	if (!cb || (size != COVERTONE_THUMB_SMALL && size != COVERTONE_THUMB_LARGE)) {
-		return 0;
-	}
+static uint32_t queue_ticket(int64_t album_id, int size, int target_side, uint16_t *caller_pixels, bool defer_busy, covertone_thumb_cb cb, void *user) {
 	pthread_mutex_lock(&state_lock);
 	ticket_t *t = NULL;
 	for (int i = 0; i < TICKET_MAX && !t; i++) {
@@ -1375,7 +1440,7 @@ uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb
 		// Full: the oldest one still waiting makes room, and is told so.
 		ticket_t *oldest = NULL;
 		for (int i = 0; i < TICKET_MAX; i++) {
-			if (tickets[i].state == TICKET_WAITING && (!oldest || tickets[i].ticket < oldest->ticket)) {
+			if (tickets[i].state == TICKET_WAITING && (!oldest || (int32_t)(tickets[i].ticket - oldest->ticket) < 0)) {
 				oldest = &tickets[i];
 			}
 		}
@@ -1384,7 +1449,10 @@ uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb
 			return 0;
 		}
 		oldest->state = TICKET_READY;
-		oldest->pixels = NULL;
+		oldest->ok = false;
+		if (!oldest->caller_buf) {
+			oldest->pixels = NULL;
+		}
 		oldest->posted = false;
 		tickets_post_locked();
 		for (int i = 0; i < TICKET_MAX && !t; i++) {
@@ -1401,16 +1469,42 @@ uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb
 	if (!ticket_next) {
 		ticket_next = 1;
 	}
-	*t = (ticket_t){.ticket = number, .id = album_id, .size = size, .cb = cb, .user = user, .state = TICKET_WAITING};
+	*t = (ticket_t){
+		.ticket = number,
+		.id = album_id,
+		.size = size,
+		.target_side = target_side,
+		.cb = cb,
+		.user = user,
+		.state = TICKET_WAITING,
+		.caller_buf = caller_pixels != NULL,
+		.defer_busy = defer_busy,
+		.pixels = caller_pixels,
+	};
 	pthread_cond_signal(&wakeup);
 	pthread_mutex_unlock(&state_lock);
 	return number;
 }
 
-void covertone_thumb_cancel(uint32_t ticket) {
-	if (!ticket) {
-		return;
+uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb, void *user) {
+	if (!cb || (size != COVERTONE_THUMB_SMALL && size != COVERTONE_THUMB_LARGE)) {
+		return 0;
 	}
+	return queue_ticket(album_id, size, size, NULL, false, cb, user);
+}
+
+uint32_t covertone_thumb_into_async(int64_t album_id, int target_side, void *buf, size_t buf_size, covertone_thumb_cb cb, void *user) {
+	if (!cb || !buf || album_id <= 0 || target_side <= 0 || target_side > COVERTONE_THUMB_LARGE || buf_size < COVERTONE_THUMB_BYTES(target_side)) {
+		return 0;
+	}
+	return queue_ticket(album_id, COVERTONE_THUMB_LARGE, target_side, buf, true, cb, user);
+}
+
+bool covertone_thumb_cancel(uint32_t ticket) {
+	if (!ticket) {
+		return true;
+	}
+	bool stopped_before_run = true;
 	pthread_mutex_lock(&state_lock);
 	ticket_t *t = ticket_find_locked(ticket);
 	if (t) {
@@ -1418,9 +1512,11 @@ void covertone_thumb_cancel(uint32_t ticket) {
 			memset(t, 0, sizeof(*t));
 		} else {
 			t->cancelled = true;
+			stopped_before_run = false;
 		}
 	}
 	pthread_mutex_unlock(&state_lock);
+	return stopped_before_run;
 }
 
 void covertone_request(int64_t album_id) {
@@ -1474,36 +1570,78 @@ static void make_by_id(int64_t id, unsigned extra, stats_t *stats) {
 	free(a);
 }
 
+static uint16_t *worker_scratch; // worker thread only
+
+static void worker_scratch_free(void) {
+	if (worker_scratch) {
+		big_free(worker_scratch, COVERTONE_THUMB_BYTES(COVERTONE_THUMB_LARGE));
+		worker_scratch = NULL;
+	}
+}
+
 static void run_ticket(ticket_t *t_in) {
 	int64_t id = t_in->id;
 	int size = t_in->size;
+	int target = t_in->target_side > 0 ? t_in->target_side : size;
 	uint32_t number = t_in->ticket;
 	size_t bytes = COVERTONE_THUMB_BYTES(size);
-	uint16_t *px = big_alloc(bytes);
+	uint16_t *px = NULL;
 	bool ok = false;
-	if (px) {
-		int32_t slot = thumb_slot(id, size);
-		ok = slot >= 0 && pack_read(size, slot, id, px);
-		if (!ok) {
-			// Not made yet, or lost: made now, then read.
-			stats_t stats = {0};
-			make_by_id(id, size == COVERTONE_THUMB_LARGE ? WANT_LARGE : WANT_SMALL, &stats);
-			slot = thumb_slot(id, size);
-			ok = slot >= 0 && pack_read(size, slot, id, px);
+
+	if (t_in->caller_buf) {
+		uint16_t *stage = target == size ? t_in->pixels : NULL;
+		if (!stage) {
+			if (!worker_scratch) {
+				worker_scratch = big_alloc(bytes);
+			}
+			stage = worker_scratch;
 		}
-		if (!ok) {
-			big_free(px, bytes);
-			px = NULL;
+		if (stage) {
+			int32_t slot = thumb_slot(id, size);
+			ok = slot >= 0 && pack_read(size, slot, id, stage);
+			if (!ok) {
+				stats_t stats = {0};
+				make_by_id(id, size == COVERTONE_THUMB_LARGE ? WANT_LARGE : WANT_SMALL, &stats);
+				slot = thumb_slot(id, size);
+				ok = slot >= 0 && pack_read(size, slot, id, stage);
+			}
+			if (ok && stage != t_in->pixels) {
+				pthread_mutex_lock(&state_lock);
+				ticket_t *cur = ticket_find_locked(number);
+				bool cancelled = !cur || cur->cancelled;
+				pthread_mutex_unlock(&state_lock);
+				ok = !cancelled && albumtone_shrink565(stage, size, target, t_in->pixels);
+			}
+		}
+		px = t_in->pixels;
+	} else {
+		px = big_alloc(bytes);
+		if (px) {
+			int32_t slot = thumb_slot(id, size);
+			ok = slot >= 0 && pack_read(size, slot, id, px);
+			if (!ok) {
+				// Not made yet, or lost: made now, then read.
+				stats_t stats = {0};
+				make_by_id(id, size == COVERTONE_THUMB_LARGE ? WANT_LARGE : WANT_SMALL, &stats);
+				slot = thumb_slot(id, size);
+				ok = slot >= 0 && pack_read(size, slot, id, px);
+			}
+			if (!ok) {
+				big_free(px, bytes);
+				px = NULL;
+			}
 		}
 	}
+
 	pthread_mutex_lock(&state_lock);
 	ticket_t *t = ticket_find_locked(number);
 	if (t) {
 		t->state = TICKET_READY;
 		t->pixels = px;
+		t->ok = ok;
 		t->posted = false;
 		tickets_post_locked();
-	} else if (px) {
+	} else if (!t_in->caller_buf && px) {
 		big_free(px, bytes);
 	}
 	pthread_mutex_unlock(&state_lock);
@@ -1617,20 +1755,40 @@ static void *worker_main(void *arg) {
 		job_t job = JOB_NONE;
 		ticket_t ticket = {0};
 		int64_t request = 0;
+		bool defer_waiting = false;
 		if (attached) {
-			for (int i = 0; i < TICKET_MAX && job == JOB_NONE; i++) {
-				if (tickets[i].state == TICKET_WAITING) {
-					tickets[i].state = TICKET_RUNNING;
-					ticket = tickets[i];
-					job = JOB_TICKET;
+			ticket_t *pick = NULL;
+			for (int i = 0; i < TICKET_MAX; i++) {
+				if (tickets[i].state != TICKET_WAITING || tickets[i].defer_busy) {
+					continue;
 				}
+				if (!pick || (int32_t)(tickets[i].ticket - pick->ticket) < 0) {
+					pick = &tickets[i];
+				}
+			}
+			if (!pick) {
+				bool defer_hold = ui_active || library_scan_running();
+				for (int i = 0; i < TICKET_MAX; i++) {
+					if (tickets[i].state != TICKET_WAITING || !tickets[i].defer_busy) {
+						continue;
+					}
+					defer_waiting = true;
+					if (!defer_hold && (!pick || (int32_t)(tickets[i].ticket - pick->ticket) < 0)) {
+						pick = &tickets[i];
+					}
+				}
+			}
+			if (pick) {
+				pick->state = TICKET_RUNNING;
+				ticket = *pick;
+				job = JOB_TICKET;
 			}
 		}
 		bool work = attached && (prune_wanted || request_count > 0 || fill_wanted);
-		bool hold = false;
+		bool hold = defer_waiting;
 		if (job == JOB_NONE && work) {
 			pthread_mutex_unlock(&state_lock);
-			hold = paused_now();
+			hold = hold || paused_now();
 			pthread_mutex_lock(&state_lock);
 			if (!hold && attached) {
 				// Pruning waits for the walk of the stale albums: an album whose
@@ -1664,12 +1822,13 @@ static void *worker_main(void *arg) {
 				continue;
 			}
 			// Paused with work waiting, or a notice still to send: look again
-			// shortly. Otherwise sleep until asked.
+			// shortly. Otherwise drop the temporary staging page and sleep.
 			if (hold || notify_pending) {
 				struct timespec deadline;
 				deadline_in_ms(&deadline, hold ? 250 : NOTIFY_EVERY_MS);
 				pthread_cond_timedwait(&wakeup, &state_lock, &deadline);
 			} else {
+				worker_scratch_free();
 				pthread_cond_wait(&wakeup, &state_lock);
 			}
 			pthread_mutex_unlock(&state_lock);
@@ -1727,6 +1886,7 @@ void covertone_attach(const char *db_path) {
 	// A path too long for the buffer is no thumbnails rather than thumbnails
 	// written somewhere else.
 	io_allowed = snprintf(covers_dir, sizeof(covers_dir), "%s/covers", dir) < (int)sizeof(covers_dir);
+	pack_close_reads_locked();
 	pthread_mutex_unlock(&io_lock);
 
 	table_reload();
@@ -1779,6 +1939,7 @@ void covertone_detach(void) {
 	pthread_mutex_lock(&job_lock);
 	pthread_mutex_lock(&io_lock);
 	io_allowed = false;
+	pack_close_reads_locked();
 	covers_dir[0] = '\0';
 	pthread_mutex_unlock(&io_lock);
 	pthread_mutex_unlock(&job_lock);

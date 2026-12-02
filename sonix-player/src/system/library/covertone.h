@@ -147,7 +147,17 @@ bool covertone_thumb(int64_t album_id, int size, lv_image_dsc_t *dsc, void *buf,
 // oldest is cancelled -- its callback runs with NULL -- to make room.
 typedef void (*covertone_thumb_cb)(int64_t album_id, int size, const lv_image_dsc_t *dsc, void *user);
 uint32_t covertone_thumb_async(int64_t album_id, int size, covertone_thumb_cb cb, void *user);
-void covertone_thumb_cancel(uint32_t ticket);
+// Reads the 240 px thumbnail on the worker, shrinks it to `target_side` x
+// `target_side` (`target_side` in 1..COVERTONE_THUMB_LARGE) into caller-owned
+// `buf` (`buf_size` >= COVERTONE_THUMB_BYTES(target_side)), and holds off while
+// a touch, scroll or screen animation is in flight. `buf` stays the caller's
+// (never pass `dsc` to covertone_thumb_free()). Unless covertone_thumb_cancel()
+// returns true, `cb` always runs on the UI thread (with `dsc == NULL` when
+// cancelled in flight or when there is no picture).
+uint32_t covertone_thumb_into_async(int64_t album_id, int target_side, void *buf, size_t buf_size, covertone_thumb_cb cb, void *user);
+// Returns true when `ticket` was stopped before the worker started it (`cb`
+// will not run); false when already running or posted.
+bool covertone_thumb_cancel(uint32_t ticket);
 void covertone_thumb_free(lv_image_dsc_t *dsc);
 
 // Asks for this album's tone and thumbnails ahead of the background order --

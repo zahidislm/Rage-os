@@ -61,6 +61,10 @@ uint16_t albumtone_hash_hue(const char *title);
 // a bad size or when the scratch memory cannot be had (a few kilobytes).
 bool albumtone_square565(const uint8_t *rgb, int w, int h, int side, uint16_t *out);
 
+// Shrinks a square RGB565 picture of `src_side` x `src_side` into `dst_side` x
+// `dst_side` (`dst_side` <= `src_side`) by exact area averaging.
+bool albumtone_shrink565(const uint16_t *src, int src_side, int dst_side, uint16_t *out);
+
 // One sRGB colour in OKLab. For the tests, and for anything that wants to
 // compare a pixel with a stored tone.
 void albumtone_oklab(uint8_t r, uint8_t g, uint8_t b, float *L, float *a, float *bb);

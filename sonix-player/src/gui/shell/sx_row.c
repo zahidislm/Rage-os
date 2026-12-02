@@ -33,6 +33,8 @@ typedef struct sx_row_data {
 	lv_indev_t *press_indev;
 	bool custom;
 	bool compact;
+	bool grid;
+	int grid_w, grid_h, grid_cover, grid_pad;
 	bool playing;
 	bool starred;
 	bool placeholder;
@@ -49,6 +51,7 @@ typedef struct sx_row_data {
 	lv_obj_t *lead_label;
 	lv_obj_t *lead_image;
 	lv_obj_t *eq;
+	lv_obj_t *text_box;
 	lv_obj_t *title;
 	lv_obj_t *sub;
 	lv_obj_t *badge;
@@ -509,6 +512,11 @@ static void row_deleted_cb(lv_event_t *e) {
 // ---------------------------------------------------------------------------
 
 static void apply_sizes(row_t *r, lv_obj_t *row) {
+	if (r->grid) {
+		lv_obj_set_size(row, r->grid_w, r->grid_h);
+		lv_obj_set_size(r->lead, r->grid_cover, r->grid_cover);
+		return;
+	}
 	int h = sx_row_height(r->compact);
 	int t = thumb_size(r->compact);
 	lv_obj_set_height(row, h);
@@ -596,6 +604,7 @@ static lv_obj_t *create_row(lv_obj_t *parent, const sx_row_handlers_t *handlers,
 	lv_label_set_text(r->lead_label, "");
 
 	lv_obj_t *text = sx_box(r->content);
+	r->text_box = text;
 	lv_obj_set_height(text, LV_SIZE_CONTENT);
 	lv_obj_set_flex_grow(text, 1);
 	lv_obj_set_flex_flow(text, LV_FLEX_FLOW_COLUMN);
@@ -653,6 +662,87 @@ void sx_row_set_compact(lv_obj_t *row, bool compact) {
 		r->compact = compact;
 		apply_sizes(r, row);
 	}
+}
+
+static void eq_place(row_t *r);
+
+void sx_row_set_grid(lv_obj_t *row, int tile_w, int tile_h, int cover_size, int pad) {
+	row_t *r = row_of(row);
+	if (!r || r->custom) {
+		return;
+	}
+	if (tile_w > 0) {
+		r->grid = true;
+		r->grid_w = tile_w;
+		r->grid_h = tile_h;
+		r->grid_cover = cover_size;
+		r->grid_pad = pad;
+		lv_obj_set_size(row, tile_w, tile_h);
+		lv_obj_set_style_margin_bottom(row, 0, 0);
+		lv_obj_set_flex_flow(r->content, LV_FLEX_FLOW_COLUMN);
+		lv_obj_set_flex_align(r->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+		lv_obj_set_style_pad_all(r->content, pad, 0);
+		lv_obj_set_style_pad_row(r->content, 8, 0);
+		lv_obj_set_style_pad_column(r->content, 0, 0);
+		lv_obj_set_size(r->lead, cover_size, cover_size);
+		lv_obj_set_flex_grow(r->text_box, 0);
+		lv_obj_set_width(r->text_box, lv_pct(100));
+		lv_obj_set_style_pad_row(r->text_box, 4, 0);
+		lv_obj_set_style_text_font(r->title, &font_ui_24_bold, 0);
+		lv_obj_set_height(r->title, lv_font_get_line_height(&font_ui_24_bold));
+		lv_obj_set_style_text_font(r->sub, &font_ui_20, 0);
+		lv_obj_set_height(r->sub, lv_font_get_line_height(&font_ui_20));
+		if (r->lead_kind == LEAD_THUMB && r->lead_image && !r->placeholder) {
+			const lv_image_dsc_t *src = lv_image_get_src(r->lead_image);
+			int32_t w = src ? (int32_t)src->header.w : 0;
+			lv_image_set_scale(r->lead_image, w > 0 && w != cover_size ? (uint32_t)(cover_size * LV_SCALE_NONE / w) : LV_SCALE_NONE);
+		}
+		sx_row_set_trail(row, r->trail_kind);
+		eq_place(r);
+		return;
+	}
+	if (!r->grid) {
+		return;
+	}
+	r->grid = false;
+	r->grid_w = 0;
+	r->grid_h = 0;
+	r->grid_cover = 0;
+	r->grid_pad = 0;
+	lv_obj_set_width(row, lv_pct(100));
+	lv_obj_set_style_margin_bottom(row, SX_ROW_GAP, 0);
+	lv_obj_set_flex_flow(r->content, LV_FLEX_FLOW_ROW);
+	lv_obj_set_flex_align(r->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+	lv_obj_set_style_pad_left(r->content, SX_ROW_PAD_L, 0);
+	lv_obj_set_style_pad_right(r->content, SX_ROW_PAD_R, 0);
+	lv_obj_set_style_pad_top(r->content, 0, 0);
+	lv_obj_set_style_pad_bottom(r->content, 0, 0);
+	lv_obj_set_style_pad_column(r->content, SX_ROW_INNER_GAP, 0);
+	lv_obj_set_style_pad_row(r->content, 0, 0);
+	lv_obj_remove_local_style_prop(r->text_box, LV_STYLE_WIDTH, 0);
+	lv_obj_set_flex_grow(r->text_box, 1);
+	lv_obj_set_style_pad_row(r->text_box, 4, 0);
+	lv_obj_set_style_text_font(r->title, &font_ui_26_bold, 0);
+	lv_obj_set_height(r->title, lv_font_get_line_height(&font_ui_26_bold));
+	lv_obj_set_style_text_font(r->sub, &font_ui_22, 0);
+	lv_obj_set_height(r->sub, lv_font_get_line_height(&font_ui_22));
+	lv_obj_set_ignore_layout(r->trail, false);
+	lv_obj_remove_local_style_prop(r->trail, LV_STYLE_ALIGN, 0);
+	lv_obj_remove_local_style_prop(r->trail, LV_STYLE_X, 0);
+	lv_obj_remove_local_style_prop(r->trail, LV_STYLE_Y, 0);
+	lv_obj_remove_style(r->trail, &sx_style_surface, 0);
+	lv_obj_remove_local_style_prop(r->trail, LV_STYLE_RADIUS, 0);
+	lv_obj_remove_local_style_prop(r->trail, LV_STYLE_BG_OPA, 0);
+	lv_obj_set_width(r->trail, SX_ROW_TRAIL_W);
+	if (r->lead_kind == LEAD_THUMB && r->lead_image && !r->placeholder) {
+		const lv_image_dsc_t *src = lv_image_get_src(r->lead_image);
+		int side = thumb_size(r->compact);
+		int32_t w = src ? (int32_t)src->header.w : 0;
+		lv_image_set_scale(r->lead_image, w > side ? (uint32_t)(side * LV_SCALE_NONE / w) : LV_SCALE_NONE);
+	}
+	apply_sizes(r, row);
+	sx_row_set_trail(row, r->trail_kind);
+	eq_place(r);
 }
 
 void sx_row_set_user(lv_obj_t *row, void *user) {
@@ -726,8 +816,6 @@ static void lead_reset(row_t *r) {
 	lv_obj_set_hidden(r->lead, false);
 }
 
-static void eq_place(row_t *r);
-
 // The accent on the album page's always-dark gradient: the player's accent
 // (light, SX_T_NP_ACCENT) at the page's hue, whatever the theme.
 static lv_color_t lift_accent(void) { return sx_tone(SX_T_NP_ACCENT, sx_pal()->hue); }
@@ -751,10 +839,11 @@ void sx_row_set_thumb(lv_obj_t *row, const lv_image_dsc_t *image, lv_color_t ton
 		}
 		lv_image_set_src(r->lead_image, image);
 		lv_obj_set_style_image_recolor_opa(r->lead_image, LV_OPA_TRANSP, 0);
-		// Keep cached pixels at their native size; centre them in a larger lead.
-		int side = thumb_size(r->compact);
+		// Keep cached pixels at their native size on a row; fill the cover box on a grid tile.
+		int side = r->grid ? r->grid_cover : thumb_size(r->compact);
 		int32_t w = (int32_t)image->header.w;
-		lv_image_set_scale(r->lead_image, w > side ? (uint32_t)(side * LV_SCALE_NONE / w) : LV_SCALE_NONE);
+		bool scale = r->grid ? (w > 0 && w != side) : (w > side);
+		lv_image_set_scale(r->lead_image, scale ? (uint32_t)(side * LV_SCALE_NONE / w) : LV_SCALE_NONE);
 		lv_obj_set_hidden(r->lead_image, false);
 		lv_obj_set_style_clip_corner(r->lead, true, 0);
 	} else {
@@ -762,7 +851,7 @@ void sx_row_set_thumb(lv_obj_t *row, const lv_image_dsc_t *image, lv_color_t ton
 			r->lead_image = lv_image_create(r->lead);
 			lv_obj_center(r->lead_image);
 		}
-		lv_image_set_src(r->lead_image, &icon_music2);
+		lv_image_set_src(r->lead_image, r->grid ? &icon_album_big : &icon_music2);
 		lv_image_set_scale(r->lead_image, LV_SCALE_NONE);
 		lv_obj_set_style_image_recolor(r->lead_image, sx_placeholder_ink(tone), 0);
 		lv_obj_set_style_image_recolor_opa(r->lead_image, LV_OPA_COVER, 0);
@@ -899,7 +988,38 @@ void sx_row_set_trail(lv_obj_t *row, sx_row_trail_t trail) {
 	}
 	r->trail_kind = trail;
 	if (r->lead_kind == LEAD_THUMB && r->placeholder && r->lead_image) {
-		lv_image_set_src(r->lead_image, trail == SX_ROW_TRAIL_CHEVRON ? &icon_album : &icon_music2);
+		lv_image_set_src(r->lead_image, r->grid ? &icon_album_big : (trail == SX_ROW_TRAIL_CHEVRON ? &icon_album : &icon_music2));
+	}
+	if (r->grid) {
+		lv_obj_set_clickable(r->trail, false);
+		lv_obj_set_press_lock(r->trail, false);
+		lv_obj_set_scroll_chain_ver(r->trail, true);
+		if (trail != SX_ROW_TRAIL_CHECK) {
+			lv_obj_set_hidden(r->trail, true);
+			return;
+		}
+		int inset = (r->grid_w - 2 * r->grid_pad - r->grid_cover) / 2;
+		if (inset < 0) {
+			inset = 0;
+		}
+		lv_obj_set_ignore_layout(r->trail, true);
+		lv_obj_set_size(r->trail, 36, 36);
+		lv_obj_add_style(r->trail, &sx_style_surface, 0);
+		lv_obj_set_style_bg_opa(r->trail, LV_OPA_COVER, 0);
+		lv_obj_set_style_radius(r->trail, LV_RADIUS_CIRCLE, 0);
+		lv_obj_align(r->trail, LV_ALIGN_TOP_RIGHT, -(inset + 6), 6);
+		lv_obj_remove_style(r->trail_icon, &sx_style_star_on, 0);
+		lv_obj_remove_style(r->trail_icon, &sx_style_icon, 0);
+		lv_obj_remove_style(r->trail_icon, &sx_style_icon_accent, 0);
+		lv_obj_remove_local_style_prop(r->trail_icon, LV_STYLE_IMAGE_RECOLOR, 0);
+		lv_obj_set_style_image_recolor_opa(r->trail_icon, LV_OPA_COVER, 0);
+		lv_obj_set_style_image_opa(r->trail_icon, LV_OPA_COVER, 0);
+		lv_image_set_src(r->trail_icon, &icon_check);
+		lv_obj_add_style(r->trail_icon, &sx_style_icon_accent, 0);
+		lv_obj_set_hidden(r->trail_icon, false);
+		lv_obj_set_hidden(r->trail, false);
+		lv_obj_move_foreground(r->trail);
+		return;
 	}
 	lv_obj_set_hidden(r->trail, trail == SX_ROW_TRAIL_NONE || trail == SX_ROW_TRAIL_STAR);
 	lv_obj_set_clickable(r->trail, trail == SX_ROW_TRAIL_GRIP);

@@ -359,3 +359,66 @@ bool albumtone_square565(const uint8_t *rgb, int w, int h, int side, uint16_t *o
 	square_by_interpolation(rgb, w, x0, y0, src, side, out);
 	return true;
 }
+
+bool albumtone_shrink565(const uint16_t *src, int src_side, int dst_side, uint16_t *out) {
+	if (!src || !out || src_side <= 0 || dst_side <= 0 || dst_side > src_side) {
+		return false;
+	}
+	if (dst_side == src_side) {
+		memmove(out, src, (size_t)src_side * (size_t)src_side * sizeof(*out));
+		return true;
+	}
+	size_t row_len = (size_t)dst_side * 3;
+	span_t *spans = malloc((size_t)dst_side * sizeof(*spans));
+	uint16_t *weights = malloc((size_t)(src_side + dst_side) * sizeof(*weights));
+	uint32_t *acc = malloc(row_len * sizeof(*acc));
+	uint32_t *line = malloc(row_len * sizeof(*line));
+	bool ok = spans && weights && acc && line && area_axis(src_side, dst_side, spans, weights);
+	if (ok) {
+		int cached = -1;
+		for (int y = 0; y < dst_side; y++) {
+			memset(acc, 0, row_len * sizeof(*acc));
+			for (int k = 0; k < spans[y].count; k++) {
+				int s = spans[y].first + k;
+				uint32_t wy = weights[spans[y].at + k];
+				if (s != cached) {
+					const uint16_t *in = src + (size_t)s * src_side;
+					uint32_t *o = line;
+					for (int x = 0; x < dst_side; x++) {
+						const uint16_t *px = in + spans[x].first;
+						const uint16_t *wx = weights + spans[x].at;
+						uint32_t r = 0, g = 0, b = 0;
+						for (int i = 0; i < spans[x].count; i++) {
+							uint32_t p = px[i];
+							uint32_t r5 = (p >> 11) & 31u;
+							uint32_t g6 = (p >> 5) & 63u;
+							uint32_t b5 = p & 31u;
+							uint32_t w = wx[i];
+							r += w * ((r5 << 3) | (r5 >> 2));
+							g += w * ((g6 << 2) | (g6 >> 4));
+							b += w * ((b5 << 3) | (b5 >> 2));
+						}
+						o[0] = r;
+						o[1] = g;
+						o[2] = b;
+						o += 3;
+					}
+					cached = s;
+				}
+				for (size_t i = 0; i < row_len; i++) {
+					acc[i] += wy * line[i];
+				}
+			}
+			uint16_t *dst = out + (size_t)y * dst_side;
+			const uint32_t half = 1u << (2 * AREA_SHIFT - 1);
+			for (int x = 0; x < dst_side; x++) {
+				dst[x] = pack565((acc[x * 3] + half) >> (2 * AREA_SHIFT), (acc[x * 3 + 1] + half) >> (2 * AREA_SHIFT), (acc[x * 3 + 2] + half) >> (2 * AREA_SHIFT));
+			}
+		}
+	}
+	free(spans);
+	free(weights);
+	free(acc);
+	free(line);
+	return ok;
+}

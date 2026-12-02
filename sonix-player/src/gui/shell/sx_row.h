@@ -97,6 +97,10 @@ int sx_row_height(bool compact);
 // Re-reads Large rows and resizes.
 void sx_row_set_compact(lv_obj_t *row, bool compact);
 
+// Lays the row out as a vertical grid tile (`tile_w` > 0) or restores its
+// horizontal list layout (`tile_w` <= 0).
+void sx_row_set_grid(lv_obj_t *row, int tile_w, int tile_h, int cover_size, int pad);
+
 void sx_row_set_user(lv_obj_t *row, void *user);
 void *sx_row_get_user(lv_obj_t *row);
 
